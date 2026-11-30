@@ -25,7 +25,8 @@ RECORDINGS = os.path.join(LAB, "..", "coleraw_recordings")
 WINDFARM = os.path.join(RECORDINGS, "open_sea", "Offshore windfarm dataset",
                         "Run1-backside-blade_2_20241018091310958_98E963.colraw")
 # experiments/feature_ladder: each config adds one feature to the one before.
-CONFIGS = ["1_baseline", "2_mas10_antenna", "3_measured_range_blur", "4_surf_scattering"]
+CONFIGS = ["1_baseline", "2_mas10_antenna", "3_measured_range_blur", "4_surf_scattering",
+           "5_targeted_rays", "6_surf_diffuse"]
 AZ_HALF = 6
 RANGE_HALF = 40
 

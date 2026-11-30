@@ -16,9 +16,7 @@
     "transmit_power_w": 0.00038,
     "boresight_gain_linear": 1047.0,
     "scattering_model": "constant_rcs",
-    "constant_rcs_m2": 10.0,
-    "surface_gamma": 1.0,
-    "surface_cosine_exponent": 0.0
+    "constant_rcs_m2": 10.0
   },
   "numerical_sampling": {
     "horizontal_half_span_deg": 2.7,
@@ -27,44 +25,16 @@
     "vertical_samples": 81
   },
   "measurement": {
-    "model": "direct",
-    "phase": false,
-    "accumulation": "sum",
     "psf": "none"
   },
   "noise": {
-    "model": "none",
-    "seed": 1,
-    "parameters": {
-      "power_w": 5.2e-19,
-      "temperature_offset_db": 0.0
-    }
+    "model": "none"
   },
   "clutter": {
-    "model": "none",
-    "sea_state": 3,
-    "polarisation": "H",
-    "wind_from_deg": 0.0,
-    "distribution": "k",
-    "k_shape": 0.5,
-    "texture_cell_m": 10.0,
-    "texture_drift_mps": 3.0,
-    "sigma0_offset_db": 0.0,
-    "sea_surface_z_m": 0.0,
-    "seed": 2
+    "model": "none"
   },
   "intensity_mapping": {
     "db_per_count": 0.5,
     "db_offset": -192.0
-  },
-  "waveform": {
-    "model": "linear_fmcw",
-    "bandwidth_hz": 967072445.1612903,
-    "chirp_duration_s": 0.0001,
-    "adc_sample_count": 8192,
-    "fft_size": 8192,
-    "window": "hann_periodic",
-    "response_floor_db": -60.0,
-    "maximum_response_half_width_bins": 32
   }
 }
