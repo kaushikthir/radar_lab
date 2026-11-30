@@ -1,4 +1,0 @@
-disc  az0 el0 0 | az0 el90 3.155e+04 | az90 el0 0
-cyl   az0 el0 40.08 | az0 el90 9.548e-22 | az90 el0 40.08
-sphere 0.1964 (pi a^2 = 0.1963)
-wrote 9001 rows; disc max 3.155e+04, cylinder 40.08
