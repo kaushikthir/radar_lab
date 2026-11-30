@@ -1,0 +1,64 @@
+{
+ "best_surf_fit": {
+  "n": 2048,
+  "A": 0.00630957344480193,
+  "R_eff": 24190.41096091229,
+  "rms_db": 14.956940781229283
+ },
+ "points": [
+  {
+   "shape": "sphere, radius 0.25 m",
+   "what": "all aspects (mean)",
+   "exact_dbsm": -7.0696861472311054,
+   "surf_now": -16.34698757445933,
+   "surf_multipath": -16.34698757445933,
+   "constant_rcs": -30.50879925369049,
+   "best_surf": 23.572598132898715
+  },
+  {
+   "shape": "flat disc, radius 0.25 m",
+   "what": "face-on peak",
+   "exact_dbsm": 44.98951108549893,
+   "surf_now": -6.565894366111218,
+   "surf_multipath": -6.565894366111218,
+   "constant_rcs": -30.50873089576814,
+   "best_surf": 37.084400114676875
+  },
+  {
+   "shape": "flat disc, radius 0.25 m",
+   "what": "mean over aspects",
+   "exact_dbsm": 16.630340117965638,
+   "surf_now": -14.16167854669107,
+   "surf_multipath": -14.16167854669107,
+   "constant_rcs": -32.348764458621325,
+   "best_surf": 22.244961237795152
+  },
+  {
+   "shape": "cylinder 0.1 m x 0.5 m, side-on",
+   "what": "all aspects (mean)",
+   "exact_dbsm": 16.029606092558424,
+   "surf_now": -21.304091330009296,
+   "surf_multipath": -21.304091330009296,
+   "constant_rcs": -33.87822460086616,
+   "best_surf": 11.686608332238759
+  },
+  {
+   "shape": "90 deg dihedral, 0.5 m plates",
+   "what": "on-axis peak",
+   "exact_dbsm": 50.09801341481533,
+   "surf_now": -16.77673178992313,
+   "surf_multipath": -4.281561270976844,
+   "constant_rcs": -27.49850906255599,
+   "best_surf": 39.14797299549135
+  },
+  {
+   "shape": "square trihedral, 0.5 m edge",
+   "what": "on-axis peak",
+   "exact_dbsm": 51.85892600537214,
+   "surf_now": -16.198321899082014,
+   "surf_multipath": -4.3748825869505525,
+   "constant_rcs": -26.91858348933573,
+   "best_surf": 38.80016975587849
+  }
+ ]
+}

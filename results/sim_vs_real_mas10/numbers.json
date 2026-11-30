@@ -1,0 +1,95 @@
+{
+ "near_range": {
+  "real_berthing_rotations_checked": 227,
+  "real_max_spoke_fraction_lit_15_80m": {
+   "median": 0.1675,
+   "max": 0.2475
+  },
+  "sim_canal_full_max_spoke_fraction_lit_15_80m": 0.52,
+  "sim_canal_no_flat_max_spoke_fraction_lit_15_80m": 0.2425,
+  "lit": "real: > 6 dB above the per-range background; sim: > 6 dB above the MAS10 noise mean (5.2e-19 W)"
+ },
+ "beam": {
+  "spoke_deg": 0.9,
+  "real_az_cells_median_by_range": [
+   [
+    32.5,
+    8.0,
+    101
+   ],
+   [
+    67.5,
+    9.5,
+    56
+   ],
+   [
+    135.0,
+    6.0,
+    89
+   ],
+   [
+    270.0,
+    5.0,
+    134
+   ],
+   [
+    480.0,
+    3.0,
+    209
+   ],
+   [
+    775.0,
+    3.0,
+    1807
+   ]
+  ],
+  "sim_az_cells": {
+   "32": 6,
+   "64": 6,
+   "128": 4,
+   "256": 4,
+   "316": 4,
+   "512": 3,
+   "540": 4,
+   "790": 3,
+   "880": 4
+  },
+  "sim_range_extent_m": {
+   "32": 3.1,
+   "64": 3.25,
+   "128": 3.72,
+   "256": 4.8,
+   "316": 5.42,
+   "512": 7.13,
+   "540": 7.44,
+   "790": 6.67,
+   "880": 6.35
+  },
+  "fall_off_db_per_doubling_40_300m": {
+   "real_approached_turbine": -5.3,
+   "sim_tower": -10.0
+  }
+ },
+ "background": {
+  "wind farm": {
+   "rise_50_to_900m_db": 18.6
+  },
+  "fog": {
+   "rise_50_to_900m_db": 16.6
+  },
+  "sim_noise_run": {
+   "rise_50_to_900m_db": -0.4
+  }
+ },
+ "clutter": {
+  "spread_p90_minus_median_db": {
+   "real_fog_20_100m": 8.8,
+   "real_fog_100_250m": 6.0,
+   "real_fog_400_900m": 5.2,
+   "sim_clutter_plus_noise_20_100m": 8.6,
+   "sim_clutter_plus_noise_100_250m": 5.0,
+   "sim_noise_only": 5.2
+  },
+  "sim_sea_state": 3
+ }
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "switch": "M2.1, all switches off",
+  "total_dBW": -79.39,
+  "cells_changed_pct": 0.0
+ },
+ {
+  "switch": "aspect_rcs (ships = MATLAB tables)",
+  "total_dBW": -59.05,
+  "cells_changed_pct": 0.68
+ },
+ {
+  "switch": "psf_none",
+  "total_dBW": -79.39,
+  "cells_changed_pct": 3.19
+ },
+ {
+  "switch": "multipath",
+  "total_dBW": -74.28,
+  "cells_changed_pct": 5.79
+ },
+ {
+  "switch": "doppler",
+  "total_dBW": -79.39,
+  "cells_changed_pct": 0.0
+ },
+ {
+  "switch": "fog",
+  "total_dBW": -79.52,
+  "cells_changed_pct": 0.0
+ },
+ {
+  "switch": "rain",
+  "total_dBW": -81.08,
+  "cells_changed_pct": 5.21
+ },
+ {
+  "switch": "coherent",
+  "total_dBW": -74.67,
+  "cells_changed_pct": 4.1
+ },
+ {
+  "switch": "clutter",
+  "total_dBW": -42.27,
+  "cells_changed_pct": 30.54
+ },
+ {
+  "switch": "noise",
+  "total_dBW": -78.54,
+  "cells_changed_pct": 93.89
+ }
+]

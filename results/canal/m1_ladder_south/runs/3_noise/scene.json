@@ -1,0 +1,133 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/canal/m1_ladder_south/runs/3_noise/radar.json",
+ "radar_height_m": 2.7,
+ "rotations": 1,
+ "targets": [
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/benches.stl",
+   "name": "benches",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/bridge.stl",
+   "name": "bridge",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/dam.stl",
+   "name": "dam",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/dam_fence.stl",
+   "name": "dam_fence",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/east_wall.stl",
+   "name": "east_wall",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/floats.stl",
+   "name": "floats",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/jungle_forest.stl",
+   "name": "jungle_forest",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/lamp_heads.stl",
+   "name": "lamp_heads",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/lamp_posts.stl",
+   "name": "lamp_posts",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/overhangs.stl",
+   "name": "overhangs",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/parapet.stl",
+   "name": "parapet",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/path_lamps.stl",
+   "name": "path_lamps",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/platform.stl",
+   "name": "platform",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/railing.stl",
+   "name": "railing",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/rain_trees.stl",
+   "name": "rain_trees",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/sit_buildings.stl",
+   "name": "sit_buildings",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/understory.stl",
+   "name": "understory",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/west_wall.stl",
+   "name": "west_wall",
+   "range_m": 396.9557126431108,
+   "bearing_deg": -13.634008603206079,
+   "heading_deg": 90.0
+  }
+ ]
+}

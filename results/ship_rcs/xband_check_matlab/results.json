@@ -1,0 +1,70 @@
+{
+ "ship1_commando_8m_HH": {
+  "angles": 3600,
+  "az_step_deg": 0.1,
+  "nan": 0,
+  "median_dbsm": 13.998323752401218,
+  "skolnik_style_dbsm": 13.150664468750207,
+  "p80_dbsm": 18.14856448861366,
+  "broadside_peak_dbsm": 44.99640606552761,
+  "python_median_dbsm": 10.57464264624393,
+  "matlab_minus_python_db": 3.4236811061572876,
+  "published": {
+   "label": "Table: inshore fishing vessel, 9 m",
+   "low_dbsm": 4.771212547196624,
+   "high_dbsm": 10.0
+  },
+  "outside_published_db": 3.998323752401218
+ },
+ "ship1_commando_8m_VV": {
+  "angles": 3600,
+  "az_step_deg": 0.1,
+  "nan": 0,
+  "median_dbsm": 14.23051032784664,
+  "skolnik_style_dbsm": 14.603944838106905,
+  "p80_dbsm": 18.76898154359518,
+  "broadside_peak_dbsm": 45.40409057019181,
+  "python_median_dbsm": 10.57464264624393,
+  "matlab_minus_python_db": 3.655867681602709,
+  "published": {
+   "label": "Table: inshore fishing vessel, 9 m",
+   "low_dbsm": 4.771212547196624,
+   "high_dbsm": 10.0
+  },
+  "outside_published_db": 4.230510327846639
+ },
+ "ship2_commando_45m_HH": {
+  "angles": 360,
+  "az_step_deg": 1.0,
+  "nan": 0,
+  "median_dbsm": 34.6977689096711,
+  "skolnik_style_dbsm": 35.22376658084564,
+  "p80_dbsm": 38.94252298597391,
+  "broadside_peak_dbsm": 57.22652995909883,
+  "python_median_dbsm": 22.844744653369023,
+  "matlab_minus_python_db": 11.853024256302074,
+  "published": {
+   "label": "Table: small coaster, 40-46 m",
+   "low_dbsm": 13.010299956639813,
+   "high_dbsm": 29.030899869919438
+  },
+  "outside_published_db": 5.66686903975166
+ },
+ "ship3_fremm_103m_HH": {
+  "angles": 360,
+  "az_step_deg": 1.0,
+  "nan": 0,
+  "median_dbsm": 36.90877593192568,
+  "skolnik_style_dbsm": 37.727045166635975,
+  "p80_dbsm": 41.23018573153285,
+  "broadside_peak_dbsm": 59.97536378750232,
+  "python_median_dbsm": 20.586701727607306,
+  "matlab_minus_python_db": 16.322074204318376,
+  "published": {
+   "label": "Table: frigate, 103 m",
+   "low_dbsm": 36.98970004336019,
+   "high_dbsm": 50.0
+  },
+  "outside_published_db": -0.08092411143450562
+ }
+}

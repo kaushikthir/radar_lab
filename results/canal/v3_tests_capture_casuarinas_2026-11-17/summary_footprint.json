@@ -1,0 +1,44 @@
+[
+ {
+  "band": "halo20",
+  "variant": "full",
+  "total_dBW": -21.1,
+  "cells_above_floor": 120142,
+  "east_band_depth_m_median": 192.1
+ },
+ {
+  "band": "mas10",
+  "variant": "full",
+  "total_dBW": -92.0,
+  "cells_above_floor": 222356,
+  "east_band_depth_m_median": 124.5
+ },
+ {
+  "band": "halo20",
+  "variant": "no_flat",
+  "total_dBW": -23.7,
+  "cells_above_floor": 99904,
+  "east_band_depth_m_median": 192.1
+ },
+ {
+  "band": "mas10",
+  "variant": "no_flat",
+  "total_dBW": -92.4,
+  "cells_above_floor": 167130,
+  "east_band_depth_m_median": 131.7
+ },
+ {
+  "band": "halo20",
+  "variant": "footprint",
+  "total_dBW": -21.1,
+  "cells_above_floor": 180221,
+  "east_band_depth_m_median": 190.5
+ },
+ {
+  "band": "mas10",
+  "variant": "footprint",
+  "total_dBW": -92.0,
+  "cells_above_floor": 368004,
+  "east_band_depth_m_median": 124.6
+ }
+]

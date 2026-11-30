@@ -1,0 +1,40 @@
+{
+  "config": "/home/kaushik/lotusim_ws/radar_lab/configs/v0.json",
+  "radar_height_m": 1.5,
+  "rotations": 1,
+  "targets": [
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "range_m": 927.1878000000002,
+      "bearing_deg": 0.0,
+      "heading_deg": 180.0,
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ]
+    },
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "range_m": 927.1878000000002,
+      "bearing_deg": 120.0,
+      "heading_deg": 345.0,
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ]
+    },
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "range_m": 927.1878000000002,
+      "bearing_deg": 240.0,
+      "heading_deg": 150.0,
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ]
+    }
+  ]
+}

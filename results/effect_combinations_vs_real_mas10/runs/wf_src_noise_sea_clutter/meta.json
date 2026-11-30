@@ -1,0 +1,345 @@
+{
+  "antenna": "mas10_estimated",
+  "azimuths": 400,
+  "bin_m": 0.155,
+  "bins": 6452,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/accuracy_2026-11/runs/wf_src_noise_sea_clutter/radar.json",
+  "config_name": "MAS10 V0 + EXT-ANT + measured PSF + EXT-SURF, targeted rays",
+  "db_offset": -192.0,
+  "db_per_count": 0.5,
+  "psf": "mas10_measured",
+  "radar_height_m": 4.0,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "surf",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/accuracy_2026-11/runs/wf_src_noise_sea_clutter/scene.json",
+  "spans_deg": [
+    2.7,
+    8.0
+  ],
+  "targets": [
+    {
+      "bearing_deg": 0.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 16.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 0.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 16.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 27.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 23.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 27.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 23.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 54.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 32.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 54.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 32.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 81.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 45.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 81.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 45.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 108.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 64.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 108.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 64.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 135.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 90.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 135.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 90.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 162.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 128.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 162.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 128.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 189.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 180.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 189.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 180.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 216.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 256.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 216.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 256.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 243.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 362.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 243.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 362.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 270.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 512.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 270.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 512.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 297.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 724.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 297.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 724.0,
+      "triangles": 216,
+      "z_m": 20.0
+    },
+    {
+      "bearing_deg": 324.0,
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 900.0,
+      "triangles": 216,
+      "z_m": 0.0
+    },
+    {
+      "bearing_deg": 324.0,
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "kind": "cylinder",
+      "name": "tower",
+      "range_m": 900.0,
+      "triangles": 216,
+      "z_m": 20.0
+    }
+  ],
+  "timing": [
+    {
+      "hits": 375729,
+      "intersect_ms": 336.273481,
+      "rays": 2020575,
+      "wall_ms": 937.6343
+    }
+  ]
+}

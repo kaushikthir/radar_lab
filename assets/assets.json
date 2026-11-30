@@ -1,0 +1,2071 @@
+{
+ "models": {
+  "commando": {
+   "files": [
+    {
+     "file": "models/commando/meshes/commando.dae",
+     "sha256": "9cee659759c2549fb5ff870c00a05dfde1bf8736ac3bca8c6cfd8c03216c9562"
+    },
+    {
+     "file": "models/commando/meshes/commando.stl",
+     "sha256": "6b7de7b12ad2dae254816ea6acd57ef95e4ae55b1612f3f49538d46afcc7804b"
+    }
+   ]
+  },
+  "dtmb_hull": {
+   "files": [
+    {
+     "file": "models/dtmb_hull/meshes/dtmb.stl",
+     "sha256": "f31dff6aba352bbc2471e2d3fda79291f1374a3926f0c001c6170e0f61ead768"
+    },
+    {
+     "file": "models/dtmb_hull/meshes/dtmb_cdg_enu.dae",
+     "sha256": "b6d4caf92a854a8c1ae7e10faf976c77fc44c2f8311f745c9b4650bf5e6b814b"
+    },
+    {
+     "file": "models/dtmb_hull/meshes/dtmb_upright.stl",
+     "sha256": "232c3b05396e64bd139572c18f2887ffb5217b44246ef2d1f07670c3b973f481"
+    }
+   ]
+  },
+  "fremm": {
+   "files": [
+    {
+     "file": "models/fremm/meshes/fremm.dae",
+     "sha256": "6adfea4d3f43ba7324515a3f7dce1c69b3074aac748645f2eb04499d3b07512c"
+    },
+    {
+     "file": "models/fremm/meshes/fremm.stl",
+     "sha256": "774a319097e51ac3d0063da1072ebd549ba90d9b91b5ee552c046666f08e9b31"
+    }
+   ]
+  },
+  "pha": {
+   "files": [
+    {
+     "file": "models/pha/meshes/pha.dae",
+     "sha256": "9cee659759c2549fb5ff870c00a05dfde1bf8736ac3bca8c6cfd8c03216c9562"
+    }
+   ]
+  },
+  "shapes": {
+   "files": [
+    {
+     "file": "models/shapes/cylinder_r0.1_h0.5.stl",
+     "sha256": "69cd495e7317918919055b0e5a9bf5557f2f2c3b0911bdfcedfe44d6e895afcf"
+    },
+    {
+     "file": "models/shapes/dihedral_0.5.stl",
+     "sha256": "8983d479e83906edba517cdb08cad2bcee5bf2c9d03b6d272e372ef379e8e0ba"
+    },
+    {
+     "file": "models/shapes/disc_r0.25.stl",
+     "sha256": "9dfdd13aba4a50c768ebe9218c8de9d0d2ada82418aa6e566893fa0e5bf2a4c0"
+    },
+    {
+     "file": "models/shapes/flat_ground_1200m.stl",
+     "sha256": "2ee5a16b3fbe1d8a5c96a7c18a85f1f8479e99eaca003fc403c97b6428d90dc5"
+    },
+    {
+     "file": "models/shapes/sphere_r0.25.stl",
+     "sha256": "809dc62dd2a03b9096f3222ae58f1d31564ce800e247ff706ca1f88e1f1536e0"
+    },
+    {
+     "file": "models/shapes/trihedral_square_0.5.stl",
+     "sha256": "72e26fb6bef1158a51153467ac019c95a7b8838f2f043660bf4eef367391c414"
+    }
+   ]
+  }
+ },
+ "worlds": {
+  "canal_v3": {
+   "source": "source/canal_scene_v3.html (the user's v3 scene page)",
+   "radar_height_m": 2.7,
+   "note": "2026-11-19: casuarinas replaced by jungle_forest (tools/canal_jungle_forest.py); old part in backup_2026-11-19_casuarinas/",
+   "parts": [
+    {
+     "name": "benches",
+     "file": "worlds/canal_v3/benches.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "5c6e45336e1aeb45c69ee0c7f86d5702c040d387560e93215382829d4379775e"
+    },
+    {
+     "name": "bridge",
+     "file": "worlds/canal_v3/bridge.stl",
+     "tags": [],
+     "sha256": "0c82155800d9d0bb73d302b0f00a32639c8d4201234057cbea4c89eaa5efe467"
+    },
+    {
+     "name": "cycle_path",
+     "file": "worlds/canal_v3/cycle_path.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "c41f6dacf96375e2a64df4d8860df0cb878c553767a98a842483a7f97fa96f1a"
+    },
+    {
+     "name": "dam",
+     "file": "worlds/canal_v3/dam.stl",
+     "tags": [],
+     "sha256": "361e9424d3e7cd3883b4436f66f3a13eb3f011d28a2f631b37bf99ddf14ae6ea"
+    },
+    {
+     "name": "dam_fence",
+     "file": "worlds/canal_v3/dam_fence.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "7e668b9dd7511fe17985846c328a81d3852811e6ae63e62f6e48d4dbed31cafa"
+    },
+    {
+     "name": "dam_road",
+     "file": "worlds/canal_v3/dam_road.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "f09bc3366f5dad91ffc947206401577d96db36332a821e27ab068ddcb4aee45e"
+    },
+    {
+     "name": "east_wall",
+     "file": "worlds/canal_v3/east_wall.stl",
+     "tags": [],
+     "sha256": "ab20213d28ce3175cf0e6ced7625b0c5c67a2a7ba16894f349f4539c341fdb38"
+    },
+    {
+     "name": "floats",
+     "file": "worlds/canal_v3/floats.stl",
+     "tags": [],
+     "sha256": "45b5e86f686343ffcdcbef22d5a31105223e3dc342cf570bb438faa84442d042"
+    },
+    {
+     "name": "jungle_forest",
+     "file": "worlds/canal_v3/jungle_forest.stl",
+     "tags": [
+      "trees"
+     ],
+     "sha256": "0cfbaab6eeb73fc1ed6b2aaaf3c5c23d3be23acab135415a626565fcb4a13d7c"
+    },
+    {
+     "name": "lamp_heads",
+     "file": "worlds/canal_v3/lamp_heads.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "112552576c1c66ae8aacfb4a42400558a7ffb8952fb3f311a7bee51c816c7150"
+    },
+    {
+     "name": "lamp_posts",
+     "file": "worlds/canal_v3/lamp_posts.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "6ed88494080b54bd82fe031a20b5c0f4bf831a33e3608682e8da9e18fba27567"
+    },
+    {
+     "name": "land_coney",
+     "file": "worlds/canal_v3/land_coney.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "e57cb2f3b62e9836b213f9830750dd9bdfad7cbe9749a43b71e53b9a87b686ff"
+    },
+    {
+     "name": "land_west",
+     "file": "worlds/canal_v3/land_west.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "323f74967c3bf33da04158c7049e6b04e13a83b5479c069b273ece062621c1b6"
+    },
+    {
+     "name": "overhangs",
+     "file": "worlds/canal_v3/overhangs.stl",
+     "tags": [
+      "trees"
+     ],
+     "sha256": "4130f855560d025322a3f57902dfb5dfa5c3e05ee69c37536cdb27f7b72b856d"
+    },
+    {
+     "name": "parapet",
+     "file": "worlds/canal_v3/parapet.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "0096a975691c9dc8af23a920c0aa885619f394f47693ef1a94e5eb43a3bd7553"
+    },
+    {
+     "name": "path_dashes",
+     "file": "worlds/canal_v3/path_dashes.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "543e164ca9ba1d32b813adcc8942c8e6827bb89993f479cd2c6c8b037b2f7756"
+    },
+    {
+     "name": "path_lamps",
+     "file": "worlds/canal_v3/path_lamps.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "e4a281c70d51ff1656a903f69284557af4ffdfed013e231230b86c1f72366346"
+    },
+    {
+     "name": "path_red_lines",
+     "file": "worlds/canal_v3/path_red_lines.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "3b1c699781fbe57583077cb8cb54f72f5559dbeb7320d51bb747885f38ec2f48"
+    },
+    {
+     "name": "platform",
+     "file": "worlds/canal_v3/platform.stl",
+     "tags": [],
+     "sha256": "aeb5651a86f2a1cbd71c812c4fbad0df8a1a868a1e3d2c746fd6368a76b0c882"
+    },
+    {
+     "name": "promenade",
+     "file": "worlds/canal_v3/promenade.stl",
+     "tags": [
+      "flat"
+     ],
+     "sha256": "214c55862b6debe4a81db9f3fd64cc85bd25319b2f0cf7c3b9a624ea656731e8"
+    },
+    {
+     "name": "railing",
+     "file": "worlds/canal_v3/railing.stl",
+     "tags": [
+      "rail"
+     ],
+     "sha256": "bb2a77eccdc23e3353b6a9bb98d25102e55a46918f4e1f01bbe33f5ad421762a"
+    },
+    {
+     "name": "rain_trees",
+     "file": "worlds/canal_v3/rain_trees.stl",
+     "tags": [
+      "trees"
+     ],
+     "sha256": "a24414e7296631a2511ae5fd0b1ad21888cb50e9bf13664669f9b5e7fecb8766"
+    },
+    {
+     "name": "sit_buildings",
+     "file": "worlds/canal_v3/sit_buildings.stl",
+     "tags": [],
+     "sha256": "7aa82390fbd21a1cb37622cb3a8cdd26989b05d07704afed081e2418ac3337b7"
+    },
+    {
+     "name": "understory",
+     "file": "worlds/canal_v3/understory.stl",
+     "tags": [
+      "trees"
+     ],
+     "sha256": "1ff7f43f7c09f120c50f956df7d2510eab10ded308693abc2cd3d3bb35736fc0"
+    },
+    {
+     "name": "west_wall",
+     "file": "worlds/canal_v3/west_wall.stl",
+     "tags": [],
+     "sha256": "0fa0b774b1a7db7381e6678919435c4a9b0a74d36450a8e60d6ffa5f856aafbc"
+    }
+   ]
+  },
+  "coast_v1": {
+   "source": "tools/halo20_coast.py generate_land()",
+   "settings": {
+    "scale": 1.0,
+    "grid_m": 10.0,
+    "tile_m": 300.0
+   },
+   "parts": [
+    {
+     "name": "land_000",
+     "file": "worlds/coast_v1/land_000.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "59e212d43fdbcb2a358a3a23cd8808c56d34fbb256195c69992b786d5edbe9fb"
+    },
+    {
+     "name": "land_001",
+     "file": "worlds/coast_v1/land_001.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cb4cbbaca5e323a08988c2484fed57c342647daa585d69b9c9a01c5ccad4aa43"
+    },
+    {
+     "name": "land_002",
+     "file": "worlds/coast_v1/land_002.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "89d685ee7a1b1fa728e38312c6ca5fa7b566918d3f1d9139840f77c58744f8fb"
+    },
+    {
+     "name": "land_003",
+     "file": "worlds/coast_v1/land_003.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "06636ccfde9734f0ed720faac21d6e3ce4cff5036bae957509476236dd2d738e"
+    },
+    {
+     "name": "land_004",
+     "file": "worlds/coast_v1/land_004.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e30947421c8263fa006b98e2ce1726e463bc3c68c801712c438c79870d84b74b"
+    },
+    {
+     "name": "land_005",
+     "file": "worlds/coast_v1/land_005.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ecb351d0b16deb731def6f5c7b1a5ee2737a48efeddcede74a411ef42b17e165"
+    },
+    {
+     "name": "land_006",
+     "file": "worlds/coast_v1/land_006.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "20243e27f5a463d3aecd20ff5524960730a5c82ea61ff6c9a964a63f00002e24"
+    },
+    {
+     "name": "land_007",
+     "file": "worlds/coast_v1/land_007.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "634dbe55303deb1c5a68a33b89442ec521892c9a737c8c6a74802b5eea7440c0"
+    },
+    {
+     "name": "land_008",
+     "file": "worlds/coast_v1/land_008.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "52848a2fc58052d5c598dcc09223b74f91312ba24df3469e3606e2d96372e166"
+    },
+    {
+     "name": "land_009",
+     "file": "worlds/coast_v1/land_009.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "451504ac565e2312b6d8f7a0a16996e26df7fbfcdb92b518fa564fa50bbacae4"
+    },
+    {
+     "name": "land_010",
+     "file": "worlds/coast_v1/land_010.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "671f0e2c3995119da43c09c202a8b4ca610015c5f7898c44d89ed9944b56a5fe"
+    },
+    {
+     "name": "land_011",
+     "file": "worlds/coast_v1/land_011.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "06ba4a5e471a0e7125331402b511a7a404ffc8e4abe40218d665ca3355a9237f"
+    },
+    {
+     "name": "land_012",
+     "file": "worlds/coast_v1/land_012.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e3fcff7a18d0d63035ac2d9331305edb76e3953f45814fbf65aecfe63f204cef"
+    },
+    {
+     "name": "land_013",
+     "file": "worlds/coast_v1/land_013.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "bdcdbcb69f8f21decd2dd9040a4cda5e5e2a8bdd873a7d47ce478510de6e63af"
+    },
+    {
+     "name": "land_014",
+     "file": "worlds/coast_v1/land_014.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2860bc7d2a78ed09c7b3a65474da09c2eb6ed4db0b17658a5ec037294f4fe8e4"
+    },
+    {
+     "name": "land_015",
+     "file": "worlds/coast_v1/land_015.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "dba02367cf69429d76d00f86ef1678d0c0efd78a365d38056dfe3ae6539a818d"
+    },
+    {
+     "name": "land_016",
+     "file": "worlds/coast_v1/land_016.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "907e8c36a9741beb34dc3f022374256612e48156b21caa34fe055172f686064d"
+    },
+    {
+     "name": "land_017",
+     "file": "worlds/coast_v1/land_017.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ad82b1def4f594f7c326c440c30c5fe229f7a6579bf2aab1b75d46d3c5e4ae69"
+    },
+    {
+     "name": "land_018",
+     "file": "worlds/coast_v1/land_018.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "153606138c7fd2f495b97418dff4c227c5a8620f0082f58fd1a856c662ba4600"
+    },
+    {
+     "name": "land_019",
+     "file": "worlds/coast_v1/land_019.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d0c3468f675da455d4886026ef8bfc689006344e4aa48ec27630381470bcb836"
+    },
+    {
+     "name": "land_020",
+     "file": "worlds/coast_v1/land_020.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a4dee04dad969ca9de68c7a14aa09742808a369b0dec83b7672f0851af9c157e"
+    },
+    {
+     "name": "land_021",
+     "file": "worlds/coast_v1/land_021.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7bcaff44bdc3adf2aced34314a5155539c1b3ed5a83c2a0130f8fc51b3416822"
+    },
+    {
+     "name": "land_022",
+     "file": "worlds/coast_v1/land_022.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5a6786661d176857046ce26de87d8c23cb524bbb6f29d42ff938c185e25ca31e"
+    },
+    {
+     "name": "land_023",
+     "file": "worlds/coast_v1/land_023.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e78f5d9622f3079253894638071bb805471af2d700a5cd9c00bfb25daae7a0cd"
+    },
+    {
+     "name": "land_024",
+     "file": "worlds/coast_v1/land_024.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "4221b1aed95edb86ecdb3686d3ef65a695977ce978f73abc2bc4fb43e60b9a68"
+    },
+    {
+     "name": "land_025",
+     "file": "worlds/coast_v1/land_025.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "afd7fb02d646fb7c9358082e14599dc9291984715f065ab5584434a1fd72cf03"
+    },
+    {
+     "name": "land_026",
+     "file": "worlds/coast_v1/land_026.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "673ab1d98b7ea594f951a5dae9ad8e97681f40836315085631f943c72d4ac648"
+    },
+    {
+     "name": "land_027",
+     "file": "worlds/coast_v1/land_027.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c9c2594c80d7df6110bd183a5efe86b44bee5376e4973ac0846c8490111f616c"
+    },
+    {
+     "name": "land_028",
+     "file": "worlds/coast_v1/land_028.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8bcbecbf963c2a5d9f78deea7105031edd18fa22f8e7d47229e436eac615e191"
+    },
+    {
+     "name": "land_029",
+     "file": "worlds/coast_v1/land_029.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a81c8763c893fee4d4c41e23cc422d90d6fc6ff55c78b168441c0ab74d047fe1"
+    },
+    {
+     "name": "land_030",
+     "file": "worlds/coast_v1/land_030.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "b1060aacc94b907279cc4bf086158d2007d4acca3b6e9d0c9b94b9796ac44165"
+    },
+    {
+     "name": "land_031",
+     "file": "worlds/coast_v1/land_031.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "82e0f4c9cf007316c7ed2bbefb4c6aff92996d83ac721494d10c07037cebc1e9"
+    },
+    {
+     "name": "land_032",
+     "file": "worlds/coast_v1/land_032.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1687f2e97578b50a237e0de0600ed2c05bca30071a4e216d0909f8bc94134772"
+    },
+    {
+     "name": "land_033",
+     "file": "worlds/coast_v1/land_033.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "b736549d8648e2b1344ef438e4ea8f12b5dd67ac177a42883a4e77fb32f89410"
+    },
+    {
+     "name": "land_034",
+     "file": "worlds/coast_v1/land_034.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a5ee48c2a9be56f078e99f16dfdb7b106e1045ef20370b2a95ca63a071915254"
+    },
+    {
+     "name": "land_035",
+     "file": "worlds/coast_v1/land_035.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cc81bd571383b43b653f6b637b61916cf149ca6a165b19b009dc9f6cf21284c8"
+    },
+    {
+     "name": "land_036",
+     "file": "worlds/coast_v1/land_036.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "79830ca92da59d061085f79d8e53ae0cd7f20fc6a3e044de5d28d6fbffa0bf99"
+    },
+    {
+     "name": "land_037",
+     "file": "worlds/coast_v1/land_037.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a18c1c3e93e9440fcee6a40a22c7956fefb800d59f9d0a7e5e7de317a56932d8"
+    },
+    {
+     "name": "land_038",
+     "file": "worlds/coast_v1/land_038.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e14c7446cfd1a19427c337fe86da7a59b2aac9e7a127f1d2f90abf084888fcef"
+    },
+    {
+     "name": "land_039",
+     "file": "worlds/coast_v1/land_039.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ceaa4c7b65f97d8662072c493c4248c992c5fbc3fad4ba909d996d3e607eef6c"
+    },
+    {
+     "name": "land_040",
+     "file": "worlds/coast_v1/land_040.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ded82e8746f9e99326308eb52b459be1d5b69ca053186131680ad0241d1cbbf6"
+    },
+    {
+     "name": "land_041",
+     "file": "worlds/coast_v1/land_041.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "b3ba4b46c5deec8f4b4a636318947e118ade799897b50ca5f52077f343983e62"
+    },
+    {
+     "name": "land_042",
+     "file": "worlds/coast_v1/land_042.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "357e5a0ecf696ab1e162f933235a6ce81300bba2c1921f9b1806e254adad6906"
+    },
+    {
+     "name": "land_043",
+     "file": "worlds/coast_v1/land_043.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8ae4dd836a0dc5a1c47a43d460b7057f4bca4a11a8d4a6a47e1e6b4a2fd54196"
+    },
+    {
+     "name": "land_044",
+     "file": "worlds/coast_v1/land_044.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d49819c058bce26c53c892ab50da71add5fbb3644231c3904870cee4404d4887"
+    },
+    {
+     "name": "land_045",
+     "file": "worlds/coast_v1/land_045.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "0b0a775690c8e153a0a0e990e18e13ae724135cdcf835c92ede482f235a6280d"
+    },
+    {
+     "name": "land_046",
+     "file": "worlds/coast_v1/land_046.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "97aaceac6ebdc01a78b460fd0822eed3a092086278b373a3902b4f97e2ad3b80"
+    },
+    {
+     "name": "land_047",
+     "file": "worlds/coast_v1/land_047.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "01f42dabccca41bf8828525be2a8c1d400fb1c60d456f5f06426eacbd746fef7"
+    },
+    {
+     "name": "land_048",
+     "file": "worlds/coast_v1/land_048.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5a19be5934686b6cc7574377ec21cbc579ff94cb2b7afea5f6f649dd9c56b42b"
+    },
+    {
+     "name": "land_049",
+     "file": "worlds/coast_v1/land_049.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "962f34468e3df96f18ac52e0eb2ef67c8a65a57740a5889023f62e45c5c2a1fb"
+    },
+    {
+     "name": "land_050",
+     "file": "worlds/coast_v1/land_050.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "64721311ba3c5a74592b41de156666b82157e3fda7c096119debf83d135cb25c"
+    },
+    {
+     "name": "land_051",
+     "file": "worlds/coast_v1/land_051.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8206283830dc01d19b7b95148cfbfa2d30d8a76ec127e0060715fb213e339664"
+    },
+    {
+     "name": "land_052",
+     "file": "worlds/coast_v1/land_052.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "81633ad03172b6ec9d424e35fb998b73fc16d8b8f869e0c52a1f087c807d4625"
+    },
+    {
+     "name": "land_053",
+     "file": "worlds/coast_v1/land_053.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "bb3eeee3349fda9c4939ccfe48aa72d7de26d4ab77937fc2f03f36634715552f"
+    },
+    {
+     "name": "land_054",
+     "file": "worlds/coast_v1/land_054.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3b4f66142709895f99d96a1228d3825233a1bc6af198b25c8cccb4b234c61a9d"
+    },
+    {
+     "name": "land_055",
+     "file": "worlds/coast_v1/land_055.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cb49bc05e00f069b27b9446f0baa4d2104ba666d5c155cb783863541fc491935"
+    },
+    {
+     "name": "land_056",
+     "file": "worlds/coast_v1/land_056.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "93b969f6970f608ec4cb7004d0d11112229325d3149e53dbb1de91accde36a2a"
+    },
+    {
+     "name": "land_057",
+     "file": "worlds/coast_v1/land_057.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "47893148f7e3714cce01d19d51ee56d6f484834b9ce4a8e579ce92656408ea91"
+    },
+    {
+     "name": "land_058",
+     "file": "worlds/coast_v1/land_058.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1dd38c5ac999833a49b0633efce89b0f172671ec1352a1f39b77a27d0c95d655"
+    },
+    {
+     "name": "land_059",
+     "file": "worlds/coast_v1/land_059.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "72d46facecdd90cb17ce090fcbb3ca89c5c5603659da483430890b013e04ea17"
+    },
+    {
+     "name": "land_060",
+     "file": "worlds/coast_v1/land_060.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7170438e3d784c4d5484d9dd6fc0be96bde47be76d9ec2fa78d272a388aa3701"
+    },
+    {
+     "name": "land_061",
+     "file": "worlds/coast_v1/land_061.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "71c1362eccb3a2aeb974a9cb604c7ad7c39ba1a93a37adb252b459409589e992"
+    },
+    {
+     "name": "land_062",
+     "file": "worlds/coast_v1/land_062.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c6aacedffcd9cd44085d81656a29d3c3660aacddab86cee00269b7f86ce79116"
+    },
+    {
+     "name": "land_063",
+     "file": "worlds/coast_v1/land_063.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "841ad3bdbd4afe1caee555d645e4082004ba8206783b1404554a5c9c11d981fd"
+    },
+    {
+     "name": "land_064",
+     "file": "worlds/coast_v1/land_064.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e8eb68d041e2fed9552ab5c35c83ff81c34a1829298431e5d6dd8bfd8168a40e"
+    },
+    {
+     "name": "land_065",
+     "file": "worlds/coast_v1/land_065.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "eff62d267572147cf595b2dca257cda293885553142207a96f0eb6646660f7e6"
+    },
+    {
+     "name": "land_066",
+     "file": "worlds/coast_v1/land_066.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "27b47c0953631573eb2c81c954db42cee4f1d238c0a3605608cdca96c99afbb5"
+    },
+    {
+     "name": "land_067",
+     "file": "worlds/coast_v1/land_067.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8c9a0779c80985f7ba5c5621fc7e7d8bc3464da88231d4cfa19a238c84ec7c17"
+    },
+    {
+     "name": "land_068",
+     "file": "worlds/coast_v1/land_068.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "92b5b6883f71528340abb1c3827d78e21f506394be181c404b06950c77e0e0ed"
+    },
+    {
+     "name": "land_069",
+     "file": "worlds/coast_v1/land_069.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "08c69464381346882255e4a5b309093a41a061fd848c875fce24b198f83e4e9b"
+    },
+    {
+     "name": "land_070",
+     "file": "worlds/coast_v1/land_070.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "6d4de796d00e847d9218df116d54b4f714012952b4073da5360dabfae7847c05"
+    },
+    {
+     "name": "land_071",
+     "file": "worlds/coast_v1/land_071.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c34afeae0da6ff05e61af9fbe27821692809c288920c5b68afe3b9baa34ac57f"
+    },
+    {
+     "name": "land_072",
+     "file": "worlds/coast_v1/land_072.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "eb015c1747c643d6405341fc2bec243e605d67790897ecb4dd5fc946bf64fafc"
+    },
+    {
+     "name": "land_073",
+     "file": "worlds/coast_v1/land_073.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "f8c332262bec118af1af36fdf024de299d8f620d502157e1412b1ab346fbd3fc"
+    },
+    {
+     "name": "land_074",
+     "file": "worlds/coast_v1/land_074.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d869071590862f606f4dc0a4cc03e2d8cdd1cd7707ab99e3bf0b1d29982336d9"
+    },
+    {
+     "name": "land_075",
+     "file": "worlds/coast_v1/land_075.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e704a809ba21b5b0212e9a65b70b102f3f3d2afecc28e0042c9b8952420006c1"
+    },
+    {
+     "name": "land_076",
+     "file": "worlds/coast_v1/land_076.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "838b596917774c69a032235d6815c13f41aaf8190a3f2197034b5ff899b9a56a"
+    },
+    {
+     "name": "land_077",
+     "file": "worlds/coast_v1/land_077.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "6797c5f9c5e6304766b2025e748b07ebc510602222cbda107eb6f9a5213aec46"
+    },
+    {
+     "name": "land_078",
+     "file": "worlds/coast_v1/land_078.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "4bb50ebb8913810608e9487b874b2e931214574d84f8f63dbbb4725aa952bfad"
+    },
+    {
+     "name": "land_079",
+     "file": "worlds/coast_v1/land_079.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9cea8bfcb915985052c57a2f5affdc123df98ebdc962d02db989de66a20351f0"
+    },
+    {
+     "name": "land_080",
+     "file": "worlds/coast_v1/land_080.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2b875e6fc3144742169735011e10d931b9142f9a9505c6d13d1d21d454e6b463"
+    },
+    {
+     "name": "land_081",
+     "file": "worlds/coast_v1/land_081.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9e7374ba019d20b240707dd07d500c79756bd7056fd94d0e1f621285b3f4656f"
+    },
+    {
+     "name": "land_082",
+     "file": "worlds/coast_v1/land_082.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "0fde6800c34dec8001b5423ff851c4f84e092ce3e7819c15d0292e2c50c8cc87"
+    },
+    {
+     "name": "land_083",
+     "file": "worlds/coast_v1/land_083.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e9ebac65f2cb7088770781477736c1504ce49707dd7581a95c6a73840467f22f"
+    },
+    {
+     "name": "land_084",
+     "file": "worlds/coast_v1/land_084.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cf96560d4092dd52b7f0d490686d5304f83a9b4eca774d63f2d6d9aba26f3cea"
+    },
+    {
+     "name": "land_085",
+     "file": "worlds/coast_v1/land_085.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1756dbb13439a86f22700400f5ccb82e40a6ca48fc973576b3e174410bde459b"
+    },
+    {
+     "name": "land_086",
+     "file": "worlds/coast_v1/land_086.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "66b605a32b36f4cd165976e048c24216d87db33a4cc6d1aa43aadee08760c9d0"
+    },
+    {
+     "name": "land_087",
+     "file": "worlds/coast_v1/land_087.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "759b1c59695e0db11066b5b0c8cf894eadf13089d75df1407d776344e601fe22"
+    },
+    {
+     "name": "land_088",
+     "file": "worlds/coast_v1/land_088.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d435505147a4964af0411a056b81fbcdd0fb1edb060738d6eaf8184e513d12de"
+    },
+    {
+     "name": "land_089",
+     "file": "worlds/coast_v1/land_089.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cb47b426899f9cf8617c94bbbe5ad926b1706a9de7d2a673f0d961f76176c5b9"
+    },
+    {
+     "name": "land_090",
+     "file": "worlds/coast_v1/land_090.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "908f83ba3f724ec811e0afa76c05492f5ffa34ff951604ae4f818f7b43423305"
+    },
+    {
+     "name": "land_091",
+     "file": "worlds/coast_v1/land_091.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e0b1191eb69efd697de2396d7dec69327edc17554ef42e481d894ffe7f2da5c2"
+    },
+    {
+     "name": "land_092",
+     "file": "worlds/coast_v1/land_092.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "108faf9095274637aa0c426f9d2c3c119fe1ded7cd83552d2fc8b8bece158764"
+    },
+    {
+     "name": "land_093",
+     "file": "worlds/coast_v1/land_093.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2b519075929cefa902b59ad59d022d0383fea1217b61b5e4bf0fa459c5e0cb13"
+    },
+    {
+     "name": "land_094",
+     "file": "worlds/coast_v1/land_094.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fd9118ff39c2cc9baaa8eddf9af984138c9d54d0101655a3e9420c4642c7faf5"
+    },
+    {
+     "name": "land_095",
+     "file": "worlds/coast_v1/land_095.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "476417b18bf2551caf63b7343aad5e4481bff9420b5327dd765b2bebf5fa2773"
+    },
+    {
+     "name": "land_096",
+     "file": "worlds/coast_v1/land_096.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3bf8e0c1d72023545c8b0353a15f4d824bf20544233014332a2aadd686fc60e6"
+    },
+    {
+     "name": "land_097",
+     "file": "worlds/coast_v1/land_097.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7f89b0d2fce43d524ea06be6a4db3696861da29af3635d908bcf3d632590f363"
+    },
+    {
+     "name": "land_098",
+     "file": "worlds/coast_v1/land_098.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9b40e50970523e0436276b6127bf60ae77aa4f9159c8da589eba6833817a6265"
+    },
+    {
+     "name": "land_099",
+     "file": "worlds/coast_v1/land_099.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3efb20e4a9b7a930a0a797c1895a94efc322c1ac61b1e2db1c253b3f9ed313a5"
+    },
+    {
+     "name": "land_100",
+     "file": "worlds/coast_v1/land_100.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9d3c84350b808b9bab0db4530d38405e6584efd96aac4948693a8f95179a759c"
+    },
+    {
+     "name": "land_101",
+     "file": "worlds/coast_v1/land_101.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "36e1a5347ec7e4125713f5d4fbca736030c0a27e54ddace532627ef55ac71b91"
+    },
+    {
+     "name": "land_102",
+     "file": "worlds/coast_v1/land_102.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8d7f3dee487a02da10401c78bd90d084a9bf68e0e897b04c62de9c716da97303"
+    },
+    {
+     "name": "land_103",
+     "file": "worlds/coast_v1/land_103.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "f0bd78224e4321c88156517039c63d622764af864b36a6e610c6b9ffc438ddab"
+    },
+    {
+     "name": "land_104",
+     "file": "worlds/coast_v1/land_104.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a22bddccca932a2f9cde0c201857235b9286441b2f08333d426be894d03dbed3"
+    },
+    {
+     "name": "land_105",
+     "file": "worlds/coast_v1/land_105.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fece5a506f7e6cca02a59453dd2cc05e1ddb104dd9c097183d8fc22d75622b63"
+    },
+    {
+     "name": "land_106",
+     "file": "worlds/coast_v1/land_106.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "872cb48949e352eb93a64b58586e2979cc89aef226bb551a9ca86a0e797e070d"
+    },
+    {
+     "name": "island",
+     "file": "worlds/coast_v1/island.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5d892c3bc48aa2f57e52907f7aadbf173c048435ae8eaa286e7dcd2afc52e098"
+    },
+    {
+     "name": "breakwater",
+     "file": "worlds/coast_v1/breakwater.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "715393ab1e84eb0a753d71e0edc76b9def9a875625cb9cbdc05e45c835720300"
+    },
+    {
+     "name": "buildings",
+     "file": "worlds/coast_v1/buildings.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "5c73a4e5fe35dcd4391127a6878d4ad386012833c373b8473964f9e8b77c9b77"
+    },
+    {
+     "name": "mast",
+     "file": "worlds/coast_v1/mast.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "fb8c09ec4fc5d113dd778e5ebb54150ef4e18ce980cfd7ac23bd04c755c3cb26"
+    }
+   ]
+  },
+  "coast_v1_mas10": {
+   "source": "tools/halo20_coast.py generate_land()",
+   "settings": {
+    "scale": 0.4,
+    "grid_m": 4.0,
+    "tile_m": 120.0
+   },
+   "parts": [
+    {
+     "name": "land_000",
+     "file": "worlds/coast_v1_mas10/land_000.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8ca4f63d249d6dd837977b9fa189c15be8f98bd71cdfabb476ca582ea9f46743"
+    },
+    {
+     "name": "land_001",
+     "file": "worlds/coast_v1_mas10/land_001.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "4d274a5c9bd901a7cacea4fffc054351d628a353381966ee25fb5a26f4758b74"
+    },
+    {
+     "name": "land_002",
+     "file": "worlds/coast_v1_mas10/land_002.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2379dc0919a31e3bad8dfd21ce3666fe2fc56fe6bbe56daf6cf71f338fcbac99"
+    },
+    {
+     "name": "land_003",
+     "file": "worlds/coast_v1_mas10/land_003.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "94bc3ad70f047afe21c006df5a45a80f03c7a6e000518e1b35c57ccc3e3edb0a"
+    },
+    {
+     "name": "land_004",
+     "file": "worlds/coast_v1_mas10/land_004.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "6eee3f899e6fa75418325303312d0377f6e8a03835332df5fdbc617dfe5f45dd"
+    },
+    {
+     "name": "land_005",
+     "file": "worlds/coast_v1_mas10/land_005.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e4bf0a2bf1cd54c6797b07a7ae5d629d02eec12c04779c664f4d574992eb95c4"
+    },
+    {
+     "name": "land_006",
+     "file": "worlds/coast_v1_mas10/land_006.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3efcbc4ad22c460b74df025a86942b3a229939b7475a320bd229f81a5530f37f"
+    },
+    {
+     "name": "land_007",
+     "file": "worlds/coast_v1_mas10/land_007.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "90a8ba1c88b63cf383ab6e855a56389940cf03819e8f9c370f960f964d3bf04c"
+    },
+    {
+     "name": "land_008",
+     "file": "worlds/coast_v1_mas10/land_008.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fc4ed20c5e61f44c0dcad6d42dacab7f8bd1d5b0cb1adeaca0fe4bb0e103c38a"
+    },
+    {
+     "name": "land_009",
+     "file": "worlds/coast_v1_mas10/land_009.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "27a2cd1c0cdd456d42b35a5be551621525c8f017313aa5a9474874e00cce1faa"
+    },
+    {
+     "name": "land_010",
+     "file": "worlds/coast_v1_mas10/land_010.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ec5f2625abe7b8d98387eb518a104d1dfdea32d39908ba495cae421e27f06847"
+    },
+    {
+     "name": "land_011",
+     "file": "worlds/coast_v1_mas10/land_011.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "caeb8b1bf24391df22d9989e792bd83f4ae4ef2f6f7e407162657bfcb0efbbc1"
+    },
+    {
+     "name": "land_012",
+     "file": "worlds/coast_v1_mas10/land_012.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "02d4a280f9cd42bd586962b6fc61710f52f0190f8b4f7458a6ef48e651ced257"
+    },
+    {
+     "name": "land_013",
+     "file": "worlds/coast_v1_mas10/land_013.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9585cf020ba24b61a531d619116357bfa4fb48e823a1e211d7008fa8bc849067"
+    },
+    {
+     "name": "land_014",
+     "file": "worlds/coast_v1_mas10/land_014.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "bf384575a758dfa3e1849c33078baf52f489f70d27d5bef7cf83afa659a233e3"
+    },
+    {
+     "name": "land_015",
+     "file": "worlds/coast_v1_mas10/land_015.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fcc2a8c0f4ed636cda303776b111f3329a35033900f213e8933ef51face203a7"
+    },
+    {
+     "name": "land_016",
+     "file": "worlds/coast_v1_mas10/land_016.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "6c25536734d1ac1cdd672343f5c1c2484fb143be6732a0484843fe41f9b7801f"
+    },
+    {
+     "name": "land_017",
+     "file": "worlds/coast_v1_mas10/land_017.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "bfcc0939f9efdbcd92152420ae3cc2452db245fb2eb77f4fcf545faf96c99a1e"
+    },
+    {
+     "name": "land_018",
+     "file": "worlds/coast_v1_mas10/land_018.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "040b9cd98232706a3dff771fb19ecaffe43bdfebc778bb9822944f63d4cc7af4"
+    },
+    {
+     "name": "land_019",
+     "file": "worlds/coast_v1_mas10/land_019.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "46c6d6692acc768c83128ecba4499f7ac20995fd4bcf97897a2258f929823e7f"
+    },
+    {
+     "name": "land_020",
+     "file": "worlds/coast_v1_mas10/land_020.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "97fcec8c3ab46adcfbfddb4f367df616fe4b9471e03309aa2a6fd4b0a64527d7"
+    },
+    {
+     "name": "land_021",
+     "file": "worlds/coast_v1_mas10/land_021.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cbd84f39ce715cf9491bda37e6bc512a1ff1c56a073586ae52a2b04e935c57e8"
+    },
+    {
+     "name": "land_022",
+     "file": "worlds/coast_v1_mas10/land_022.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cd3b5508b223e4cc7a65ffde7e4237ccfb541d71b9e0bb4029864270152a263b"
+    },
+    {
+     "name": "land_023",
+     "file": "worlds/coast_v1_mas10/land_023.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c692d7ffdc2333397e3fe113f585e04a8649b23331de7405f4172a4ffc5fd71d"
+    },
+    {
+     "name": "land_024",
+     "file": "worlds/coast_v1_mas10/land_024.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "4d77f223c63c2c54d798ed394402f21281b0ed9ca78b0a3f11d47966d690d974"
+    },
+    {
+     "name": "land_025",
+     "file": "worlds/coast_v1_mas10/land_025.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "700352c8995b37542821041da56c7f35fddee12cf7977e630bbcea9067602486"
+    },
+    {
+     "name": "land_026",
+     "file": "worlds/coast_v1_mas10/land_026.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7a601af3df53c9ea892bb71e56d7d43552342e1db947188b154f2e44ddda6298"
+    },
+    {
+     "name": "land_027",
+     "file": "worlds/coast_v1_mas10/land_027.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8957e7fdaa4e8b92580d539862e79cbeb62b3a95033d30c5f12c2c694a93cee6"
+    },
+    {
+     "name": "land_028",
+     "file": "worlds/coast_v1_mas10/land_028.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a2b65b1ddf8a1582d1bf454acab065810608960889a7ca71e28e5d8d05b6524e"
+    },
+    {
+     "name": "land_029",
+     "file": "worlds/coast_v1_mas10/land_029.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e52930e4bdd2411c24bcc2fd06ad5fd71c624acdd28a296e7520d6f34fae35f7"
+    },
+    {
+     "name": "land_030",
+     "file": "worlds/coast_v1_mas10/land_030.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d21923b82d27fa767905120d2180c7a1fcc5ef33b151aa614ced4caa5aebc402"
+    },
+    {
+     "name": "land_031",
+     "file": "worlds/coast_v1_mas10/land_031.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8bc874717fef5adf3d00d10fa891128f57dd7a94658827bba8327cbfc8bb0c66"
+    },
+    {
+     "name": "land_032",
+     "file": "worlds/coast_v1_mas10/land_032.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "a47a27eb3b5032cb7cf990f27df1a72ee90ecec572b9c338c4ae1d096e8be122"
+    },
+    {
+     "name": "land_033",
+     "file": "worlds/coast_v1_mas10/land_033.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2af3e87d55f82aa912c8b1f114990cc75e2dd50ffeb40bb4e45a2010737b2ebe"
+    },
+    {
+     "name": "land_034",
+     "file": "worlds/coast_v1_mas10/land_034.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "f22ad6786e832ecaf3f44a774d4ab4ec666e5d2ffb840df41acbf3f9e58c40fd"
+    },
+    {
+     "name": "land_035",
+     "file": "worlds/coast_v1_mas10/land_035.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "74132860c93823ec99023bb892b4583880197fe7b8bb9c2da16548f4383c811f"
+    },
+    {
+     "name": "land_036",
+     "file": "worlds/coast_v1_mas10/land_036.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e5c87cdc3f6f3a03e3f34a8891318e38a50f455f04538aefb3fc748730ead83f"
+    },
+    {
+     "name": "land_037",
+     "file": "worlds/coast_v1_mas10/land_037.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9d4feebc67629104d822ec2005fd479005731eb147b324ca90ff18370c0b1eb7"
+    },
+    {
+     "name": "land_038",
+     "file": "worlds/coast_v1_mas10/land_038.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "366275b2cf6ed2e9b2c35b43100da6cff8925f2a919fc5d9a98bb225092a1243"
+    },
+    {
+     "name": "land_039",
+     "file": "worlds/coast_v1_mas10/land_039.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "70bf0cbc9c4e73ce800055583410295db85c95e536a63f5d336817b2ca92ab68"
+    },
+    {
+     "name": "land_040",
+     "file": "worlds/coast_v1_mas10/land_040.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d570746e7848063f6e7c01724d82d9eb3cd158a65bd38d3e459e110adc42e20b"
+    },
+    {
+     "name": "land_041",
+     "file": "worlds/coast_v1_mas10/land_041.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "b7e725ddbdac4147f8c9bc2edfd7dbe0001a3c7341398416867eca993d7cdc95"
+    },
+    {
+     "name": "land_042",
+     "file": "worlds/coast_v1_mas10/land_042.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "07d27bfec7f8251fe0264e20ea9ca342c3726f7035dc5dfc551ad41fb3b38458"
+    },
+    {
+     "name": "land_043",
+     "file": "worlds/coast_v1_mas10/land_043.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "b4a78c43bde0b5852ad1e65b903972586656a17330526a296bbeb4af4a2ac87b"
+    },
+    {
+     "name": "land_044",
+     "file": "worlds/coast_v1_mas10/land_044.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "bfffd65b61959e10b21affe716e8bb6315cc49d31cd69135f9604e0402971516"
+    },
+    {
+     "name": "land_045",
+     "file": "worlds/coast_v1_mas10/land_045.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "65adf3a6cf0a199bc1dfd876b54e1c83832f10cc30e56a246ff4103780c91e7c"
+    },
+    {
+     "name": "land_046",
+     "file": "worlds/coast_v1_mas10/land_046.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5783610534954553783bbf7daaac8ba2d3c3ce4dc408cc8a8ced1c8448f75e05"
+    },
+    {
+     "name": "land_047",
+     "file": "worlds/coast_v1_mas10/land_047.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "48add04aa511a7621565a813d405f5fadd36042be904e21aa35361d836397dd7"
+    },
+    {
+     "name": "land_048",
+     "file": "worlds/coast_v1_mas10/land_048.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "f9749126ddc37536f0d0d9c1a2609e274bb53eeaf6b7c1d71bb5b3ac2febd880"
+    },
+    {
+     "name": "land_049",
+     "file": "worlds/coast_v1_mas10/land_049.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fc8e46282e179caadae9b73b1aa44300f3c57b22eeb9783f3baa79c5043a6003"
+    },
+    {
+     "name": "land_050",
+     "file": "worlds/coast_v1_mas10/land_050.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "056a36849a4b520e2d9d8d955f814262a79bbb8097dc04416d446894163841a1"
+    },
+    {
+     "name": "land_051",
+     "file": "worlds/coast_v1_mas10/land_051.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "dd5befd604752074c279d137b66d5f7a6632ae1fc461b3d2af8dfdeec8ba3015"
+    },
+    {
+     "name": "land_052",
+     "file": "worlds/coast_v1_mas10/land_052.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "45221cbc163b433ce2feee19f80d164eacd0798078e7febef4afc1c6fd1d73e4"
+    },
+    {
+     "name": "land_053",
+     "file": "worlds/coast_v1_mas10/land_053.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e90b0376e8d06c3cf248f55edbdf89c6b492312d9afb133fda3c25f9b358d4fc"
+    },
+    {
+     "name": "land_054",
+     "file": "worlds/coast_v1_mas10/land_054.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "311b4007b21195cc7ad2092ead2ef4841e551d7ca9cdfbca62466c8fa349488c"
+    },
+    {
+     "name": "land_055",
+     "file": "worlds/coast_v1_mas10/land_055.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "30730f25094a9d5af4395000e9323c706545cac292884fa3ddabf90dd6b2c135"
+    },
+    {
+     "name": "land_056",
+     "file": "worlds/coast_v1_mas10/land_056.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "cdcfc7bf008ac96b81b99cada1dc2a2925a42bf0614ce564909f9dafa8ca5e66"
+    },
+    {
+     "name": "land_057",
+     "file": "worlds/coast_v1_mas10/land_057.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "66b888d70ac5062fa9ea176542d6bc3f26bc83d8362833dcc95ecf95a9790e1c"
+    },
+    {
+     "name": "land_058",
+     "file": "worlds/coast_v1_mas10/land_058.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "07421c177bd277e8bcd986384db8f4959025162a3621ea86b68005d968ee1ba8"
+    },
+    {
+     "name": "land_059",
+     "file": "worlds/coast_v1_mas10/land_059.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "154ce74f49f957b47dc1b743d5af85d5450b7646d8909b77a6d96cb01965a33d"
+    },
+    {
+     "name": "land_060",
+     "file": "worlds/coast_v1_mas10/land_060.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "9ca21c9450f9525311773adb7fd9cdd67644014867c58c9ba7301e73c1f0d526"
+    },
+    {
+     "name": "land_061",
+     "file": "worlds/coast_v1_mas10/land_061.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ffdfca5528337383b1ca1503e4d6ccf9e98d3aba8925589a5b352d48b42f007c"
+    },
+    {
+     "name": "land_062",
+     "file": "worlds/coast_v1_mas10/land_062.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1e7a0d3edcb67fa40420b409c0bca5adffc264ff42279e658a496c29d0ebd511"
+    },
+    {
+     "name": "land_063",
+     "file": "worlds/coast_v1_mas10/land_063.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d3edd76830cb2984278c0589ff8a46e07c8054b216a890aae1ab036c90a4fb76"
+    },
+    {
+     "name": "land_064",
+     "file": "worlds/coast_v1_mas10/land_064.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "948aaffdab9ae65f7fcd9c912c67409374da82fa027ee33aa226734d0fd09c5f"
+    },
+    {
+     "name": "land_065",
+     "file": "worlds/coast_v1_mas10/land_065.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "22ea07f5a8f91312b7259167003ea431e564f284b9437c7658744979bb903d2b"
+    },
+    {
+     "name": "land_066",
+     "file": "worlds/coast_v1_mas10/land_066.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5566d73a543023fa1f997937b2b77fc886093ef7bfa981c29eb11fa78dc8dc69"
+    },
+    {
+     "name": "land_067",
+     "file": "worlds/coast_v1_mas10/land_067.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "2163ab265030cf4270a6090df65293f2b8fc9158af9c6ec976b6ede5f45d7aed"
+    },
+    {
+     "name": "land_068",
+     "file": "worlds/coast_v1_mas10/land_068.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7302691cfe44601e6ba8231ed8e5c96b78478c81ddca83e4807094212d463920"
+    },
+    {
+     "name": "land_069",
+     "file": "worlds/coast_v1_mas10/land_069.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "78dc1800be83d60b7a34be596dccbef94908e7f8a22438b9ab06077f96a648d0"
+    },
+    {
+     "name": "land_070",
+     "file": "worlds/coast_v1_mas10/land_070.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "be443f3adbe1c68e25d460e4c15184ae67188990c8cdd5a0dead89718aefbdb9"
+    },
+    {
+     "name": "land_071",
+     "file": "worlds/coast_v1_mas10/land_071.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "56b422ca50e73c838d7a0048efc64b0c43f6e5e874db719f5b1e5eff5fc37d15"
+    },
+    {
+     "name": "land_072",
+     "file": "worlds/coast_v1_mas10/land_072.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "000c410127a5f9fa69fb0ed48cce4edbd608e94ddc5d5bf8d55e23da76c2367e"
+    },
+    {
+     "name": "land_073",
+     "file": "worlds/coast_v1_mas10/land_073.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "0143aa6da6347537fc5a801e94396f273d84413ace4c3c3da6961d1ee345ee79"
+    },
+    {
+     "name": "land_074",
+     "file": "worlds/coast_v1_mas10/land_074.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "7952882a27b1be3dfa9b61628b29b29a342a83aba1df473717d57ae30b42b791"
+    },
+    {
+     "name": "land_075",
+     "file": "worlds/coast_v1_mas10/land_075.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "895d53981cecc1d95ac4797187acda590c1c1bb77f6915a63876f2736249821e"
+    },
+    {
+     "name": "land_076",
+     "file": "worlds/coast_v1_mas10/land_076.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "fe9006b39ec48ef4db5ed3f9493cba84e4441e421466ee5c8fc6a25ab58a7ee4"
+    },
+    {
+     "name": "land_077",
+     "file": "worlds/coast_v1_mas10/land_077.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ae1609e13ccd9a6f7df7259eecd9c7e8f5ce006ffd41d631b94d17465b458a12"
+    },
+    {
+     "name": "land_078",
+     "file": "worlds/coast_v1_mas10/land_078.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "448a157ab3364faee7c442b107b4b06cd1c8867af26fbdfb53ae3fc4d876cbe8"
+    },
+    {
+     "name": "land_079",
+     "file": "worlds/coast_v1_mas10/land_079.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "83ed0aa19daceeceb04902ff03eb4f5dff9a94db52a36bff9aa2fcb1dd804b89"
+    },
+    {
+     "name": "land_080",
+     "file": "worlds/coast_v1_mas10/land_080.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1bf4cb683fd8803ea32600c47b5381118f070e658a0e528e4652b60dbf8ceb16"
+    },
+    {
+     "name": "land_081",
+     "file": "worlds/coast_v1_mas10/land_081.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "26a0667ab0ffa5f8e21c287ad2b42d4e4e0f93dce88e5db88db8d10d9ad71297"
+    },
+    {
+     "name": "land_082",
+     "file": "worlds/coast_v1_mas10/land_082.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "0771254c83cbfe1c883c9c38cfa096b43747ec2e0d353fbaf07e13b5a3cbcaec"
+    },
+    {
+     "name": "land_083",
+     "file": "worlds/coast_v1_mas10/land_083.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "295c0d3ce8723218d7b94b26f03f8286297d57de90dafaca7b57fc953074b347"
+    },
+    {
+     "name": "land_084",
+     "file": "worlds/coast_v1_mas10/land_084.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "269d8758204c87fdc6627d6582c49b2675bda6e1c9b2912a14e034863a5e0595"
+    },
+    {
+     "name": "land_085",
+     "file": "worlds/coast_v1_mas10/land_085.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3fd9fc7ee294d88982be3f55e8cacc3766fe3409838bb9603e43c2221080542d"
+    },
+    {
+     "name": "land_086",
+     "file": "worlds/coast_v1_mas10/land_086.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5fb0e852201927e24eeac9df0252f7bad2480d838879608caf1c0445eeacf2ff"
+    },
+    {
+     "name": "land_087",
+     "file": "worlds/coast_v1_mas10/land_087.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1c1619c30f6a0213653bcd983de6fbe1877b67e29aa78a44f7ddd8c29b0fc4f2"
+    },
+    {
+     "name": "land_088",
+     "file": "worlds/coast_v1_mas10/land_088.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ec76d605e40eeb8b2da2256fa3cb4c14d53d76ae909e6ea34cbbd7992b794b1b"
+    },
+    {
+     "name": "land_089",
+     "file": "worlds/coast_v1_mas10/land_089.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "e80d0a7a177bd7bdcedf0b614397ac0b944c53653c38200855023afb2c992366"
+    },
+    {
+     "name": "land_090",
+     "file": "worlds/coast_v1_mas10/land_090.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c2375f939402954b1a9875f5100dc4d0625e3a10bdb1d8451b7b96f3b22f4024"
+    },
+    {
+     "name": "land_091",
+     "file": "worlds/coast_v1_mas10/land_091.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "04823b0033779af6572216669cb7deaa9aefb6dcd283bc845d35beed06a5f46b"
+    },
+    {
+     "name": "land_092",
+     "file": "worlds/coast_v1_mas10/land_092.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1aa597ae198b76c34d0cbaf942f72af721ce42cc23c0b21f8df47a62be9cdc36"
+    },
+    {
+     "name": "land_093",
+     "file": "worlds/coast_v1_mas10/land_093.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "8f02fd287e6bb79d675b194c5572f57ffe2de25690ca27633f2f32d387c9373c"
+    },
+    {
+     "name": "land_094",
+     "file": "worlds/coast_v1_mas10/land_094.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "72fc780ea3decd1faed2729365b8c2fd3824c4a7a81941b5f6f5037c5189c742"
+    },
+    {
+     "name": "land_095",
+     "file": "worlds/coast_v1_mas10/land_095.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "d15d116c8946a5a8ea6dea72788b37c141548468768bf579d722f0129c82eed9"
+    },
+    {
+     "name": "land_096",
+     "file": "worlds/coast_v1_mas10/land_096.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "da8c04c6b1ef930a9739413f64e14ab6ff9cc0e89d0bb87a0db4ef40f45b86c4"
+    },
+    {
+     "name": "land_097",
+     "file": "worlds/coast_v1_mas10/land_097.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "c0f30926dcd7b60a7dfd9c9d465928186139d6e95f3c01b2679a7fe3a01af5f3"
+    },
+    {
+     "name": "land_098",
+     "file": "worlds/coast_v1_mas10/land_098.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ee39df2fcba3fc9bd4274c1368c8c444505d1f9007f7e0672b9a2c98947d57c1"
+    },
+    {
+     "name": "land_099",
+     "file": "worlds/coast_v1_mas10/land_099.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "3803f5006f497a6d6fcb46ad0d36357790f6ee65757ba538d484637bc72c9141"
+    },
+    {
+     "name": "land_100",
+     "file": "worlds/coast_v1_mas10/land_100.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ad5d30fdf769f9262f8e012a04c44b37b2c71069ba65dd8abbdf915a0e796fd1"
+    },
+    {
+     "name": "land_101",
+     "file": "worlds/coast_v1_mas10/land_101.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "41448ba1d18da505ea0680007be59e49b12f21a6701d40f9c34f36e306a28a8a"
+    },
+    {
+     "name": "land_102",
+     "file": "worlds/coast_v1_mas10/land_102.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "408e0e58a2d81c8c63056305b569cff61c8345173eac3531e442729b7e3fee98"
+    },
+    {
+     "name": "land_103",
+     "file": "worlds/coast_v1_mas10/land_103.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "5531f97d40b0babe271dddc3de00e6eac4d0240d2d5d69decaee946a755dc872"
+    },
+    {
+     "name": "land_104",
+     "file": "worlds/coast_v1_mas10/land_104.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "1e6a46e00c1c0ab497bd6b1d2825c8ce7d539ff01ce01db54ba0fb542ad548dd"
+    },
+    {
+     "name": "land_105",
+     "file": "worlds/coast_v1_mas10/land_105.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "ed98533c4edf39eb1850a8c95f18920887ef36bc9e4a29109e895c3c6096b2b2"
+    },
+    {
+     "name": "land_106",
+     "file": "worlds/coast_v1_mas10/land_106.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "6f8f6032c728430107f0b9309df4debe7e15f9784b288b8f7066e6719dee8648"
+    },
+    {
+     "name": "island",
+     "file": "worlds/coast_v1_mas10/island.stl",
+     "tags": [
+      "land"
+     ],
+     "sha256": "dd2c9ff4f60aeda7deedd6fed3929496040a4fcbc21c9a5141a57965ac4e6395"
+    },
+    {
+     "name": "breakwater",
+     "file": "worlds/coast_v1_mas10/breakwater.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "f232880d1e38f7389a11c0a3db249062d839025dcadf5e3338c6366af1e47fd1"
+    },
+    {
+     "name": "buildings",
+     "file": "worlds/coast_v1_mas10/buildings.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "94dd61cd64de76f7c28764db0c2b4426ee3b876d487417f09d4d143e192d2dd6"
+    },
+    {
+     "name": "mast",
+     "file": "worlds/coast_v1_mas10/mast.stl",
+     "tags": [
+      "structure"
+     ],
+     "sha256": "8cf61323cd76ce53f5722ec887ce9e0747b8f78864e8ba5cba399745b6bce04d"
+    }
+   ]
+  }
+ }
+}

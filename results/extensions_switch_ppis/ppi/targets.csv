@@ -1,0 +1,37 @@
+variant,target,peak_dBW,range_m
+all off,commando moving away 10 m/s,-166.12,299.026
+all off,commando broadside,-141.9,148.818
+all off,commando bow-on,-170.92,596.461
+all off,box ship 8x3x3.5 m,-174.43,448.437
+all off,corner reflector 0.5 m,-171.37,200.005
+all off,tower 2.5 m x 20 m,-164.72,847.677
+weather: rain 20 mm/h,commando moving away 10 m/s,-172.15,299.018
+weather: rain 20 mm/h,commando broadside,-144.88,148.818
+weather: rain 20 mm/h,commando bow-on,-182.89,596.452
+weather: rain 20 mm/h,box ship 8x3x3.5 m,-183.42,448.425
+weather: rain 20 mm/h,corner reflector 0.5 m,-175.39,200.005
+weather: rain 20 mm/h,tower 2.5 m x 20 m,-181.74,847.677
+"doppler (up-chirp, 1.25 ms)",commando moving away 10 m/s,-166.57,300.041
+"doppler (up-chirp, 1.25 ms)",commando broadside,-141.9,148.818
+"doppler (up-chirp, 1.25 ms)",commando bow-on,-170.92,596.461
+"doppler (up-chirp, 1.25 ms)",box ship 8x3x3.5 m,-174.43,448.437
+"doppler (up-chirp, 1.25 ms)",corner reflector 0.5 m,-171.37,200.005
+"doppler (up-chirp, 1.25 ms)",tower 2.5 m x 20 m,-164.72,847.677
+aspect_rcs (commando table; others 100 m2),commando moving away 10 m/s,-168.57,298.433
+aspect_rcs (commando table; others 100 m2),commando broadside,-142.96,148.956
+aspect_rcs (commando table; others 100 m2),commando bow-on,-172.51,597.577
+aspect_rcs (commando table; others 100 m2),box ship 8x3x3.5 m,-155.78,448.425
+aspect_rcs (commando table; others 100 m2),corner reflector 0.5 m,-133.48,200.005
+aspect_rcs (commando table; others 100 m2),tower 2.5 m x 20 m,-161.36,848.065
+"multipath 3 bounces, sea rms 0.1 m",commando moving away 10 m/s,-165.68,299.081
+"multipath 3 bounces, sea rms 0.1 m",commando broadside,-141.88,148.819
+"multipath 3 bounces, sea rms 0.1 m",commando bow-on,-169.38,596.407
+"multipath 3 bounces, sea rms 0.1 m",box ship 8x3x3.5 m,-174.31,448.44
+"multipath 3 bounces, sea rms 0.1 m",corner reflector 0.5 m,-158.24,200.172
+"multipath 3 bounces, sea rms 0.1 m",tower 2.5 m x 20 m,-164.55,847.674
+"multipath 3 bounces, flat calm sea",commando moving away 10 m/s,-161.24,299.029
+"multipath 3 bounces, flat calm sea",commando broadside,-135.88,148.809
+"multipath 3 bounces, flat calm sea",commando bow-on,-164.91,596.482
+"multipath 3 bounces, flat calm sea",box ship 8x3x3.5 m,-169.04,448.47
+"multipath 3 bounces, flat calm sea",corner reflector 0.5 m,-153.81,200.172
+"multipath 3 bounces, flat calm sea",tower 2.5 m x 20 m,-161.75,847.69

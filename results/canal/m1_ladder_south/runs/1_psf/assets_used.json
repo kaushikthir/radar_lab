@@ -1,0 +1,23 @@
+{
+ "scene": null,
+ "files": {
+  "assets/worlds/canal_v3/benches.stl": "5c6e45336e1aeb45c69ee0c7f86d5702c040d387560e93215382829d4379775e",
+  "assets/worlds/canal_v3/bridge.stl": "0c82155800d9d0bb73d302b0f00a32639c8d4201234057cbea4c89eaa5efe467",
+  "assets/worlds/canal_v3/dam.stl": "361e9424d3e7cd3883b4436f66f3a13eb3f011d28a2f631b37bf99ddf14ae6ea",
+  "assets/worlds/canal_v3/dam_fence.stl": "7e668b9dd7511fe17985846c328a81d3852811e6ae63e62f6e48d4dbed31cafa",
+  "assets/worlds/canal_v3/east_wall.stl": "ab20213d28ce3175cf0e6ced7625b0c5c67a2a7ba16894f349f4539c341fdb38",
+  "assets/worlds/canal_v3/floats.stl": "45b5e86f686343ffcdcbef22d5a31105223e3dc342cf570bb438faa84442d042",
+  "assets/worlds/canal_v3/jungle_forest.stl": "0cfbaab6eeb73fc1ed6b2aaaf3c5c23d3be23acab135415a626565fcb4a13d7c",
+  "assets/worlds/canal_v3/lamp_heads.stl": "112552576c1c66ae8aacfb4a42400558a7ffb8952fb3f311a7bee51c816c7150",
+  "assets/worlds/canal_v3/lamp_posts.stl": "6ed88494080b54bd82fe031a20b5c0f4bf831a33e3608682e8da9e18fba27567",
+  "assets/worlds/canal_v3/overhangs.stl": "4130f855560d025322a3f57902dfb5dfa5c3e05ee69c37536cdb27f7b72b856d",
+  "assets/worlds/canal_v3/parapet.stl": "0096a975691c9dc8af23a920c0aa885619f394f47693ef1a94e5eb43a3bd7553",
+  "assets/worlds/canal_v3/path_lamps.stl": "e4a281c70d51ff1656a903f69284557af4ffdfed013e231230b86c1f72366346",
+  "assets/worlds/canal_v3/platform.stl": "aeb5651a86f2a1cbd71c812c4fbad0df8a1a868a1e3d2c746fd6368a76b0c882",
+  "assets/worlds/canal_v3/railing.stl": "bb2a77eccdc23e3353b6a9bb98d25102e55a46918f4e1f01bbe33f5ad421762a",
+  "assets/worlds/canal_v3/rain_trees.stl": "a24414e7296631a2511ae5fd0b1ad21888cb50e9bf13664669f9b5e7fecb8766",
+  "assets/worlds/canal_v3/sit_buildings.stl": "7aa82390fbd21a1cb37622cb3a8cdd26989b05d07704afed081e2418ac3337b7",
+  "assets/worlds/canal_v3/understory.stl": "1ff7f43f7c09f120c50f956df7d2510eab10ded308693abc2cd3d3bb35736fc0",
+  "assets/worlds/canal_v3/west_wall.stl": "0fa0b774b1a7db7381e6678919435c4a9b0a74d36450a8e60d6ffa5f856aafbc"
+ }
+}

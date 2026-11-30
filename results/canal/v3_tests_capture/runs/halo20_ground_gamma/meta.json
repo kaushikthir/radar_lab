@@ -1,0 +1,258 @@
+{
+  "antenna": "constant",
+  "azimuths": 2048,
+  "bin_m": 3.1228381041666666,
+  "bins": 961,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/canal/v3_tests_capture/runs/halo20_ground_gamma/radar.json",
+  "config_name": "Simrad HALO20 (X-band) lab approximation",
+  "db_offset": -160.0,
+  "db_per_count": 0.5,
+  "psf": "hann",
+  "radar_height_m": 2.7,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "surf",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/canal/v3_tests_capture/runs/halo20_ground_gamma/scene.json",
+  "spans_deg": [
+    2.45,
+    12.5
+  ],
+  "targets": [
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/benches.stl",
+      "name": "benches",
+      "range_m": 204.62894052406176,
+      "triangles": 432
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/bridge.stl",
+      "name": "bridge",
+      "range_m": 204.62894052406176,
+      "triangles": 12
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/cycle_path.stl",
+      "name": "cycle_path",
+      "range_m": 204.62894052406176,
+      "triangles": 848
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/dam.stl",
+      "name": "dam",
+      "range_m": 204.62894052406176,
+      "triangles": 8
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/dam_fence.stl",
+      "name": "dam_fence",
+      "range_m": 204.62894052406176,
+      "triangles": 12
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/dam_road.stl",
+      "name": "dam_road",
+      "range_m": 204.62894052406176,
+      "triangles": 2
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/east_wall.stl",
+      "name": "east_wall",
+      "range_m": 204.62894052406176,
+      "triangles": 250
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/floats.stl",
+      "name": "floats",
+      "range_m": 204.62894052406176,
+      "triangles": 372
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/jungle_forest.stl",
+      "name": "jungle_forest",
+      "range_m": 204.62894052406176,
+      "triangles": 6505176
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/lamp_heads.stl",
+      "name": "lamp_heads",
+      "range_m": 204.62894052406176,
+      "triangles": 336
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/lamp_posts.stl",
+      "name": "lamp_posts",
+      "range_m": 204.62894052406176,
+      "triangles": 60
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/land_coney.stl",
+      "name": "land_coney",
+      "range_m": 204.62894052406176,
+      "triangles": 10366
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/land_west.stl",
+      "name": "land_west",
+      "range_m": 204.62894052406176,
+      "triangles": 210
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/overhangs.stl",
+      "name": "overhangs",
+      "range_m": 204.62894052406176,
+      "triangles": 2175
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/parapet.stl",
+      "name": "parapet",
+      "range_m": 204.62894052406176,
+      "triangles": 5508
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/path_dashes.stl",
+      "name": "path_dashes",
+      "range_m": 204.62894052406176,
+      "triangles": 1704
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/path_lamps.stl",
+      "name": "path_lamps",
+      "range_m": 204.62894052406176,
+      "triangles": 672
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/path_red_lines.stl",
+      "name": "path_red_lines",
+      "range_m": 204.62894052406176,
+      "triangles": 10176
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/platform.stl",
+      "name": "platform",
+      "range_m": 204.62894052406176,
+      "triangles": 105
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/promenade.stl",
+      "name": "promenade",
+      "range_m": 204.62894052406176,
+      "triangles": 208
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/railing.stl",
+      "name": "railing",
+      "range_m": 204.62894052406176,
+      "triangles": 11004
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/rain_trees.stl",
+      "name": "rain_trees",
+      "range_m": 204.62894052406176,
+      "triangles": 9044
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/sit_buildings.stl",
+      "name": "sit_buildings",
+      "range_m": 204.62894052406176,
+      "triangles": 8754
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/understory.stl",
+      "name": "understory",
+      "range_m": 204.62894052406176,
+      "triangles": 12040
+    },
+    {
+      "bearing_deg": -7.054168090881379,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/assets/worlds/canal_v3/west_wall.stl",
+      "name": "west_wall",
+      "range_m": 204.62894052406176,
+      "triangles": 208
+    }
+  ],
+  "timing": [
+    {
+      "hits": 3199444,
+      "intersect_ms": 5131.075844,
+      "rays": 7594840,
+      "wall_ms": 30432.815367
+    }
+  ]
+}

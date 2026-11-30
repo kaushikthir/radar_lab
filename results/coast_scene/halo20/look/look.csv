@@ -1,0 +1,26 @@
+step,ship,peak_dBW,total_dBW
+"A  flat beam, no noise (before)",WAM-V 5 m,-80.4,-63.0
+"A  flat beam, no noise (before)",commando 8 m,-98.7,-81.7
+"A  flat beam, no noise (before)",PHA 80 m,-78.7,-59.7
+"A  flat beam, no noise (before)",FREMM 142 m,-92.5,-73.1
+"A  flat beam, no noise (before)",DTMB hull 152 m,-97.7,-77.8
+B  + soft 4.9° beam,WAM-V 5 m,-72.1,-56.5
+B  + soft 4.9° beam,commando 8 m,-93.6,-77.4
+B  + soft 4.9° beam,PHA 80 m,-67.9,-50.1
+B  + soft 4.9° beam,FREMM 142 m,-91.1,-64.7
+B  + soft 4.9° beam,DTMB hull 152 m,-93.9,-68.6
+C  + speckle (coherent),WAM-V 5 m,-71.8,-56.9
+C  + speckle (coherent),commando 8 m,-101.1,-85.1
+C  + speckle (coherent),PHA 80 m,-74.7,-57.7
+C  + speckle (coherent),FREMM 142 m,-95.5,-73.7
+C  + speckle (coherent),DTMB hull 152 m,-102.7,-78.6
+D  + receiver noise (all four),WAM-V 5 m,-71.8,-56.9
+D  + receiver noise (all four),commando 8 m,-101.1,-85.0
+D  + receiver noise (all four),PHA 80 m,-74.7,-57.7
+D  + receiver noise (all four),FREMM 142 m,-95.5,-73.7
+D  + receiver noise (all four),DTMB hull 152 m,-102.7,-78.6
+"E  as D, but SURF (LOTUSim today)",WAM-V 5 m,-94.3,-79.7
+"E  as D, but SURF (LOTUSim today)",commando 8 m,-124.7,-106.9
+"E  as D, but SURF (LOTUSim today)",PHA 80 m,-98.0,-82.6
+"E  as D, but SURF (LOTUSim today)",FREMM 142 m,-125.3,-102.2
+"E  as D, but SURF (LOTUSim today)",DTMB hull 152 m,-131.9,-105.9

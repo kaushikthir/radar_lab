@@ -1,0 +1,84 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/runs/halo20_no_rail/radar.json",
+ "radar_height_m": 2.7,
+ "rotations": 1,
+ "targets": [
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/bridge_bench.stl",
+   "name": "bridge",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/casuarinas_bench.stl",
+   "name": "casuarinas",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/dam_bench.stl",
+   "name": "dam",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/east_wall_bench.stl",
+   "name": "east_wall",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/floats_bench.stl",
+   "name": "floats",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/overhangs_bench.stl",
+   "name": "overhangs",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/platform_bench.stl",
+   "name": "platform",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/rain_trees_bench.stl",
+   "name": "rain_trees",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/sit_buildings_bench.stl",
+   "name": "sit_buildings",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/understory_bench.stl",
+   "name": "understory",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/west_wall_bench.stl",
+   "name": "west_wall",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  }
+ ]
+}

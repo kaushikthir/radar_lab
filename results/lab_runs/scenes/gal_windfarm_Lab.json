@@ -1,0 +1,115 @@
+{
+  "config": "/home/kaushik/lotusim_ws/radar_lab/configs/generated/gal_windfarm_lab.json",
+  "radar_height_m": 4.0,
+  "rotations": 1,
+  "targets": [
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 40.1709,
+      "bearing_deg": 0.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 40.1709,
+      "bearing_deg": 0.0
+    },
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 74.9133,
+      "bearing_deg": 60.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 74.9133,
+      "bearing_deg": 60.0
+    },
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 135.09210000000002,
+      "bearing_deg": 120.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 135.09210000000002,
+      "bearing_deg": 120.0
+    },
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 314.07750000000004,
+      "bearing_deg": 180.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 314.07750000000004,
+      "bearing_deg": 180.0
+    },
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 539.9031000000001,
+      "bearing_deg": 240.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 539.9031000000001,
+      "bearing_deg": 240.0
+    },
+    {
+      "cylinder": [
+        2.5,
+        20.0
+      ],
+      "z_m": 0.0,
+      "range_m": 879.1068000000001,
+      "bearing_deg": 300.0
+    },
+    {
+      "cylinder": [
+        2.0,
+        64.0
+      ],
+      "z_m": 20.0,
+      "range_m": 879.1068000000001,
+      "bearing_deg": 300.0
+    }
+  ]
+}

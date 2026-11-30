@@ -1,0 +1,12 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/ground_isolation_2026-11/runs/mas10_footprint_rays_x4/radar.json",
+ "radar_height_m": 2.7,
+ "rotations": 1,
+ "targets": [
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/ground_isolation_2026-11/flat_ground.stl",
+   "name": "ground",
+   "range_m": 0.0
+  }
+ ]
+}

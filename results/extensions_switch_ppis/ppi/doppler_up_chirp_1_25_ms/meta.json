@@ -1,0 +1,92 @@
+{
+  "antenna": "mas10_estimated",
+  "azimuths": 400,
+  "bin_m": 0.155,
+  "bins": 6452,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/extensions_2026-11/ppi/doppler_up_chirp_1_25_ms/radar.json",
+  "config_name": "MAS10 V0 + EXT-ANT + measured PSF + EXT-SURF, targeted rays",
+  "db_offset": -192.0,
+  "db_per_count": 0.5,
+  "psf": "mas10_measured",
+  "radar_height_m": 2.0,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "surf",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/extensions_2026-11/ppi/doppler_up_chirp_1_25_ms/scene.json",
+  "spans_deg": [
+    2.7,
+    8.0
+  ],
+  "targets": [
+    {
+      "bearing_deg": 0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "commando",
+      "range_m": 300,
+      "speed_mps": 10.0,
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": 60,
+      "heading_deg": 330.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "commando",
+      "range_m": 150,
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": -40,
+      "heading_deg": 140.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "commando",
+      "range_m": 600,
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": 140,
+      "box": [
+        8,
+        3,
+        3.5
+      ],
+      "heading_deg": 5.0,
+      "kind": "box",
+      "range_m": 450,
+      "triangles": 12
+    },
+    {
+      "bearing_deg": -110,
+      "heading_deg": 205.0,
+      "kind": "trihedral",
+      "range_m": 200,
+      "triangles": 6,
+      "trihedral": 0.5
+    },
+    {
+      "bearing_deg": 100,
+      "cylinder": [
+        2.5,
+        20
+      ],
+      "heading_deg": 280.0,
+      "kind": "cylinder",
+      "range_m": 850,
+      "triangles": 216
+    }
+  ],
+  "timing": [
+    {
+      "hits": 46448,
+      "intersect_ms": 52.117788,
+      "rays": 252614,
+      "wall_ms": 121.927472
+    }
+  ]
+}

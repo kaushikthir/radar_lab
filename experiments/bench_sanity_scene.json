@@ -1,0 +1,10 @@
+// One commando broadside at 100 m dead ahead.
+{
+  "config": "feature_ladder/3_measured_range_blur.json",
+  "radar_height_m": 2.0,
+  "rotations": 1,
+  "targets": [
+    { "mesh": "../assets/models/commando/meshes/commando.dae",
+      "range_m": 100, "bearing_deg": 0, "heading_deg": 90 }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "antenna": "constant",
+  "azimuths": 2048,
+  "bin_m": 3.1228381041666666,
+  "bins": 961,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/runs/halo20_no_rail/radar.json",
+  "config_name": "Simrad HALO20 (X-band) lab approximation",
+  "db_offset": -160.0,
+  "db_per_count": 0.5,
+  "psf": "hann",
+  "radar_height_m": 2.7,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "surf",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/runs/halo20_no_rail/scene.json",
+  "spans_deg": [
+    2.45,
+    12.5
+  ],
+  "targets": [
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/bridge_bench.stl",
+      "name": "bridge",
+      "range_m": 0.0,
+      "triangles": 12
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/casuarinas_bench.stl",
+      "name": "casuarinas",
+      "range_m": 0.0,
+      "triangles": 375724
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/dam_bench.stl",
+      "name": "dam",
+      "range_m": 0.0,
+      "triangles": 8
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/east_wall_bench.stl",
+      "name": "east_wall",
+      "range_m": 0.0,
+      "triangles": 250
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/floats_bench.stl",
+      "name": "floats",
+      "range_m": 0.0,
+      "triangles": 372
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/overhangs_bench.stl",
+      "name": "overhangs",
+      "range_m": 0.0,
+      "triangles": 2175
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/platform_bench.stl",
+      "name": "platform",
+      "range_m": 0.0,
+      "triangles": 105
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/rain_trees_bench.stl",
+      "name": "rain_trees",
+      "range_m": 0.0,
+      "triangles": 9044
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/sit_buildings_bench.stl",
+      "name": "sit_buildings",
+      "range_m": 0.0,
+      "triangles": 8754
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/understory_bench.stl",
+      "name": "understory",
+      "range_m": 0.0,
+      "triangles": 12040
+    },
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/canal_2026-11/v3_tests_capture/geom/west_wall_bench.stl",
+      "name": "west_wall",
+      "range_m": 0.0,
+      "triangles": 208
+    }
+  ],
+  "timing": [
+    {
+      "hits": 2689411,
+      "intersect_ms": 2529.32101,
+      "rays": 12502914,
+      "wall_ms": 28074.191784
+    }
+  ]
+}

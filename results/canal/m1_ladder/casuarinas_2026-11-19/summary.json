@@ -1,0 +1,170 @@
+{
+ "real": {
+  "blobs": 45,
+  "width_med": 3.612684523022608,
+  "depth_med": 9.867738611528864,
+  "hole_fraction": 0.12080413696031334,
+  "lit_px": 59836
+ },
+ "steps": [
+  {
+   "key": "0_m1",
+   "title": "M1 (blank)",
+   "changed": [
+    "(start)"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "constant_rcs 10.0 m\u00b2",
+    "range PSF": "none",
+    "summing": "sum",
+    "phase": false,
+    "noise": "none",
+    "multipath": "off",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 97,
+   "width_med": 1.3103153243033034,
+   "depth_med": 2.9969963778041233,
+   "hole_fraction": 0.1589497149539541,
+   "lit_px": 46187
+  },
+  {
+   "key": "1_psf",
+   "title": "+ range PSF (Hann)",
+   "changed": [
+    "measurement.psf: none \u2192 hann"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "constant_rcs 10.0 m\u00b2",
+    "range PSF": "hann",
+    "summing": "sum",
+    "phase": false,
+    "noise": "none",
+    "multipath": "off",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 46,
+   "width_med": 2.0893709240212246,
+   "depth_med": 5.92368367546527,
+   "hole_fraction": 0.08371404553927123,
+   "lit_px": 50288
+  },
+  {
+   "key": "2_surf",
+   "title": "+ SURF scattering",
+   "changed": [
+    "simulation_assumptions.scattering_model: constant_rcs \u2192 surf"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "surf",
+    "range PSF": "hann",
+    "summing": "sum",
+    "phase": false,
+    "noise": "none",
+    "multipath": "off",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 27,
+   "width_med": 4.840755748488334,
+   "depth_med": 8.675663207749722,
+   "hole_fraction": 0.04827045294640077,
+   "lit_px": 83345
+  },
+  {
+   "key": "3_noise",
+   "title": "+ thermal noise",
+   "changed": [
+    "noise.model: none \u2192 thermal",
+    "noise.parameters.power_w: 5.2e-19 \u2192 1.27e-15"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "surf",
+    "range PSF": "hann",
+    "summing": "sum",
+    "phase": false,
+    "noise": "thermal 1.27e-15 W",
+    "multipath": "off",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 27,
+   "width_med": 4.840755748488334,
+   "depth_med": 8.675663207749722,
+   "hole_fraction": 0.04820124799593998,
+   "lit_px": 83351
+  },
+  {
+   "key": "4_coherent",
+   "title": "+ coherent summing",
+   "changed": [
+    "measurement.accumulation: sum \u2192 coherent",
+    "measurement.phase: False \u2192 True"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "surf",
+    "range PSF": "hann",
+    "summing": "coherent",
+    "phase": true,
+    "noise": "thermal 1.27e-15 W",
+    "multipath": "off",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 39,
+   "width_med": 1.4109408203827343,
+   "depth_med": 8.282328683847538,
+   "hole_fraction": 0.08521475610466811,
+   "lit_px": 79254
+  },
+  {
+   "key": "5_multipath",
+   "title": "+ multipath",
+   "changed": [
+    "multipath.enabled: False \u2192 True",
+    "multipath.sea_mirror: False \u2192 True"
+   ],
+   "addons": {
+    "beam": "constant 4.9\u00b0\u00d725.0\u00b0",
+    "scattering": "surf",
+    "range PSF": "hann",
+    "summing": "coherent",
+    "phase": true,
+    "noise": "thermal 1.27e-15 W",
+    "multipath": "on, 2 surfaces, water mirror",
+    "clutter": "none",
+    "weather": false,
+    "doppler": false,
+    "bandwidth": "48 MHz (3.12 m)",
+    "rays": "targeted, 0.25 m, cap 60000"
+   },
+   "blobs": 165,
+   "width_med": 0.8272353090961246,
+   "depth_med": 6.976740820339614,
+   "hole_fraction": 0.1753260155736936,
+   "lit_px": 132933
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/sim_vs_real_mas10/runs/towers/radar.json",
+ "radar_height_m": 4.0,
+ "rotations": 1,
+ "targets": [
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_32",
+   "range_m": 32.0,
+   "bearing_deg": 0.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_32",
+   "range_m": 32.0,
+   "bearing_deg": 0.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_64",
+   "range_m": 64.0,
+   "bearing_deg": 40.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_64",
+   "range_m": 64.0,
+   "bearing_deg": 40.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_128",
+   "range_m": 128.0,
+   "bearing_deg": 80.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_128",
+   "range_m": 128.0,
+   "bearing_deg": 80.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_256",
+   "range_m": 256.0,
+   "bearing_deg": 120.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_256",
+   "range_m": 256.0,
+   "bearing_deg": 120.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_316",
+   "range_m": 316.0,
+   "bearing_deg": 160.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_316",
+   "range_m": 316.0,
+   "bearing_deg": 160.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_512",
+   "range_m": 512.0,
+   "bearing_deg": 200.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_512",
+   "range_m": 512.0,
+   "bearing_deg": 200.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_540",
+   "range_m": 540.0,
+   "bearing_deg": 240.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_540",
+   "range_m": 540.0,
+   "bearing_deg": 240.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_790",
+   "range_m": 790.0,
+   "bearing_deg": 280.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_790",
+   "range_m": 790.0,
+   "bearing_deg": 280.0
+  },
+  {
+   "cylinder": [
+    2.5,
+    20.0
+   ],
+   "z_m": 0.0,
+   "name": "tower_880",
+   "range_m": 880.0,
+   "bearing_deg": 320.0
+  },
+  {
+   "cylinder": [
+    2.0,
+    64.0
+   ],
+   "z_m": 20.0,
+   "name": "tower_880",
+   "range_m": 880.0,
+   "bearing_deg": 320.0
+  }
+ ]
+}

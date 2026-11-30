@@ -1,0 +1,9 @@
+{
+ "scene": null,
+ "files": {
+  "assets/worlds/canal_v3/jungle_forest.stl": "0cfbaab6eeb73fc1ed6b2aaaf3c5c23d3be23acab135415a626565fcb4a13d7c",
+  "assets/worlds/canal_v3/overhangs.stl": "4130f855560d025322a3f57902dfb5dfa5c3e05ee69c37536cdb27f7b72b856d",
+  "assets/worlds/canal_v3/rain_trees.stl": "a24414e7296631a2511ae5fd0b1ad21888cb50e9bf13664669f9b5e7fecb8766",
+  "assets/worlds/canal_v3/understory.stl": "1ff7f43f7c09f120c50f956df7d2510eab10ded308693abc2cd3d3bb35736fc0"
+ }
+}

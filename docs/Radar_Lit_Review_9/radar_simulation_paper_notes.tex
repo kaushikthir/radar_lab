@@ -1,0 +1,807 @@
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.25em,topsep=0.25em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\title{\textbf{Radar Simulation Papers --- Simplified Study Notes}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Big Picture}
+
+The papers can be understood as a spectrum from simplified target models to detailed 3D scene interaction and full signal simulation:
+
+\[
+\boxed{
+\text{Simplified target}
+\;\longrightarrow\;
+\text{3D reflections}
+\;\longrightarrow\;
+\text{Full radar signal}
+}
+\]
+
+A useful summary is:
+
+\begin{center}
+\begin{tabular}{p{0.28\linewidth} p{0.64\linewidth}}
+\toprule
+\textbf{Paper / Method} & \textbf{Simplest description} \\
+\midrule
+Li et al. (2025) & Precompute ship RCS, then cheaply generate ship echoes. \\
+RadaRays & Ray trace the 3D scene and directly form a rotating range--azimuth radar image. \\
+Thieling et al. (2021) & Use physical scene interaction and directly accumulate returns into radar resolution cells. \\
+Hirsenkorn et al. (2017) & Ray launch through the 3D scene and generate the FMCW intermediate-frequency signal. \\
+Sch\"ussler et al. (2021) & Ray tracing plus coherent FMCW signal generation for large MIMO radar arrays. \\
+Sch\"ussler et al. (2023) & Reuse stored ray-hit metadata to avoid repeating expensive ray tracing. \\
+Blender FMCW & Use rendered scene pixels as radar reflection contributors, then generate FMCW signals. \\
+SOARS / Martin (2022) & Add OptiX ray tracing to a signal-level simulator to model mesh geometry, multipath, and raw returns. \\
+RadSimReal & Start from reflection points and use measured radar response / PSF to create realistic radar images. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main question behind the literature is:
+
+\[
+\boxed{
+\text{How much physical and signal-level detail is actually needed to produce a useful } I(R,\theta,t)?
+}
+\]
+
+% ============================================================
+\section{Li et al. (2025): Marine Radar Target Ship Echo Generation Using RCS}
+
+\subsection*{Main problem}
+
+Simple marine-radar simulators often generate ship echoes from geometry or arbitrary intensity values. Li et al. instead make ship return strength depend on the ship's radar cross-section (RCS), which changes with viewing direction, geometry, material, and range.
+
+\subsection*{Core idea}
+
+The expensive electromagnetic calculation is done offline.
+
+\begin{center}
+\begin{tabular}{c}
+\textbf{Offline} \\
+3D ship model \\
+$\downarrow$ \\
+Physical Optics / FEKO \\
+$\downarrow$ \\
+RCS versus viewing angle \\[1em]
+\textbf{Online} \\
+Ship position + heading \\
+$\downarrow$ \\
+Determine viewing angle \\
+$\downarrow$ \\
+Look up RCS \\
+$\downarrow$ \\
+Radar equation \\
+$\downarrow$ \\
+Echo intensity / radar image
+\end{tabular}
+\end{center}
+
+The key simplified relationship is:
+
+\[
+\text{Echo intensity}
+\;\approx\;
+f(\text{range},\text{RCS})
+\]
+
+with received power following the usual range dependence:
+
+\[
+P_r \propto \frac{\sigma}{R^4}.
+\]
+
+\subsection*{What they simplify}
+
+\begin{itemize}
+    \item Doppler is neglected for their low-speed ship-navigation-radar use case.
+    \item Phase is not retained in their simplified non-coherent radar model.
+    \item The expensive electromagnetic RCS calculation is not repeated online.
+\end{itemize}
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Li = expensive EM vessel modelling offline, cheap aspect-dependent RCS lookup online.}
+}
+\]
+
+For our thesis, the important lesson is that vessel return strength can vary with aspect without solving electromagnetic scattering during every radar update.
+
+% ============================================================
+\section{RadaRays}
+
+\subsection*{Main problem}
+
+A lidar-like first-hit ray model is too simple for radar because radar has a wider beam and stronger reflection, transmission, scattering, and multipath effects.
+
+\subsection*{Core pipeline}
+
+\begin{center}
+Rotating radar azimuth \\
+$\downarrow$ \\
+Sample multiple rays across the beam \\
+$\downarrow$ \\
+Trace rays through a 3D mesh scene \\
+$\downarrow$ \\
+Reflection / transmission / scattering \\
+$\downarrow$ \\
+Returned energy \\
+$\downarrow$ \\
+Range bin + azimuth \\
+$\downarrow$ \\
+Polar range--azimuth intensity image
+\end{center}
+
+The key point is that RadaRays does \textbf{not} need to generate a complete FMCW waveform before producing the radar image.
+
+\subsection*{What it naturally captures}
+
+\begin{itemize}
+    \item Vessel / object geometry.
+    \item Surface orientation.
+    \item Visibility and occlusion.
+    \item Reflection and refraction.
+    \item Some multipath through repeated propagation.
+    \item Material-dependent return behaviour.
+\end{itemize}
+
+\subsection*{Why it matters for our work}
+
+Its structure is very close to:
+
+\[
+\boxed{
+\text{3D scene}
+\rightarrow
+\text{ray returns}
+\rightarrow
+I(R,\theta)
+}
+\]
+
+rather than:
+
+\[
+\text{3D scene}
+\rightarrow
+\text{ray returns}
+\rightarrow
+\text{FMCW signal}
+\rightarrow
+\text{FFT}
+\rightarrow
+I(R,\theta).
+\]
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{RadaRays = ray tracing, but stop at the radar image instead of recreating the full radar electronics.}
+}
+\]
+
+% ============================================================
+\section{Thieling et al. (2021): Scalable and Physical Radar Sensor Simulation}
+
+\subsection*{Main idea}
+
+The simulator is split into reusable physical building blocks:
+
+\begin{center}
+\textbf{Radar sensor} \\
+antenna + radar properties \\
+$\downarrow$ \\
+\textbf{Information carrier} \\
+propagation + multipath + attenuation + rain \\
+$\downarrow$ \\
+\textbf{3D environment} \\
+geometry + materials \\
+$\downarrow$ \\
+\textbf{Radar measurement}
+\end{center}
+
+\subsection*{Key design choice}
+
+They explicitly avoid simulating the entire time-domain radar signal because this would require a very large number of samples.
+
+Instead, they simulate physical interactions and map returned contributions directly into radar resolution cells.
+
+\subsection*{Effects they can represent}
+
+\begin{itemize}
+    \item Antenna characteristics.
+    \item Material response.
+    \item Multipath.
+    \item Attenuation.
+    \item Rain / environmental effects.
+    \item Doppler.
+    \item Receiver noise.
+    \item Finite radar resolution.
+\end{itemize}
+
+\subsection*{Why this paper matters}
+
+It demonstrates:
+
+\[
+\boxed{
+\text{Physical radar effects}
+\neq
+\text{full raw FMCW waveform simulation}
+}
+\]
+
+A simulator can preserve important physical effects while directly forming processed radar cells.
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Thieling = physically detailed scene interaction without raw waveform reconstruction.}
+}
+\]
+
+% ============================================================
+\section{Hirsenkorn et al. (2017): Ray Launching FMCW Radar}
+
+\subsection*{Main problem}
+
+This paper aims to simulate an FMCW radar from electromagnetic propagation through to the intermediate-frequency (IF) signal.
+
+\subsection*{Pipeline}
+
+\begin{center}
+FMCW radar transmission \\
+$\downarrow$ \\
+Launch ray tubes \\
+$\downarrow$ \\
+3D geometry interaction \\
+$\downarrow$ \\
+Reflection + divergence \\
+$\downarrow$ \\
+Returned ray reaches receiver \\
+$\downarrow$ \\
+Amplitude + phase + delay \\
+$\downarrow$ \\
+Coherent summation \\
+$\downarrow$ \\
+FMCW IF signal \\
+$\downarrow$ \\
+ADC samples
+\end{center}
+
+\subsection*{Important detail: phase}
+
+The model tracks propagation distance and reflection phase shifts so that interference between different returned paths can occur.
+
+Thus:
+
+\[
+\text{path 1}
++
+\text{path 2}
++
+\cdots
+\rightarrow
+\text{coherent received signal}.
+\]
+
+\subsection*{Main difference from RadaRays}
+
+\[
+\boxed{
+\text{RadaRays: ray} \rightarrow \text{radar cell}
+}
+\]
+
+whereas
+
+\[
+\boxed{
+\text{Hirsenkorn: ray} \rightarrow \text{FMCW signal} \rightarrow \text{radar processing}
+}
+\]
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Hirsenkorn = detailed ray propagation + recreate the FMCW receiver signal.}
+}
+\]
+
+% ============================================================
+\section{Sch\"ussler et al. (2021): Realistic Radar Ray Tracing for Large MIMO Arrays}
+
+\subsection*{Main idea}
+
+The method combines:
+
+\begin{enumerate}
+    \item Shooting and Bouncing Rays (SBR) through a triangle-mesh scene.
+    \item Path-length and propagation calculation.
+    \item Coherent FMCW IF-signal generation.
+    \item Fourier processing to produce range--angle radar images.
+\end{enumerate}
+
+\subsection*{Stage 1: scene interaction}
+
+\begin{center}
+TX \\
+$\downarrow$ \\
+Shoot rays \\
+$\downarrow$ \\
+Triangle mesh \\
+$\downarrow$ \\
+Bounce / multipath \\
+$\downarrow$ \\
+RX
+\end{center}
+
+The resulting path length determines propagation delay.
+
+\subsection*{Stage 2: signal generation}
+
+Every valid path contributes to the FMCW IF signal:
+
+\[
+s_{\mathrm{IF}}(t)
+=
+\sum_i
+A_i
+e^{j2\pi(\mu t\tau_i + f_c\tau_i)}.
+\]
+
+This is a coherent sum, so phase and interference are retained.
+
+\subsection*{Stage 3: radar image}
+
+Range is obtained from IF frequency, and angle is estimated across virtual MIMO channels.
+
+A 2-D Fourier transform gives a range--angle image.
+
+\subsection*{Doppler}
+
+The paper explains that Doppler can be obtained by simulating multiple chirps and adding another processing dimension, but the 2021 work itself focuses mainly on range--angle output.
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Sch\"ussler 2021 = mesh ray tracing}
+\rightarrow
+\text{paths}
+\rightarrow
+\text{coherent FMCW IF}
+\rightarrow
+\text{FFT}
+\rightarrow
+\text{range--angle image}.
+}
+\]
+
+% ============================================================
+\section{Sch\"ussler et al. (2023): Efficient Full-Radar Simulation Using Ray Metadata}
+
+\subsection*{Problem}
+
+If Doppler requires many chirps, a naive simulator might ray trace the whole scene again for every chirp.
+
+\begin{center}
+Chirp 1 $\rightarrow$ ray trace everything \\
+Chirp 2 $\rightarrow$ ray trace everything \\
+Chirp 3 $\rightarrow$ ray trace everything \\
+$\vdots$
+\end{center}
+
+This is expensive.
+
+\subsection*{Main idea}
+
+Perform ray tracing once and store metadata such as:
+
+\begin{itemize}
+    \item Mesh ID.
+    \item Triangle ID.
+    \item Exact hit position / barycentric coordinates.
+    \item Object identity.
+\end{itemize}
+
+When the object moves, update the stored hit position and path length instead of performing all ray--scene collision tests again.
+
+\subsection*{Key assumption}
+
+Motion between chirps must be small enough that the ray would still hit the same triangle.
+
+\subsection*{Why this gives Doppler}
+
+Changing geometry changes path length:
+
+\[
+d_1,\ d_2,\ d_3,\ldots
+\]
+
+which changes phase across chirps and therefore produces Doppler information.
+
+\subsection*{Extra advantage}
+
+Because each ray stores object and hit information, the simulator can generate very precise labels for:
+
+\begin{itemize}
+    \item Specific objects.
+    \item Line-of-sight returns.
+    \item Multipath / ghost returns.
+    \item Different parts of an object.
+\end{itemize}
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Sch\"ussler 2023 = reuse ray geometry instead of ray tracing again for every chirp or antenna.}
+}
+\]
+
+It is mainly an optimization of the detailed ray-tracing + FMCW architecture.
+
+% ============================================================
+\section{Blender-Based FMCW Channel Simulator}
+
+\subsection*{Main idea}
+
+Instead of launching a conventional radar ray set, Blender is used to render the 3D scene.
+
+Each rendered pixel provides radar-relevant information such as:
+
+\begin{itemize}
+    \item Range.
+    \item Signal strength.
+    \item Angle of arrival.
+    \item Velocity.
+\end{itemize}
+
+\subsection*{Pipeline}
+
+\begin{center}
+3D scene \\
+$\downarrow$ \\
+Blender rendering \\
+$\downarrow$ \\
+2D pixel image \\
+$\downarrow$ \\
+Treat each pixel as a radar contributor \\
+$\downarrow$ \\
+Generate FMCW MIMO signal \\
+$\downarrow$ \\
+Estimate range, angle, Doppler
+\end{center}
+
+\subsection*{Conceptual trick}
+
+Each rendered pixel behaves like a small radar target:
+
+\[
+\text{pixel}_1
++
+\text{pixel}_2
++
+\cdots
++
+\text{pixel}_N
+\rightarrow
+\text{FMCW signal}.
+\]
+
+\subsection*{Why it matters for us}
+
+The interesting part is the \textbf{scene-sampling mechanism}.
+
+A graphics renderer can cheaply provide:
+
+\begin{itemize}
+    \item Visible target extent.
+    \item Distance.
+    \item Surface information.
+    \item Motion.
+\end{itemize}
+
+The full signal-generation stage may be more detail than our required output needs.
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{Blender paper = rendered pixels become radar contributors, then FMCW signals are generated.}
+}
+\]
+
+% ============================================================
+\section{SOARS / Martin et al. (2022)}
+
+\subsection*{Starting point}
+
+FERS already provides signal-level radar simulation, but the new work adds an OptiX ray-tracing system so that propagation depends on real 3D mesh geometry.
+
+\subsection*{Pipeline}
+
+\begin{center}
+FERS radar parameters \\
+$\downarrow$ \\
+Launch rays \\
+$\downarrow$ \\
+Triangle-mesh targets \\
+$\downarrow$ \\
+Reflection / refraction / multiple bounces \\
+$\downarrow$ \\
+Receiver catches rays \\
+$\downarrow$ \\
+Power + delay + phase + Doppler \\
+$\downarrow$ \\
+Raw received signal
+\end{center}
+
+\subsection*{Why ray tracing was added}
+
+The ray tracer lets the simulator model:
+
+\begin{itemize}
+    \item Mesh geometry.
+    \item Multipath.
+    \item Multiple scattering.
+    \item Refraction.
+    \item Shadowing / visibility.
+\end{itemize}
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{SOARS / RTS = FERS + mesh-based OptiX propagation.}
+}
+\]
+
+This sits near the detailed signal-level end of the simulation spectrum.
+
+% ============================================================
+\section{RadSimReal}
+
+\subsection*{Main problem}
+
+Conventional physical radar simulation often requires knowledge of:
+
+\begin{itemize}
+    \item Radar waveform.
+    \item Radar hardware.
+    \item Receiver design.
+    \item Internal signal-processing algorithms.
+\end{itemize}
+
+These details may be proprietary or unavailable.
+
+\subsection*{Conventional route}
+
+\begin{center}
+Reflection points \\
+$\downarrow$ \\
+Radar waveform simulation \\
+$\downarrow$ \\
+Receiver simulation \\
+$\downarrow$ \\
+FFT / internal processing \\
+$\downarrow$ \\
+Radar image
+\end{center}
+
+\subsection*{RadSimReal route}
+
+Instead of recreating the complete internal signal chain:
+
+\begin{center}
+Ideal reflection points \\
+$\downarrow$ \\
+Measured radar response / point-spread function (PSF) \\
+$\downarrow$ \\
+Spread each reflection over neighbouring radar cells \\
+$\downarrow$ \\
+Add realistic measurement characteristics / noise \\
+$\downarrow$ \\
+Radar image
+\end{center}
+
+An ideal reflection point
+
+\[
+\delta(R,\theta)
+\]
+
+is converted into a finite sensor response through the measured PSF.
+
+\subsection*{Why this matters for our project}
+
+A possible MAS10 architecture could be:
+
+\[
+\boxed{
+\text{vessel mesh}
+\rightarrow
+\text{ray tracer}
+\rightarrow
+\text{reflection points}
+\rightarrow
+\text{MAS10 PSF / response}
+\rightarrow
+I(R,\theta,t)
+}
+\]
+
+This could reproduce sensor-specific spreading without reproducing the proprietary internal radar chain.
+
+\subsection*{What to remember}
+
+\[
+\boxed{
+\text{RadSimReal = generate ideal reflections first, then make them look like the real sensor using a measured PSF.}
+}
+\]
+
+% ============================================================
+\section{How the Papers Fit Together}
+
+The papers can be organised around three questions.
+
+\subsection*{1. Where do radar returns come from?}
+
+\[
+\boxed{
+\text{Simplified target model}
+\quad\text{or}\quad
+\text{3D scene interaction}
+}
+\]
+
+Examples:
+
+\begin{itemize}
+    \item Li: simplified target / precomputed RCS.
+    \item RadaRays: explicit 3D ray interaction.
+    \item Thieling: 3D geometry + physical propagation.
+    \item Blender: rendered scene pixels.
+\end{itemize}
+
+\subsection*{2. How much physics should each return retain?}
+
+Possible effects include:
+
+\begin{itemize}
+    \item Aspect-dependent return strength.
+    \item Occlusion.
+    \item Multipath.
+    \item Phase and interference.
+    \item Doppler.
+    \item Antenna response.
+    \item Material effects.
+    \item Noise and environmental effects.
+\end{itemize}
+
+Different papers retain different subsets of these effects.
+
+\subsection*{3. How is the final radar measurement formed?}
+
+There are two main choices:
+
+\[
+\boxed{
+\text{Direct measurement formation}
+}
+\]
+
+such as RadaRays and Thieling,
+
+or
+
+\[
+\boxed{
+\text{Full signal generation}
+}
+\]
+
+such as Hirsenkorn, Sch\"ussler, and SOARS.
+
+RadSimReal introduces a third useful idea:
+
+\[
+\boxed{
+\text{Reflection points}
+\rightarrow
+\text{measured sensor response / PSF}
+\rightarrow
+\text{radar image}
+}
+\]
+
+% ============================================================
+\section{One Diagram to Remember}
+
+\[
+\boxed{
+\begin{array}{ccccc}
+& \text{WHERE DO RETURNS COME FROM?} & & & \\[0.5em]
+& \swarrow & & \searrow & \\[0.5em]
+\text{Simplified target} & & & & \text{3D scene} \\[0.5em]
+\downarrow & & & & \downarrow \\[0.5em]
+\text{Li RCS} & & & & \text{RadaRays / Thieling} \\[0.5em]
+& & & & \downarrow \\[0.5em]
+& & & & \text{reflection paths / points} \\[0.5em]
+& & & \swarrow & \searrow \\[0.5em]
+& & \text{Direct measurement} & & \text{Full signal} \\[0.5em]
+& & \downarrow & & \downarrow \\[0.5em]
+& & \text{RadaRays / Thieling} & & \text{Hirsenkorn / Sch\"ussler / SOARS} \\[0.5em]
+& & \downarrow & & \\[0.5em]
+& & \text{RadSimReal-style PSF} & & \\[0.5em]
+& & \downarrow & & \\[0.5em]
+& & I(R,\theta,t) & &
+\end{array}
+}
+\]
+
+Sch\"ussler (2023) mainly says that if the detailed full-signal branch is chosen, stored ray metadata can be reused so that expensive ray tracing does not have to be repeated unnecessarily.
+
+% ============================================================
+\section{Final Mental Model}
+
+You do \textbf{not} need to memorise nine unrelated radar simulators.
+
+The literature can be understood through three modelling decisions:
+
+\[
+\boxed{
+\text{1. How are radar reflection locations generated?}
+}
+\]
+
+\[
+\boxed{
+\text{2. Which physical effects are retained for each reflection?}
+}
+\]
+
+\[
+\boxed{
+\text{3. Do we generate a full radar signal, or form the required measurement directly?}
+}
+\]
+
+For the MAS10-style simulator, the eventual goal is to determine which combination of these mechanisms is sufficient to produce a representative:
+
+\[
+\boxed{
+I(R,\theta,t)
+}
+\]
+
+without including unnecessary computation.
+
+\end{document}

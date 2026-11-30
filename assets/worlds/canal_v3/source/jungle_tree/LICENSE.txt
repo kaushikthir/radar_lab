@@ -1,0 +1,5 @@
+"Jungle Tree" by KirillSeO (Sketchfab, @kirsula228)
+https://sketchfab.com/3d-models/jungle-tree-a9fabfb1742848aa802d7b3df3f34eb3
+Licence: Creative Commons Attribution 4.0 (CC BY 4.0). Credit the author when the model or
+pictures made with it are shared. Used as downloaded (Tree.obj: bark mesh + leaf cards).
+Placed in canal v3 by tools/canal_jungle_forest.py (placements.json, page frame).

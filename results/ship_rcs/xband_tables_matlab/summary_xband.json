@@ -1,0 +1,82 @@
+{
+ "wamv_5m_el0.5": {
+  "median_dbsm": 1.8338374206854058,
+  "mean_dbsm": 9.931853425939822,
+  "p80_dbsm": 7.087937511676107,
+  "skolnik_style_dbsm": -0.2209478427556995,
+  "broadside_peak_dbsm": 29.857956020092328,
+  "nan": 0
+ },
+ "commando_8m_el0.5": {
+  "median_dbsm": 13.94781714628948,
+  "mean_dbsm": 23.992847407108275,
+  "p80_dbsm": 17.79636391202275,
+  "skolnik_style_dbsm": 12.96623887282087,
+  "broadside_peak_dbsm": 44.99640606552761,
+  "nan": 0
+ },
+ "dtmb_152m_el0.5": {
+  "median_dbsm": 41.09991855599994,
+  "mean_dbsm": 45.18671183723584,
+  "p80_dbsm": 47.2157725257982,
+  "skolnik_style_dbsm": 41.9029419287684,
+  "broadside_peak_dbsm": 55.228434911904706,
+  "nan": 0
+ },
+ "fremm_142m_el0.5": {
+  "median_dbsm": 43.49363379848306,
+  "mean_dbsm": 47.81294485133688,
+  "p80_dbsm": 48.11562060981848,
+  "skolnik_style_dbsm": 43.85778490999151,
+  "broadside_peak_dbsm": 64.4923287100427,
+  "nan": 0
+ },
+ "pha_80m_el0.5": {
+  "median_dbsm": 41.97472210634193,
+  "mean_dbsm": 47.943327064374266,
+  "p80_dbsm": 47.13210851451329,
+  "skolnik_style_dbsm": 42.36944668583901,
+  "broadside_peak_dbsm": 65.81223248966627,
+  "nan": 0
+ },
+ "wamv_5m_el3": {
+  "median_dbsm": 2.4062593244088486,
+  "mean_dbsm": 11.676246573886036,
+  "p80_dbsm": 6.676122149165722,
+  "skolnik_style_dbsm": 0.7407271389908667,
+  "broadside_peak_dbsm": 33.12130275173641,
+  "nan": 0
+ },
+ "commando_8m_el3": {
+  "median_dbsm": 9.887687896998953,
+  "mean_dbsm": 14.935286071704542,
+  "p80_dbsm": 14.314962725785731,
+  "skolnik_style_dbsm": 10.75248773528087,
+  "broadside_peak_dbsm": 33.618188419258,
+  "nan": 0
+ },
+ "dtmb_152m_el3": {
+  "median_dbsm": 40.67360649443813,
+  "mean_dbsm": 45.64166393963167,
+  "p80_dbsm": 46.929151821102685,
+  "skolnik_style_dbsm": 42.12805303612161,
+  "broadside_peak_dbsm": 53.15068962931569,
+  "nan": 0
+ },
+ "fremm_142m_el3": {
+  "median_dbsm": 41.247151470389845,
+  "mean_dbsm": 46.987649763572605,
+  "p80_dbsm": 46.50673956604186,
+  "skolnik_style_dbsm": 42.29791285456213,
+  "broadside_peak_dbsm": 51.82795058908917,
+  "nan": 0
+ },
+ "pha_80m_el3": {
+  "median_dbsm": 41.60842526729674,
+  "mean_dbsm": 44.42691173455381,
+  "p80_dbsm": 46.12715846099708,
+  "skolnik_style_dbsm": 42.71098644053016,
+  "broadside_peak_dbsm": 55.829992176450524,
+  "nan": 0
+ }
+}

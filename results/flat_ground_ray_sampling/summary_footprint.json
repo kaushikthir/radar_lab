@@ -1,0 +1,22 @@
+{
+ "halo20_footprint": {
+  "cells_20_300m": 90,
+  "empty_cells_pct": 0.0,
+  "cell_error_db_median": 0.17,
+  "cell_error_db_p5_p95": [
+   0.1,
+   0.8
+  ],
+  "total_power_error_db": 1.12
+ },
+ "mas10_footprint": {
+  "cells_20_300m": 1806,
+  "empty_cells_pct": 0.0,
+  "cell_error_db_median": -0.01,
+  "cell_error_db_p5_p95": [
+   -0.2,
+   0.2
+  ],
+  "total_power_error_db": -0.0
+ }
+}

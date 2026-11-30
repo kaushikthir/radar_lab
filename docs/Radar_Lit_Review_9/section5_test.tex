@@ -1,0 +1,899 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% PACKAGES
+% ------------------------------------------------------------
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{pifont}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+
+% ------------------------------------------------------------
+% TABLE SYMBOLS
+% ------------------------------------------------------------
+\newcommand{\yes}{\ding{51}}
+\newcommand{\partly}{\textbf{P}}
+\newcommand{\no}{$\times$}
+
+% Better behaviour for X columns
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Make this appear as Section 5
+\setcounter{section}{4}
+
+\begin{document}
+
+\section{Comparative Analysis of Radar-Simulation Approaches}
+\label{sec:comparison}
+
+The aim of this comparison is to determine which radar-simulation approaches
+and modelling mechanisms are relevant to the generation of representative
+marine-radar measurements within an interactive multi-agent maritime simulation
+environment.
+
+The comparison is driven by the intended use case of detecting and tracking
+multiple vessels during a crossing encounter. To support this task, the
+simulated radar must provide sufficient information to determine the relative
+position of surrounding vessels and maintain their tracks over successive
+scans. Range and angular information are therefore required to determine vessel
+position, while temporal information is required to relate measurements across
+successive scans. Return intensity influences how strongly vessels appear in
+the radar measurement, Doppler may provide additional information about
+relative motion, and noise or clutter may affect target detectability.
+
+Computational efficiency is also important because the intended simulation is
+multi-agent. Several vessels may operate radar sensors concurrently, meaning
+that the computational work associated with a radar model may be repeated
+across multiple active vessels. A modelling approach that is practical for a
+single radar instance may therefore become difficult to execute when several
+instances operate alongside vessel dynamics, control systems, other sensors,
+and perception algorithms.
+
+The reviewed approaches are therefore compared according to the radar
+information they preserve, the modelling mechanisms used to generate that
+information, the associated computational burden, their advantages and
+limitations for the intended use case, and the strength of the available
+validation evidence.
+
+
+% ============================================================
+% 5.1
+% ============================================================
+
+\subsection{Radar Information Represented by the Reviewed Approaches}
+\label{sec:radar-information}
+
+The first comparison examines which types of radar information are represented
+by the reviewed simulation approaches. The characteristics used for this
+comparison are derived from the intended multi-vessel crossing use case, where
+the perception system must detect surrounding vessels, determine their position
+relative to the autonomous vessel, and maintain their tracks as the encounter
+develops.
+
+Range and azimuth are included because they are required to determine the
+relative position of surrounding vessels. Temporal information is included
+because tracking depends on relating measurements across successive radar
+scans. Return intensity is included because it determines how strongly a vessel
+appears in the radar measurement and therefore affects detectability. Doppler
+is included because it can provide information about radial vessel motion,
+which may assist tracking during a crossing encounter. Noise and clutter are
+included because unwanted returns can obscure or alter vessel measurements and
+therefore affect detection performance.
+
+Phase is included separately because it is represented by several coherent
+signal-level approaches. Although phase is not directly required for the stated
+detection and tracking task, it helps distinguish approaches that model the
+underlying coherent radar signal from those that generate higher-level radar
+measurements.
+
+\begin{table}[H]
+\centering
+\caption{Radar information preserved by the reviewed open-source implementations.}
+\label{tab:output-information}
+
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Implementation} &
+\textbf{Range} &
+\textbf{Azimuth} &
+\textbf{Return intensity} &
+\textbf{Temporal info} &
+\textbf{Doppler} &
+\textbf{clutter} &
+\textbf{Phase} &
+\textbf{Radar validation} \\
+\midrule
+
+ASVSim
+& \yes & \yes & \partly & \partly & \no & \no & \no & \no \\
+
+Cosys-AirSim Echo
+& \yes & \yes & \partly & \partly & \no & \no & \no & \yes \\
+
+CARLA Radar
+& \yes & \yes & \no & \partly & \yes & \no & \no & \no \\
+
+ViRa
+& \yes & \yes & \yes & \yes & \yes & \no & \yes & \yes \\
+
+RadaRays
+& \yes & \yes & \yes & \yes & \no & \partly & \no & \yes \\
+
+C-Shenron / SHENRON
+& \yes & \yes & \yes & \yes & \yes & \partly & \yes & \yes \\
+
+FERS
+& \yes & \partly & \yes & \yes & \yes & \partly & \yes & \partly \\
+
+OpenMSL SL~1-1
+& \yes & \yes & \yes & \partly & \yes & \partly & \yes & \no \\
+
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{0.5em}
+
+\footnotesize
+\yes{} = preserved or explicitly modelled,
+\partly{} = partially preserved, approximate, or externally dependent,
+\no{} = not preserved or modelled.
+
+For radar validation,
+\yes{} = validated against real radar measurements or experiments,
+\partly{} = partially, indirectly, or historically validated,
+\no{} = no radar-specific validation demonstrated.
+
+Temporal information refers to measurement timing and scan progression across
+successive radar observations.
+
+\end{table}
+
+The comparison shows that the information most directly required by the
+crossing-encounter use case is not limited to the most detailed simulation
+approaches. CARLA, for example, already represents range, azimuth, temporal
+measurements, and radial velocity using scene geometry
+\cite{dosovitskiy2017carla,carlarepo}. More detailed approaches then introduce
+additional radar-specific information. RadaRays adds return intensity and
+scene-dependent effects such as material interaction and bounded multipath
+\cite{mock2025radarays}, while ViRa and SHENRON additionally represent
+coherent signal information such as phase
+\cite{vira2021,bansal2024shenron}.
+
+The main distinction is therefore not simply whether an approach contains more
+radar information, but whether the additional information provides enough
+benefit to justify the extra modelling and computational cost required to
+generate it. Additional information may improve the realism of the simulated
+radar measurement, for example by introducing more representative target
+intensity, material interaction, multipath, or coherent signal behaviour.
+However, increasing this level of detail also increases computational burden.
+The practical challenge is therefore to identify a suitable balance, where
+enough radar information is represented to produce realistic measurements for
+the intended detection and tracking task without introducing unnecessary
+computation. This provides the basis for the later trade-off analysis between
+modelling detail, radar realism, and computational cost.
+
+
+% ============================================================
+% 5.2
+% ============================================================
+
+\subsection{Grouping by Abstraction Level}
+\label{sec:modelling-level-comparison}
+
+The reviewed approaches generate radar measurements at substantially different
+levels of abstraction. To make these approaches easier to compare, they are
+grouped into six modelling levels according to how the radar measurement is
+generated. The levels are not intended as a ranking of quality or accuracy.
+Instead, they group approaches that rely on similar modelling principles so
+that their common benefits, disadvantages, potentially useful methods, and
+validation evidence can be assessed together.
+
+\begin{table}[H]
+\centering
+\caption{Modelling levels used to group the reviewed radar-simulation approaches.}
+\label{tab:modelling-levels}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabularx}{\textwidth}{
+    >{\centering\arraybackslash}p{0.7cm}
+    >{\raggedright\arraybackslash}p{2.6cm}
+    >{\raggedright\arraybackslash}p{3.0cm}
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+
+\textbf{Level} &
+\shortstack{\textbf{Modelling}\\\textbf{approach}} &
+\shortstack{\textbf{Reviewed}\\\textbf{approaches}} &
+\textbf{Description} \\
+
+\midrule
+
+1 &
+Geometric &
+CARLA Radar &
+Scene geometry is queried directly to obtain quantities such as range,
+azimuth, elevation, or radial velocity without modelling radar-signal
+formation. \\
+
+\addlinespace
+
+2 &
+Image-level &
+ASVSim &
+Radar-like images or intensity distributions are generated directly from
+scene information using methods such as point-spread functions. \\
+
+\addlinespace
+
+3 &
+Ray-based &
+Cosys-AirSim Echo, RadaRays &
+Geometric rays are used to determine visibility, path length, reflection,
+material interaction, or multipath before returns are accumulated into radar
+measurements. \\
+
+\addlinespace
+
+4 &
+Reflection-based measurement generation &
+OpenMSL SL~1-1 &
+Known reflections are converted into range, Doppler, and angular radar
+measurements without first generating raw FMCW signals or ADC samples. \\
+
+\addlinespace
+
+5 &
+Coherent signal-level &
+ViRa, C-Shenron / SHENRON, FERS &
+Complex radar signals are generated while representing quantities such as
+amplitude, phase, Doppler, waveform timing, and antenna-channel relationships. \\
+
+\addlinespace
+
+6 &
+Electromagnetic-scattering level &
+Reviewed published electromagnetic methods &
+Detailed target and environmental scattering is calculated using methods such
+as Physical Optics, Geometrical Optics, or Shooting-and-Bouncing Rays. \\
+
+\bottomrule
+\end{tabularx}
+
+\end{table}
+
+The following comparison considers what each modelling level contributes to the
+intended multi-vessel crossing use case, what limitations it introduces, which
+methods may be useful for the proposed simulator, and how strongly those
+methods are supported by the reviewed evidence.
+
+
+\subsection{Trade-offs Between Modelling Abstraction Levels}
+
+The reviewed approaches operate at different modelling abstraction levels.
+Each level preserves particular aspects of radar behaviour while simplifying
+others. The following analysis considers the capabilities gained at each level,
+the information or physical behaviour that is lost, and the practical
+consequences of these choices. Mechanisms that may be useful for the proposed
+simulator are then identified, while the available validation evidence is used
+to indicate how cautiously those mechanisms should be adopted.
+
+
+% ============================================================
+% LEVEL 1
+% ============================================================
+
+\subsubsection{Level 1: Geometric Modelling}
+
+Geometric approaches, represented by CARLA Radar, obtain quantities such as
+range, azimuth, elevation, and radial velocity directly from known scene
+geometry without modelling the radar signal-formation process.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Very low computational cost}
+\newline
+\(\rightarrow\) Large scenes and many moving objects can be simulated
+efficiently.
+&
+\textbf{No signal formation}
+\newline
+\(\rightarrow\) The process by which transmitted radar energy becomes a
+received echo cannot be investigated.
+\\
+\midrule
+
+\textbf{Easy real-time execution}
+\newline
+\(\rightarrow\) Measurements can be generated directly from the current scene
+state without executing a radar signal-processing chain.
+&
+\textbf{No antenna-pattern modelling}
+\newline
+\(\rightarrow\) Beamwidth, gain variation, and sidelobes cannot naturally
+influence the generated measurements.
+\\
+\midrule
+
+\textbf{Direct range, angle, and velocity information}
+\newline
+\(\rightarrow\) Useful radar-like measurements can be obtained without first
+estimating them from received signals.
+&
+\textbf{No target-scattering model}
+\newline
+\(\rightarrow\) Target geometry, orientation, and material do not naturally
+influence return strength.
+\\
+\midrule
+
+\textbf{Simple integration}
+\newline
+\(\rightarrow\) Measurements can be passed directly to perception, tracking,
+or sensor-fusion algorithms.
+&
+\textbf{No phase, noise, clutter, or waveform dependence}
+\newline
+\(\rightarrow\) Measurements are cleaner and less sensor-dependent than those
+of a physical radar, and many radar-specific artefacts cannot emerge naturally.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+Geometric modelling is not suitable as the primary radar-return mechanism
+because it bypasses the physical measurement process. However, direct access to
+scene geometry remains useful for obtaining ground-truth range, azimuth,
+velocity, object identity, and object position. These quantities can provide a
+reference against which the simulated radar measurements are evaluated without
+forming part of the radar measurement itself.
+
+\paragraph{Validation consideration.}
+CARLA Radar is primarily intended as a lightweight perception sensor rather
+than a physically validated radar-signal model. Its radar-generation assumptions
+should therefore not be treated as evidence of physical radar fidelity.
+However, the underlying geometric ground truth remains useful independently of
+the radar model.
+
+
+% ============================================================
+% LEVEL 2
+% ============================================================
+
+\subsubsection{Level 2: Image-Level Modelling}
+
+Image-level approaches, represented by ASVSim, generate radar-like intensity
+distributions directly from scene information rather than reproducing the
+complete radar signal chain.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Radar-like visual output}
+\newline
+\(\rightarrow\) PPI-style imagery can be generated directly from the simulated
+environment.
+&
+\textbf{No underlying raw radar signal}
+\newline
+\(\rightarrow\) The generated image cannot normally be processed through the
+same low-level radar-processing chain as a physical sensor.
+\\
+\midrule
+
+\textbf{Target spreading and blur}
+\newline
+\(\rightarrow\) Ideal geometric objects can be transformed into broader
+returns that more closely resemble real radar echoes.
+&
+\textbf{No phase information}
+\newline
+\(\rightarrow\) Coherent interference and other phase-sensitive effects cannot
+naturally be reproduced.
+\\
+\midrule
+
+\textbf{Low computational cost}
+\newline
+\(\rightarrow\) Radar-like imagery can be produced without simulating detailed
+wave propagation or receiver processing.
+&
+\textbf{Intensity may not represent physical received power}
+\newline
+\(\rightarrow\) A return may look realistic without having the correct
+relationship to range, RCS, antenna gain, or transmitted power.
+\\
+\midrule
+
+\textbf{Easy control over visual characteristics}
+\newline
+\(\rightarrow\) Effects such as target width, blur, and spatial spreading can
+be adjusted relatively easily.
+&
+\textbf{Limited waveform dependence}
+\newline
+\(\rightarrow\) Changing FMCW bandwidth, chirp slope, or sampling parameters
+does not naturally modify the resulting image.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+The main mechanisms of interest from image-level modelling are spatial
+post-processing operations such as point-spread functions, target spreading,
+blur, and intensity shaping. These mechanisms could be applied after physical
+return generation to reproduce the finite spatial extent and visual appearance
+of marine-radar echoes. They are therefore more useful as an output-shaping
+stage than as the underlying physical return model.
+
+\paragraph{Validation consideration.}
+The reviewed image-level implementation provides limited quantitative evidence
+that its visual effects reproduce the underlying physical radar signal.
+Consequently, these mechanisms are better treated as phenomenological
+approximations and should ideally be calibrated against measurements from the
+target radar before their parameters are considered representative.
+
+
+% ============================================================
+% LEVEL 3
+% ============================================================
+
+\subsubsection{Level 3: Ray-Based Modelling}
+
+Ray-based approaches, including Cosys-AirSim Echo and RadaRays, trace
+propagation paths through the simulated environment to determine visibility,
+path length, surface interactions, and reflection locations.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Visibility depends on scene geometry}
+\newline
+\(\rightarrow\) Only surfaces that can actually be reached by a propagation
+path contribute to the simulated radar response.
+&
+\textbf{A ray hit does not determine received power}
+\newline
+\(\rightarrow\) A separate scattering or return-strength model is still
+required.
+\\
+\midrule
+
+\textbf{Occlusion and shadowing}
+\newline
+\(\rightarrow\) Objects can naturally block other objects and modify the
+resulting radar scene.
+&
+\textbf{Scattering is usually simplified}
+\newline
+\(\rightarrow\) The geometric interaction may be realistic while the actual
+echo strength remains approximate.
+\\
+\midrule
+
+\textbf{Path-length information}
+\newline
+\(\rightarrow\) Range, propagation delay, and distance-dependent attenuation
+can be related directly to the travelled path.
+&
+\textbf{Phase may be absent or simplified}
+\newline
+\(\rightarrow\) Multiple propagation paths may not interfere constructively or
+destructively as they would in a coherent radar.
+\\
+\midrule
+
+\textbf{Multiple target surfaces can contribute}
+\newline
+\(\rightarrow\) Different parts of a vessel can generate separate reflections
+instead of the complete target being represented by a single point.
+&
+\textbf{Higher computational cost}
+\newline
+\(\rightarrow\) Increasing ray density and scene complexity makes real-time
+simulation progressively more demanding.
+\\
+\midrule
+
+\textbf{Multipath can potentially be represented}
+\newline
+\(\rightarrow\) Indirect propagation paths can be introduced rather than
+assuming only a direct radar-to-target path.
+&
+\textbf{Signal formation remains incomplete}
+\newline
+\(\rightarrow\) Antenna, scattering, receiver, waveform, noise, and processing
+models are still required to generate the complete radar response.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+Ray-based modelling provides several mechanisms directly relevant to the
+use-case of interest. These include visibility testing, occlusion, path-length
+calculation, surface-hit locations, surface normals, and potentially reflected
+propagation paths. Ray tracing can therefore determine where radar energy
+interacts with the environment before separate antenna, scattering,
+received-power, and signal-processing models determine the resulting return.
+
+\paragraph{Validation consideration.}
+The reviewed ray-based approaches include implementations that have been
+compared with real radar measurements, providing greater confidence in ray
+tracing as a mechanism for representing environmental interaction. This does
+not imply that every associated scattering, intensity, or noise model is
+equally validated, and these components should therefore be evaluated
+separately.
+
+
+% ============================================================
+% LEVEL 4
+% ============================================================
+
+\subsubsection{Level 4: Reflection-Based Measurement Generation}
+
+Reflection-based approaches, represented by OpenMSL SL~1-1, convert simulated
+reflections directly into radar-domain measurements such as range, angle,
+Doppler, and return strength without first generating the complete underlying
+radar waveform.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Direct radar-domain measurements}
+\newline
+\(\rightarrow\) Range, angle, Doppler, and return information can be provided
+directly to downstream algorithms.
+&
+\textbf{No raw ADC samples}
+\newline
+\(\rightarrow\) The simulated output cannot be passed through the same ADC-level
+processing chain as a physical FMCW radar.
+\\
+\midrule
+
+\textbf{Lower computational cost than signal-level modelling}
+\newline
+\(\rightarrow\) Large numbers of measurements can be generated without
+simulating every waveform sample.
+&
+\textbf{No IQ representation}
+\newline
+\(\rightarrow\) Complex amplitude and phase information are unavailable for
+subsequent coherent processing.
+\\
+\midrule
+
+\textbf{Useful intermediate abstraction}
+\newline
+\(\rightarrow\) More radar-specific information is retained than in a purely
+geometric model while avoiding full waveform simulation.
+&
+\textbf{No FMCW beat-signal formation}
+\newline
+\(\rightarrow\) Range does not emerge naturally from mixing transmitted and
+received chirps.
+\\
+\midrule
+
+\textbf{Suitable for perception and tracking}
+\newline
+\(\rightarrow\) Radar detections can be consumed directly by autonomy,
+tracking, or sensor-fusion algorithms.
+&
+\textbf{Limited signal-processing artefacts}
+\newline
+\(\rightarrow\) FFT leakage, windowing effects, sidelobes, and range-bin
+spreading do not naturally arise from the measurement-generation process.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+The main useful mechanism from reflection-based measurement generation is the
+conversion of reflection information into radar-domain quantities such as
+range, azimuth, Doppler, and return intensity. This abstraction may therefore
+be useful for producing intermediate outputs, debugging the simulator, or
+supporting applications that require radar detections without requiring access
+to raw waveform data.
+
+\paragraph{Validation consideration.}
+The reviewed OpenMSL implementation has limited demonstrated radar-model
+validation. Its measurement-generation structure can therefore be informative,
+but its assumptions and parameterisations should not be adopted as physically
+representative without independent verification.
+
+
+% ============================================================
+% LEVEL 5
+% ============================================================
+
+\subsubsection{Level 5: Coherent Signal-Level Modelling}
+
+Coherent signal-level approaches, including ViRa, C-Shenron/SHENRON, and FERS,
+represent complex radar signals while preserving quantities such as amplitude,
+phase, Doppler, waveform timing, and antenna-channel relationships.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Raw or intermediate radar signals}
+\newline
+\(\rightarrow\) Simulated data can be processed using radar signal-processing
+algorithms rather than only being consumed as final detections.
+&
+\textbf{Environmental scattering may remain simplified}
+\newline
+\(\rightarrow\) A realistic FMCW signal can still originate from an unrealistic
+target-return model.
+\\
+\midrule
+
+\textbf{Phase preservation}
+\newline
+\(\rightarrow\) Coherent interference, multipath phase differences, and
+phase-sensitive processing can be represented.
+&
+\textbf{Simplified RCS models}
+\newline
+\(\rightarrow\) Vessel orientation, geometry, material, and sea interaction may
+not modify return strength realistically.
+\\
+\midrule
+
+\textbf{Doppler within the signal}
+\newline
+\(\rightarrow\) Radial velocity can emerge from target motion rather than being
+inserted as a separate measurement.
+&
+\textbf{Simplified clutter models}
+\newline
+\(\rightarrow\) The signal-processing chain may be realistic while the
+background radar environment remains artificial.
+\\
+\midrule
+
+\textbf{FMCW beat-signal generation}
+\newline
+\(\rightarrow\) Range can emerge from the frequency relationship between the
+transmitted and delayed received chirps.
+&
+\textbf{Large parameter requirements}
+\newline
+\(\rightarrow\) Incorrect transmit power, antenna gain, RCS, noise temperature,
+or waveform parameters can produce physically misleading results.
+\\
+\midrule
+
+\textbf{Waveform-dependent behaviour}
+\newline
+\(\rightarrow\) Bandwidth, chirp slope, sampling frequency, chirp duration, and
+other radar parameters can influence the generated measurements.
+&
+\textbf{Higher computational cost}
+\newline
+\(\rightarrow\) Real-time execution becomes harder as the number of targets,
+channels, rays, and signal samples increases.
+\\
+\midrule
+
+\textbf{Radar signal processing can be reproduced}
+\newline
+\(\rightarrow\) FFT resolution, windowing, spectral leakage, range-bin
+behaviour, and Doppler processing can be investigated.
+&
+\textbf{Signal fidelity does not guarantee environmental fidelity}
+\newline
+\(\rightarrow\) A sophisticated processing chain can still produce unrealistic
+radar output if its scene and scattering models are inaccurate.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+Signal-level modelling provides several mechanisms that are particularly
+relevant to FMCW simulation. These include complex-amplitude representation,
+phase preservation, propagation delay, Doppler-induced phase or frequency
+changes, FMCW beat-signal generation, waveform-dependent range processing,
+windowing, and FFT processing. These mechanisms allow radar measurements to
+emerge from the simulated signal chain instead of being assigned directly from
+scene geometry.
+
+\paragraph{Validation consideration.}
+Some of the reviewed signal-level implementations have been compared against
+real radar measurements, providing stronger support for their signal-generation
+and processing principles. However, validation of the signal-processing chain
+does not necessarily validate the scattering, RCS, clutter, or environmental
+models feeding it. These components should therefore be judged independently.
+The current FMCW functionality in FERS should additionally be treated with more
+caution because its validation is less established than that of the other
+reviewed signal-level implementations.
+
+
+% ============================================================
+% LEVEL 6
+% ============================================================
+
+\subsubsection{Level 6: Electromagnetic-Scattering Modelling}
+
+Electromagnetic-scattering approaches use methods such as Physical Optics,
+Geometrical Optics, and Shooting-and-Bouncing Rays to calculate detailed target
+and environmental scattering.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\multicolumn{1}{c}{\textbf{Gains}} &
+\multicolumn{1}{c}{\textbf{Losses}} \\
+\midrule
+
+\textbf{Geometry-dependent scattering}
+\newline
+\(\rightarrow\) Different structures on a target can contribute differently to
+the received radar return.
+&
+\textbf{Very high computational cost}
+\newline
+\(\rightarrow\) Detailed scattering calculations can become impractical for
+large dynamic scenes.
+\\
+\midrule
+
+\textbf{Orientation-dependent RCS}
+\newline
+\(\rightarrow\) The same vessel can produce different radar signatures when
+viewed from different aspects.
+&
+\textbf{Detailed geometry requirements}
+\newline
+\(\rightarrow\) Inaccurate or simplified meshes can reduce the benefit of using
+a sophisticated scattering model.
+\\
+\midrule
+
+\textbf{Material-dependent behaviour}
+\newline
+\(\rightarrow\) Electromagnetic properties of surfaces can influence the
+resulting scattered field and return strength.
+&
+\textbf{Detailed material information is required}
+\newline
+\(\rightarrow\) Conductivity, permittivity, surface roughness, and related
+properties must be known or estimated.
+\\
+\midrule
+
+\textbf{Detailed target signatures}
+\newline
+\(\rightarrow\) Hulls, edges, corners, masts, and other structures can generate
+different scattering contributions.
+&
+\textbf{Poor real-time scalability}
+\newline
+\(\rightarrow\) Recalculating detailed scattering for many targets and azimuths
+can prevent real-time operation.
+\\
+\midrule
+
+\textbf{Physically derived return strength}
+\newline
+\(\rightarrow\) Return intensity can arise from the target interaction itself
+rather than from a prescribed constant RCS.
+&
+\textbf{Greater calibration and validation complexity}
+\newline
+\(\rightarrow\) More physical parameters must be known before the simulated
+scattering can be considered representative.
+\\
+
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Summary and mechanisms of interest.}
+Full electromagnetic simulation is unlikely to be practical for every ray or
+azimuth in a real-time rotating-radar simulator. However, several mechanisms
+from electromagnetic-scattering studies can still be incorporated in simplified
+form. These include aspect-dependent RCS, geometry-dependent scattering,
+material-dependent reflectivity, dominant scattering centres, and simplified
+multipath or ship--sea interaction models. Such relationships may be
+precomputed, parameterised, or approximated instead of being solved
+electromagnetically during every radar update.
+
+\paragraph{Validation consideration.}
+Published electromagnetic approaches generally provide a strong physical basis
+for modelling target scattering, but their applicability depends on the target
+geometry, materials, frequency, polarisation, and assumptions used in the
+original study. Their results should therefore only be transferred directly
+when those conditions are sufficiently comparable; otherwise they are more
+appropriately used to inform simplified models.
+
+
+\end{document}

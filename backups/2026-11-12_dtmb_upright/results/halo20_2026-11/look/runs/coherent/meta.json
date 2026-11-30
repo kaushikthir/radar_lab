@@ -1,0 +1,103 @@
+{
+  "antenna": "constant",
+  "azimuths": 2048,
+  "bin_m": 3.1228381041666666,
+  "bins": 961,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/halo20_2026-11/look/runs/coherent/radar.json",
+  "config_name": "Simrad HALO20 (X-band) lab approximation",
+  "db_offset": -160.0,
+  "db_per_count": 0.5,
+  "psf": "hann",
+  "radar_height_m": 4.0,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "aspect_rcs",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/halo20_2026-11/look/runs/coherent/scene.json",
+  "spans_deg": [
+    1.2,
+    12.5
+  ],
+  "targets": [
+    {
+      "bearing_deg": 35,
+      "heading_deg": 305.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/wamv/meshes/WAM-V-Base.dae",
+      "name": "wamv",
+      "range_m": 300,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "triangles": 4524
+    },
+    {
+      "bearing_deg": -30,
+      "heading_deg": 15.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "commando",
+      "range_m": 700,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": 115,
+      "heading_deg": 205.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/pha/meshes/pha.dae",
+      "name": "pha",
+      "range_m": 1300,
+      "scale": [
+        10,
+        10,
+        10
+      ],
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": -110,
+      "heading_deg": 190.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/fremm/meshes/fremm.dae",
+      "name": "fremm",
+      "range_m": 1900,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "triangles": 45047
+    },
+    {
+      "bearing_deg": 10,
+      "heading_deg": 310.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/dtmb_hull/meshes/dtmb_cdg_enu.dae",
+      "name": "dtmb_hull",
+      "range_m": 2500,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "triangles": 3180
+    }
+  ],
+  "timing": [
+    {
+      "hits": 156130,
+      "intersect_ms": 244.449023,
+      "rays": 2036764,
+      "wall_ms": 2143.034419
+    }
+  ]
+}

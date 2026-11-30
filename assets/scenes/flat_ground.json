@@ -1,0 +1,18 @@
+{
+ "description": "Flat ground only (1200 m square), radar 2.7 m up; ray-sampling isolation test.",
+ "radar": {
+  "east": 0.0,
+  "north": 0.0,
+  "height_m": 2.7
+ },
+ "world": null,
+ "models": [
+  {
+   "mesh": "shapes/flat_ground_1200m.stl",
+   "name": "ground",
+   "range_m": 0.0,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  }
+ ]
+}

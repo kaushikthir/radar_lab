@@ -1,0 +1,31 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/accuracy_2026-11/runs/fog_src_receiver_noise/radar.json",
+ "radar_height_m": 1.5,
+ "rotations": 1,
+ "targets": [
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+   "scale": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "name": "ship",
+   "range_m": 935.8734000000002,
+   "bearing_deg": 0.0,
+   "heading_deg": 0.0
+  },
+  {
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+   "scale": [
+    3.5,
+    3.5,
+    3.5
+   ],
+   "name": "ship",
+   "range_m": 935.8734000000002,
+   "bearing_deg": 120.0,
+   "heading_deg": 90.0
+  }
+ ]
+}

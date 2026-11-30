@@ -1,0 +1,54 @@
+{
+ "config": "/home/kaushik/lotusim_ws/radar_lab/results/extensions_2026-11/ppi/aspect_rcs_commando_table_others_100_m2/radar.json",
+ "radar_height_m": 2.0,
+ "rotations": 1,
+ "targets": [
+  {
+   "range_m": 300,
+   "bearing_deg": 0,
+   "heading_deg": 0.0,
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+   "name": "commando",
+   "speed_mps": 10.0
+  },
+  {
+   "range_m": 150,
+   "bearing_deg": 60,
+   "heading_deg": 330.0,
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+   "name": "commando"
+  },
+  {
+   "range_m": 600,
+   "bearing_deg": -40,
+   "heading_deg": 140.0,
+   "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+   "name": "commando"
+  },
+  {
+   "range_m": 450,
+   "bearing_deg": 140,
+   "heading_deg": 5.0,
+   "box": [
+    8,
+    3,
+    3.5
+   ]
+  },
+  {
+   "range_m": 200,
+   "bearing_deg": -110,
+   "heading_deg": 205.0,
+   "trihedral": 0.5
+  },
+  {
+   "range_m": 850,
+   "bearing_deg": 100,
+   "heading_deg": 280.0,
+   "cylinder": [
+    2.5,
+    20
+   ]
+  }
+ ]
+}

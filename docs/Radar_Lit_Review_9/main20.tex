@@ -1,0 +1,3828 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{pdflscape}
+\usepackage{capt-of}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=black]{hyperref}
+
+\setstretch{1.045}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.48em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.14em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\blockheading}[1]{%
+  \par\medskip
+  \noindent\textbf{#1}\par\nobreak\smallskip
+}
+\title{\textbf{Radar Simulation Methodologies for Maritime Vessel Perception}}
+\author{Kaushik Thirumavalavan\\Singapore Institute of Technology}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Simulation allows radar-based vessel perception to be tested repeatably in
+multi-vessel encounters, but the level of radar-modelling detail needed for
+this task is not known. This review examines radar-simulation methods
+for generating sensor-level measurements suitable for detecting and tracking multiple vessels in crossing encounters, using the Navtech MAS10 rotating FMCW radar as the
+reference sensor. The required simulator output is defined as a timestamped
+range--azimuth intensity measurement. Existing methods are compared in two
+ways: how scene returns are generated, either analytically or through
+ray-based scene interaction, and how those returns are converted into radar
+measurements, from direct cell assignment to full FMCW signal synthesis. The
+methods are compared by the effects they model, how they were validated, and
+how their computational cost grows. A controlled benchmark is also used to
+compare the cost of converting returns into radar measurements. None of the
+reviewed studies shows which modelling details are necessary for this
+maritime use case while remaining practical for multi-radar simulation. A
+modular ray-based simulator with direct measurement formation is therefore
+proposed, starting from a first-hit baseline and adding further effects only
+where they improve agreement with physical MAS10 measurements or downstream
+perception.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section*{List of Abbreviations}
+\addcontentsline{toc}{section}{List of Abbreviations}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Abbreviation} & \textbf{Meaning} \\
+\midrule
+A/D, ADC & Analogue-to-digital (converter) \\
+BSDF & Bidirectional scattering distribution function \\
+CIR & Navtech CIR radar (sensor model used in the MulRan dataset) \\
+CPU & Central processing unit \\
+CW & Continuous wave \\
+DFT & Discrete Fourier transform \\
+EM & Electromagnetic \\
+FERS & Flexible Extensible Radar Simulator \\
+FFT & Fast Fourier transform \\
+FMCW & Frequency-modulated continuous wave \\
+GPU & Graphics processing unit \\
+IF & Intermediate frequency \\
+I/Q & In-phase / quadrature (complex signal components) \\
+MIMO & Multiple-input multiple-output \\
+NM & Nautical mile (1852~m) \\
+PAST & Phased Array System Toolbox (MATLAB) \\
+PO & Physical Optics \\
+PPI & Plan position indicator (radar display) \\
+PSF & Point-spread function \\
+RCS & Radar cross section \\
+RF & Radio frequency \\
+ROS & Robot Operating System \\
+RPM & Revolutions per minute \\
+Rx & Receiver \\
+SBR & Shooting and bouncing rays \\
+SDF & Simulation Description Format \\
+SNR & Signal-to-noise ratio \\
+SOARS & Space Object Astrodynamics and Radar Simulator \\
+TDM & Time-division multiplexing \\
+Tx & Transmitter \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+
+\section{Introduction}
+\label{sec:introduction}
+
+Marine radar is widely used for navigation, surveillance, and autonomous-vessel
+perception. Radar perception systems for autonomous vessels must be tested in
+situations where several vessels approach, cross, or partly block one another.
+Such encounters are common in busy port waters, where traffic density is high and vessels frequently come close to one another \cite{debnath2010conflict}. They are also difficult for radar-based perception. A radar can only separate two targets that are far enough apart in range or azimuth, and the azimuth separation needed grows with distance from the radar \cite{richards2014fundamentals}. Vessels that pass close to one another may therefore be harder to distinguish. A vessel may also be partly or fully hidden behind another, so that it returns a weaker echo or none at all. For a simulator to be useful for testing perception in these encounters, it must reproduce how the physical radar measures closely spaced and partly hidden vessels, so that the perception system faces the same measurement conditions in simulation as at sea.
+Repeating the same situation exactly in sea trials is difficult because vessel
+paths, weather, sea conditions, and sensor settings can change. Simulation
+provides a controlled way to repeat these tests before using the system at sea.
+Deliberately creating close-quarters encounters at sea also puts vessels and crews at risk, and rare situations, such as several vessels crossing at once, may not occur during a limited trial. Pedersen \textit{et al.} state that safe deployment of autonomous navigation systems will not be feasible from real-life testing alone, and will require large-scale, systematic simulation-based testing that covers the possible scenario space \cite{pedersen2020towards}. Simulation allows these cases to be generated on demand, repeated exactly, and varied one parameter at a time before the system is used at sea.
+The use case in this work is radar-based vessel detection and tracking in
+simulated multi-vessel crossing encounters (Section~\ref{sec:problem-statement}).
+
+There is no single standard way to simulate radar. Existing methods differ both
+in how target or scene returns are generated and in how those returns are
+converted into radar measurements. Examples include direct geometric sensing,
+reduced-order echo models, ray-based scene interaction, coherent FMCW signal
+generation, electromagnetic-scattering simulation, and data-driven models
+\cite{dosovitskiy2017carla,mock2025radarays,vira2021,bansal2024shenron,schuessler2021mimo,wheeler2017deep}.
+These methods exist because they make different trade-offs between fidelity and computational cost \cite{schlager2020sensor,magosi2022survey}. Higher-fidelity methods reproduce more of the physical radar behaviour but need more computation, while simpler methods run faster but leave out some effects. Existing radar-sensor-model surveys show that the appropriate model depends on the intended application and on where it is used during system development \cite{schlager2020sensor,magosi2022survey,huang2024overview}. The individual methods reviewed in this work were developed for navigation and radar training \cite{bridgecommandrepo,li2025ship}, robotics \cite{mock2025radarays}, automotive sensor testing \cite{hirsenkorn2017raylaunching,holder2019fourier}, and space surveillance \cite{martin2023soars}, and each keeps the radar effects that mattered for its own purpose. They also differ in how many processing stages follow the scene interaction, from placing returns directly into radar cells \cite{mock2025radarays,thieling2021digitaltwins} to generating the full radar waveform \cite{hirsenkorn2017raylaunching,schuessler2021mimo}. Because none of these methods was designed or validated for testing perception in multi-vessel maritime encounters, they must be compared before deciding which of their components suit this use case.
+
+Choosing among these methods is especially important in the maritime domain, where radar
+measurements may also be affected by vessel geometry and aspect, sea-surface
+clutter, multipath, and changing environmental
+conditions
+\cite{ward2013sea,rosenberg2016clutter,fei2022fast,jiang2021wideband}.
+The simulation method should therefore be chosen from the information required
+by the perception task and the radar behaviour that must be reproduced, not
+simply because the reference sensor is an FMCW radar.
+
+Radar-based vessel detection and tracking already exists. Target tracking is a required function of shipborne radar \cite{imo2004radar}, and research systems have tracked multiple surface vessels using radar \cite{han2017persistent}. What is not known is which modelling details a radar simulator needs in order to test these systems in multi-vessel crossing encounters, where vessels occlude one another, appear close together, and change aspect as they cross. Too little detail may leave out behaviour that affects perception in these encounters, while unnecessary detail increases computation. Computation matters here because such scenarios involve many vessels, and each vessel may run its own simulated radar at the same time.
+
+Several studies have addressed parts of this problem. RadaRays simulates a rotating Navtech radar from a 3D scene and showed closer agreement with real Navtech measurements than a lidar-like baseline that uses a single reflection and narrow beams \cite{mock2025radarays}. Bridge Command generates a real-time marine radar image including vessels and sea clutter \cite{bridgecommandrepo}. Li \textit{et al.} show that making ship echoes depend on viewing angle improves their visual realism \cite{li2025ship}. Thieling \textit{et al.} show that a ray-based simulator with selectable physical effects can run at practical speeds on a GPU \cite{thieling2021digitaltwins}.
+
+Each of these studies chooses a fixed set of modelling details for its own application and shows that the result works for that application. Some compare two configurations, such as a full ray-based model against a single-reflection, narrow-beam baseline \cite{mock2025radarays}, or ray-traced meshes against point targets \cite{martin2023soars}. None, however, makes this comparison for vessels or a maritime radar, or measures how much each detail costs when many radars run at once. Evaluating any single existing simulator would show whether that particular combination works, but not which of its components are necessary or which could be removed to save computation. Answering this requires the components to be compared individually for the multi-vessel maritime case.
+
+This literature review examines how existing radar simulators generate scene
+returns, form radar measurements, and trade modelling detail against
+computational cost. The aim is to identify the modelling components that are
+most suitable for simulated detection and tracking of multiple vessels in crossing encounters.
+
+
+\section{Problem Statement}
+\label{sec:problem-statement}
+
+The research problem is to determine an appropriate level of radar-modelling
+detail for generating sensor measurements suitable for detecting and tracking multiple vessels in crossing encounters, where vessels may appear close together and partly block one another, while remaining practical for the planned multi-radar simulation. The
+design target allows more than 20 vessels to operate at the same time, with each
+vessel potentially running its own simulated radar.
+
+The reference sensor is the Navtech MAS10, a rotating 76--77~GHz FMCW radar designed for marine automation and perception. It is used as the reference for three reasons. It is the physical radar available to this project, so simulated measurements can be validated directly against real recordings. It outputs timestamped range--azimuth intensity data rather than only processed target lists, which allows comparison at the measurement level. Its fine range resolution and narrow horizontal beam also make vessel shape and occlusion visible in the measurement, which is relevant to multi-vessel encounters. The aim
+is not to reproduce every internal process of the MAS10. Instead, the simulator
+must reproduce the range, azimuth, intensity, and timing information needed by
+the downstream vessel-detection and tracking system.
+
+The review therefore compares existing methods in two main parts: how scene or
+target returns are generated, and how those returns are converted into radar
+measurements. It also considers which radar effects are kept, how each method
+was validated, and how its computational cost grows. The purpose is to identify
+the modelling components that can produce MAS10-like measurements while meeting
+the multi-radar computational requirement.
+
+
+\subsection{Use Case and Scenario}
+
+The intended use case is the simulation of radar-based maritime perception during
+multi-vessel crossing encounters. The simulation environment may contain more than
+20 vessels operating at the same time, and the design must allow each vessel to
+run its own simulated radar sensor. Each radar-equipped vessel observes the
+surrounding maritime environment from its own position and orientation as the
+scenario evolves over time.
+
+A representative scenario consists of a radar-equipped vessel navigating while several
+surrounding vessels approach, cross its path, move at different relative headings
+and ranges, and may partially block one another. The simulated radar provides
+sensor measurements to a downstream perception system, which must interpret these
+measurements without direct access to the ground-truth state of the surrounding
+vessels.
+
+For this use case, the downstream perception system must be capable of
+
+\begin{itemize}
+    \item detecting surrounding vessels from the simulated radar measurements
+    \item estimating the relative position of detected vessels
+    \item distinguishing multiple vessels that may appear within the same radar scene
+    \item maintaining vessel tracks across successive radar observations as their
+          relative range and bearing change
+\end{itemize}
+
+The role of the radar simulator is to generate sensor-level measurements
+from which these quantities can be estimated. It should not directly provide vessel
+identity, exact ground-truth position, ground-truth velocity, or other information
+that would not normally be available from the physical radar measurement.
+
+This distinction is important because the purpose of the simulator is not simply to
+reproduce the known state of the virtual environment. It must instead provide a
+radar observation of that environment that can be used to test the vessel detection
+and tracking pipeline under representative multi-vessel conditions.
+
+
+\subsection{Required Radar Output}
+
+The required radar output is not copied from one published radar format. It is
+based on two things: what the downstream perception system needs and how the
+Navtech MAS10-1002-T structures its measurements.
+
+The perception system must detect vessels, estimate their relative position,
+and track them over time. It needs spatial information, return
+strength, and timing information. The MAS10 provides successive timestamped
+azimuth measurements with FFT-derived range information
+\cite{navtechmas10v15,navtechmas10v17}.
+
+Based on these two sources, the output considered in this work
+contains range, azimuth, return intensity, and measurement time.
+
+\begin{itemize}
+    \item \textbf{Range} gives the distance of a radar return from the sensor and
+    is used to locate the target relative to the radar.
+
+    \item \textbf{Azimuth}, together with range, gives the direction needed to
+    locate the target.
+
+    \item \textbf{Return intensity} allows vessel detection to work on
+    simulated radar strength rather than ground-truth target position. Radar
+    detection commonly depends on return strength relative to the background or
+    a detection threshold \cite{schlager2020sensor}.
+
+    \item \textbf{Measurement time} links observations across successive radar
+    scans so that the downstream system can maintain tracks as vessel position
+    changes.
+\end{itemize}
+
+Throughout this review, these requirements are represented as a time-dependent
+range--azimuth intensity field,
+
+\begin{equation}
+I(R,\theta,t),
+\label{eq:range-azimuth-intensity}
+\end{equation}
+
+where $R$ is range, $\theta$ is azimuth, $I$ is return intensity, and $t$ is
+measurement time. This is an abstract requirement for this use case, not the
+actual MAS10 packet format or data protocol. The absolute scale of $I$
+(linear or logarithmic, and any quantisation) is not fixed here. Simulated
+intensities will be mapped to the MAS10 output scale during calibration
+against physical measurements.
+
+
+\subsection{Reference Sensor and Comparable Maritime Radars}
+
+Table~\ref{tab:physical-fmcw-radars} compares the MAS10 with two other maritime
+FMCW radars to show which characteristics a simulator must take from the
+specific sensor being modelled.
+
+\begin{table}[H]
+\centering
+\caption{Simulation-relevant published characteristics of three representative
+maritime FMCW radar systems
+\cite{navtechmas10v15,simrad4g,blighterc400}.}
+\label{tab:physical-fmcw-radars}
+
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} &
+\textbf{Navtech MAS10-1002-T} &
+\textbf{Simrad Broadband 4G} &
+\textbf{Blighter C400 Series} \\
+\midrule
+Primary application & Marine automation / perception & Marine navigation & Coastal / harbour surveillance \\
+Radar type & FMCW & FMCW & FMCW Doppler \\
+Operating frequency & 76--77 GHz & X-band & 15.7--17.2 GHz \\
+Maximum instrumented / range scale & 1000 m & 36 NM & 32 km (17.3 NM) \\
+Scan type & Mechanical rotation & Mechanical rotation & Electronic azimuth scan \\
+Scan / update rate & 2 Hz (0.5 s per rotation) & 24 / 36 / 48 RPM & 1 s minimum for a $90^\circ$ scan \\
+Scan coverage & $360^\circ$ & $360^\circ$ & $90^\circ$, $180^\circ$, or $360^\circ$ \\
+Horizontal beamwidth & $1.8^\circ$ & $5.2^\circ \pm 10\%$ at $-3$ dB & --- \\
+Vertical beamwidth & $\pm 8^\circ$ ($16^\circ$ total) & --- & $10^\circ$ or $20^\circ$ \\
+Range sampling / resolution & 0.155 m range-bin length & --- & --- \\
+Azimuth sampling & 400 azimuths per rotation & --- & --- \\
+Sensor output & Timestamped azimuths with FFT-derived range & --- & Target data via network interface \\
+Doppler processing & --- & --- & Supported \\
+\bottomrule
+\end{tabular}%
+}
+
+\vspace{0.5em}
+\begin{minipage}{0.96\textwidth}
+\footnotesize
+\textit{Note:} ``---'' indicates that the parameter is not publicly specified
+in the cited manufacturer documentation.
+\end{minipage}
+
+\end{table}
+
+The comparison shows that maritime FMCW radars can differ widely in operating frequency, range, scan method, angular response, sampling, and output format. Describing a radar as FMCW does not, by itself, define how that radar should be simulated. The simulator must instead reproduce the important characteristics of the specific radar being modelled, including how it scans the environment, how the measurements are sampled, and what form of sensor data is produced. For this work, these requirements are taken mainly from the MAS10, since it is the physical radar used for validation.
+
+
+\subsection{Radar Effects Inside the Simulator}
+
+The required output defines what the simulator must produce, not how it produces it. Effects such as Doppler, coherent phase, multipath, detailed electromagnetic scattering, and receiver behaviour do not need to appear as separate output fields, because the perception system uses only range, azimuth, intensity, and time. However, many of these effects change the range--azimuth intensity itself. For example, multipath can add ghost returns, coherent interference can change echo strength, and Doppler can shift the apparent range of moving vessels. Which of these effects must be modelled inside the simulator is therefore an open question. It is examined in the literature review (Section~\ref{sec:focused-architectures}) and will be settled by comparison with physical MAS10 measurements.
+
+
+\section{Exploratory Review of Radar Modelling Approaches}
+\label{sec:radar-modelling-exploratory}
+
+This section gives a broad review of radar-modelling methods. It does not choose
+a final method. Instead, it uses survey papers to identify the main types of
+radar simulation, what each type produces, and which types could fit the use
+case in Section~\ref{sec:problem-statement}.
+
+\subsection{Existing Surveys of Radar Sensor Modelling}
+\label{sec:radar-modelling-surveys}
+
+Existing radar-simulation surveys group radar models in different ways.
+Schlager \textit{et al.} group them mainly by fidelity, Magosi
+\textit{et al.} group them by how they are used during system development, and
+Huang \textit{et al.} focus more on how radar measurements are generated
+\cite{schlager2020sensor,magosi2022survey,huang2024overview}.
+There is therefore no single accepted way to classify radar simulators.
+
+For this review, the surveys are used only to identify the main ways of turning
+a simulated scene into radar information. Six broad modelling methods are
+considered below.
+
+
+\medskip
+\noindent\textbf{Geometric modelling}
+
+Geometric models use information already known by the simulator, such as target
+position, size, field of view, and visibility
+\cite{schlager2020sensor,huang2024overview}. They are usually simple and fast,
+but they normally produce object-level information rather than a radar return.
+
+For this work, geometric modelling can help with visibility and occlusion.
+However, it cannot by itself produce the return intensity needed for the
+simulated MAS10 measurement. It is therefore not used as the main
+return-generation method.
+
+
+\medskip
+\noindent\textbf{Probabilistic and phenomenological modelling}
+
+Probabilistic and phenomenological models use statistical rules to reproduce
+selected sensor effects instead of modelling every physical process directly
+\cite{magosi2022survey,schlager2020sensor}. A phenomenological model copies an
+observed sensor effect rather than the physics that causes it. These models can
+be used for effects such as measurement error, detection probability, noise, or
+other sensor behaviour.
+
+For this work, these models may be useful for effects such as receiver noise or
+sea clutter. However, they still need another method to generate the main vessel
+radar return. They are therefore treated as supporting models rather than the
+main return-generation method.
+
+
+\medskip
+\noindent\textbf{Analytical or reduced-order echo modelling}
+
+Analytical echo models use simplified target descriptions and equations to
+calculate radar quantities such as received power, propagation delay, and
+Doppler \cite{huang2024overview}. Avoiding detailed ray--scene interaction can
+reduce the cost of generating target returns. The total simulator can still be
+expensive, however, if those returns are followed by detailed sample-level
+signal synthesis.
+
+The main limitation is that detailed target shape, occlusion, multipath, and
+other scene-dependent effects are not represented naturally. The method can
+still generate radar return intensity without tracing the complete 3D
+environment.
+
+This makes analytical or reduced-order echo modelling a possible approach for
+this work, so it is studied in more detail later.
+
+
+\medskip
+\noindent\textbf{Ray-based scene interaction}
+
+Ray-based methods use the 3D scene directly to determine how radar energy
+interacts with surrounding surfaces
+\cite{huang2024overview,schlager2020sensor}. This means target shape, surface
+orientation, visibility, occlusion, and multiple reflection paths can affect the
+radar return.
+
+The main disadvantage is computational cost. Many ray--scene intersection
+tests may be needed, especially when the scene is detailed or when multiple
+reflections are included.
+
+For this work, ray-based modelling is relevant because vessel shape and
+occlusion may affect the range--azimuth intensity measurement. It gives a
+direct link between the simulated maritime scene and the radar return, so it is
+also studied in more detail later.
+
+
+\medskip
+\noindent\textbf{Scattering-centre modelling}
+
+Scattering-centre models represent a large target using several important
+reflection points instead of modelling the full target surface
+\cite{magosi2022survey,schlager2020sensor}. This keeps some information about
+target size and viewing angle while reducing the amount of geometry that must
+be processed.
+
+However, scattering centres mainly describe how the target is represented.
+Another method is still needed to calculate propagation and generate the final
+radar measurement. For this reason, scattering-centre modelling is treated as
+a possible supporting target model rather than a complete return-generation
+method.
+
+
+\medskip
+\noindent\textbf{Data-driven modelling}
+
+Data-driven models learn the relationship between scene information and radar
+measurements from training data instead of describing the full radar process
+using equations \cite{magosi2022survey,huang2024overview}. Once trained, they
+can generate radar information quickly, but their performance depends on the
+quality and amount of training data.
+
+For this work, suitable paired maritime-scene and MAS10 radar data are not yet
+available. Data-driven modelling is therefore not taken forward as the
+main modelling method, although it may still be useful in future work.
+
+
+\blockheading{Modelling approaches chosen for closer study}
+
+The exploratory review identifies six broad modelling methods. The focused
+review studies two of them as the main ways of generating target and scene
+returns: \textbf{analytical or reduced-order echo modelling} and
+\textbf{ray-based scene interaction}. This grouping is a comparison structure
+for this thesis, not a general classification of all radar simulators.
+
+Geometric modelling is not used as the main return-generation method because it
+usually provides object visibility rather than radar return intensity.
+Probabilistic and phenomenological models remain useful for supporting effects
+such as noise or sea clutter. Data-driven modelling is not taken forward because
+suitable paired maritime-scene and MAS10 radar data are not yet available.
+Scattering-centre modelling is treated as a target representation
+rather than a complete return-generation method because another model is still
+needed to propagate and form the radar return.
+
+The next section compares the two selected return-generation approaches by what
+they model, how their cost grows, how they were validated, and how they can be
+converted into the required radar measurement.
+
+
+% ============================================================
+
+\section{Focused Review of Selected Radar Modelling Approaches}
+\label{sec:focused-architectures}
+
+The exploratory review selected two return-generation approaches for closer
+study: analytical or reduced-order echo modelling, and ray-based scene
+interaction. These groups describe where scene returns come from, not how much
+signal processing follows. A reduced-order method can still generate detailed
+FMCW samples, while a ray-based method can map returns directly into radar
+cells. Measurement formation is therefore treated as a second, separate
+comparison dimension, and methods whose main contribution is this stage are
+reviewed in Section~\ref{sec:measurement-formation-literature}.
+
+The two groups can also share components. For example, an analytical return
+equation can be applied to a reflection found by ray--scene interaction. For
+each implementation, the review asks four questions: how are returns generated,
+what information is kept, how does the main runtime cost grow, and how are
+the returns converted into a timestamped range--azimuth intensity output? Each
+implementation is summarised with one main equation and one Big-$\mathcal O$
+expression.
+
+\blockheading{How computational cost is compared}
+
+All Big-$\mathcal O$ expressions use the same online runtime scope where possible. The online work is split into four parts: (i) scene or geometry interaction, (ii) radar-return or signal generation, (iii) processing such as binning or Fourier transforms, and (iv) output generation. Offline work, such as precomputed electromagnetic RCS data, is listed separately and is not included in the online Big-$\mathcal O$ expression. If a method uses an external renderer, ray-intersection engine, or neighbour search, that cost is kept as a separate term when it cannot be expressed clearly from the reviewed implementation.
+
+Each equation and complexity expression is labelled by where it comes from: \emph{published} (printed in the paper), \emph{paper-derived} (combined or simplified from the paper's equations), \emph{implementation-derived} (taken from the source code), or \emph{review-derived} (worked out in this review from the described method).
+
+Big-$\mathcal O$ shows how the computational workload grows as the problem size increases. Because different methods depend on different variables, it is used to show how cost grows with each method's inputs, not to compare absolute execution speed.
+
+This review contains fewer analytical/reduced-order examples than scene-interaction examples. The number of papers is not used to judge which approach is better. The comparison is based on what each method models, what it outputs, how it was validated, and how its computational cost grows. Because each method uses different variables and processing scopes, their Big-$\mathcal O$ expressions are not directly ranked. Section~\ref{sec:ray-tradeoff} instead compares where each approach adds computational cost.
+
+% ============================================================
+\subsection{Analytical and Reduced-Order Echo Modelling}
+\label{sec:analytical-echo-literature}
+
+Analytical and reduced-order methods generate target returns from simplified
+descriptions, precomputed values, and equations rather than calculating detailed
+3D scene interaction at every update. This can reduce return-generation cost,
+but it does not guarantee a low total runtime because later measurement or
+signal formation may still be expensive. Detailed spatial scattering,
+occlusion, and other scene-dependent effects must be added separately if they
+are needed.
+
+
+% ============================================================
+\subsubsection{Bridge Command Marine Radar}
+
+Bridge Command is an open-source marine-navigation simulator that builds a
+rotating polar radar-intensity image directly from vessel state, simplified
+vessel geometry, terrain, noise, sea clutter, and rain clutter
+\cite{bridgecommandsite,bridgecommandrepo}. It was developed as a ship-handling and radar training simulator for navigators. Vessels are represented by an
+oriented footprint and a single RCS value estimated from vessel length, rather
+than by calculating the radar response from the full vessel mesh.
+
+Its implemented vessel RCS and range-dependent return can be combined as
+
+\begin{equation}
+E_{\mathrm{vessel}}(R,L)
+=
+0.005\,K_v
+\left(\frac{1852}{R}\right)^4
+L^3 .
+\label{eq:bridgecommand-main}
+\end{equation}
+
+\textit{Equation: review-derived.}
+
+Here $K_v$ is a fixed vessel echo-scaling constant ($10^{-4}$ in the
+implementation), $R$ is range in metres, $L$ is vessel length in metres, and
+$1852/R$ normalises range to one nautical mile. The term $0.005L^3$ is the
+default vessel RCS used when no RCS is specified \cite{bridgecommandrepo}.
+
+For $N_{\theta}$ azimuth cells, $N_R$ range cells, and $N_v$ vessels, testing
+every vessel against every cell can be estimated as
+
+\begin{equation}
+\boxed{
+\mathcal O\!\left(N_{\theta}N_RN_v\right).
+}
+\label{eq:bridgecommand-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\theta}$ -- number of azimuth cells, $N_R$ -- number of range cells, $N_v$ -- number of vessels.\par}
+
+\textit{Online complexity scope: this covers the vessel-return calculation, derived in this review. Background and display processing add about $\mathcal O(N_{\theta}N_R)$ work. Offline preprocessing is not included.}
+
+\blockheading{Advantages}
+
+Bridge Command directly produces a rotating range--azimuth intensity image rather than a ground-truth object list. This is closer to the required output because the detector receives simulated radar returns instead of exact vessel positions.
+
+Vessels are also given a finite size in the radar image instead of being represented as single points. This means one vessel can cover several radar cells and partly hide another vessel. A single point target cannot show these effects.
+
+Bridge Command also includes terrain, receiver noise, sea clutter, and rain clutter. These effects add background returns and interference that a target-only geometric model would not contain.
+
+Another advantage is that Bridge Command generates these effects without reconstructing a full FMCW signal. This avoids sample-level signal synthesis, which is relevant to the planned simulation where more than 20 vessels may each require their own radar sensor.
+
+\blockheading{Limitations}
+
+The main limitation is that the vessel return is highly simplified. Bridge Command uses an oriented vessel footprint and a single RCS value rather than calculating how the radar interacts with the detailed vessel geometry. As a
+result, the return may not change realistically when the vessel turns or when
+different parts of the vessel become visible.
+
+The clutter and noise models are also simplified. Sea clutter, rain, noise,
+and terrain response are added using phenomenological models rather than being
+calculated from the physical interaction between the radar and the environment.
+They add background structure to the image, but their agreement with physical
+marine-radar measurements has not been shown.
+
+Several radar effects are also not represented, including Doppler, coherent
+phase, calibrated antenna response, detailed surface scattering, raw FMCW
+processing, and physical ship--sea interaction. If these effects noticeably
+change the final range--azimuth intensity measurement, Bridge Command would
+not reproduce that behaviour.
+
+For the intended perception use case, Bridge Command can therefore provide a
+low-cost radar-like measurement, but it is unclear how closely its vessel
+intensities, shapes, and background match a physical radar.
+
+\blockheading{Validation}
+
+The reviewed sources do not provide a direct quantitative comparison between
+Bridge Command and a physical marine radar. Its vessel intensities, clutter,
+and noise should therefore be treated as simulated behaviour rather than a
+validated representation of a physical sensor.
+
+\blockheading{Usefulness to this work}
+
+Bridge Command is most useful as an example of a simplified marine-radar
+simulation structure that produces rotating range--azimuth intensity directly.
+Its specific return-strength and clutter models would still need to be adapted
+and validated against physical radar measurements.
+
+
+\subsubsection{Flexible Extensible Radar Simulator}
+
+FERS is an open-source signal-level simulator with configurable
+transmitters, receivers, targets, waveforms, trajectories, RCS models, and
+simulation schedules \cite{fersrepo}. It was developed as a general-purpose research tool for simulating radar signals at the waveform level. Instead of finding interactions from a 3D mesh, the current code directly
+evaluates transmitter--receiver and transmitter--target--receiver paths. For
+each reflected interaction, the simulator calculates the path geometry,
+propagation delay, antenna gains, target RCS, received-power scaling, and
+signal phase.
+
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Tx/Rx position and orientation over time
+    \item Target position and orientation over time
+    \item Carrier frequency
+    \item FMCW chirp bandwidth
+    \item Chirp duration and repetition period
+    \item Transmit power
+    \item Antenna gain patterns
+    \item Target RCS versus aspect angle
+    \item Receiver noise temperature
+    \item Timing and phase offsets
+    \item Simulation sample rate
+    \item Receiver operating schedule
+\end{itemize}
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Complex receiver samples $I(t)+jQ(t)$
+    \item Timestamped per-receiver signal stream
+    \item Optional dechirped FMCW IF samples
+    \item Optional resampled IF output
+    \item Sample-rate metadata
+    \item Waveform and receiver metadata
+\end{itemize}
+\end{minipage}%
+}
+\end{center}
+
+
+One target-response model used in the current implementation is its
+aspect-dependent RCS model,
+
+\begin{equation}
+\sigma
+\left(
+\boldsymbol{\alpha}_{\mathrm{in}},
+\boldsymbol{\alpha}_{\mathrm{out}},t
+\right)
+=
+\sigma_{\mathrm{az}}
+\left(
+\frac{\beta_{\ell,\mathrm{az}}}{2}
+\right)
+\sigma_{\mathrm{el}}
+\left(
+\frac{\beta_{\ell,\mathrm{el}}}{2}
+\right)
+m,
+\label{eq:fers-main}
+\end{equation}
+
+where the incident and outgoing directions are first transformed into the
+target-local frame, and $m$ represents the optional RCS fluctuation-model
+multiplier.
+
+\textit{Equation: implementation-derived from the FERS source code.}
+
+For native streaming CW/FMCW simulation, FERS checks every active transmitter
+and its target-reflected contributions for every active receiver at every
+simulation sample. The simplified dominant signal-generation term is
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+N_s N_{\mathrm{Rx}} N_{\mathrm{src}} N_t
+\right).
+}
+\label{eq:fers-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_s$ -- number of simulation time samples, $N_{\mathrm{Rx}}$ -- number of active receivers, $N_{\mathrm{src}}$ -- number of active streaming transmitters, $N_t$ -- number of targets.\par}
+
+The direct transmitter--receiver path adds
+the same outer sample, receiver, and transmitter loops without the target
+factor and is therefore lower order when $N_t\geq1$.
+
+\textit{Online complexity scope: this covers only the main signal-generation
+loop, derived from the source code. Optional receiver-side resampling and other
+linear per-sample processing are not included.}
+
+
+\blockheading{Advantages}
+
+FERS is highly modular: the transmitter, receiver, waveform, target response, noise, timing, and signal processing can be changed independently. This is
+relevant to this work because the simulator is intended to be configurable rather
+than tied to one fixed radar model.
+
+FERS can also vary the target RCS with viewing angle and generate coherent radar
+signals. This allows the simulated target strength to change as the vessel
+orientation changes, which a single fixed return strength cannot do.
+
+\blockheading{Limitations}
+
+FERS forms radar interactions from explicit transmitter, receiver, and target objects rather than finding reflection points from a three-dimensional mesh. The reflected-path calculation uses the transmitter position, target
+position, and receiver position directly to build a
+transmitter--target--receiver path. It does not by itself determine
+which parts of a detailed vessel surface are illuminated or visible.
+
+For scenarios containing many independent radar systems, its signal-level
+streaming approach may also become computationally demanding. Each
+simulation sample requires evaluation across the active receivers, active
+transmitters, and targets. If the number of transmitters and receivers both
+increase with the number of radar-equipped vessels, the cost grows roughly
+with the square of the number of radars, before targets are counted.
+
+FERS also generates more detailed signal-level information than the
+required range--azimuth intensity output. Using the complete signal chain could
+therefore add computation without necessarily improving the information needed
+by the downstream detector and tracker.
+
+It does not directly provide the maritime environment, sea clutter,
+ship--sea interaction, or mechanically rotating marine-radar scan behaviour
+required for this application.
+
+\blockheading{Validation}
+
+The reviewed FERS material does not report a clear experimental validation of
+the complete simulator output against physical radar measurements
+\cite{fersrepo}.
+
+\blockheading{Usefulness to this work}
+
+FERS is most useful as a modular radar-processing backend or source of
+individual models for aspect response, timing, noise, coherent signal formation,
+and receiver processing. It does not replace the separate 3D scene-interaction
+stage required for detailed vessel visibility and surface interaction.
+
+
+
+\subsubsection{Marine Radar Target Ship Echo Generation Using Radar Cross Section}
+
+Li \textit{et al.} calculate the ship RCS offline using Physical Optics in FEKO
+and store the result for different viewing angles \cite{li2025ship}. It was developed to make target echoes in marine radar training simulators look more realistic. During
+runtime, the simulator calculates the current viewing angle of the vessel,
+looks up the corresponding RCS value, and uses it to generate the radar return.
+This moves the expensive electromagnetic calculation outside the runtime loop.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Radar latitude and longitude
+    \item Target latitude and longitude
+    \item Target course and speed
+    \item Target heading
+    \item Target type and dimensions
+    \item RCS versus incident angle
+    \item Transmit power $P_t$
+    \item Antenna gain $G$
+    \item Wavelength $\lambda$
+    \item Radar loss $L_s$
+    \item Pulse width $T_p$
+    \item Pulse repetition period $T_r$
+    \item Carrier frequency $f_0$
+\end{itemize}
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Target range and bearing
+    \item Incident angle
+    \item Aspect-dependent RCS
+    \item Target echo intensity
+    \item Target echo contour
+    \item Rendered radar/PPI echo image
+\end{itemize}
+\end{minipage}%
+}
+\end{center}
+
+Combining the authors' simplified runtime echo equation with their
+aspect-dependent RCS lookup gives
+
+\begin{equation}
+S_o(t,\psi)
+=
+\sqrt{\frac{P_t}{(4\pi)^3L_s}}
+\frac{G\lambda\sqrt{\sigma(\psi)}}{R^2(t)}
+\sum_{n=0}^{\infty}
+\operatorname{Rect}
+\left(
+\frac{t-nT_r-\tau_r}{T_p}
+\right)
+\cos(2\pi f_0 t).
+\label{eq:li-main}
+\end{equation}
+
+\textit{Equation: paper-derived by combining the published simplified echo model with the aspect-dependent RCS lookup.}
+
+The demonstrated target contour uses a fixed set of $N_{\mathrm{cont}}=36$ points. Its
+contour-construction stage therefore scales as
+
+\begin{equation}
+\boxed{
+\mathcal O(N_{\mathrm{cont}})=\mathcal O(1),
+\qquad N_{\mathrm{cont}}=36.
+}
+\label{eq:li-runtime-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\mathrm{cont}}$ -- number of contour points used to draw one target echo, Here $N_{\mathrm{cont}}=36$, so this stage is $\mathcal O(1)$.\par}
+
+\textit{Online complexity scope: this covers only the fixed 36-point contour
+stage. The paper does not give enough detail to derive the cost of the full
+rendered radar image or to add a target-count term $N_t$. The offline FEKO
+Physical Optics calculation is excluded.}
+
+\blockheading{Advantages}
+
+A major advantage is that the expensive electromagnetic RCS calculation is done before the simulation begins. During runtime, the simulator only
+needs to determine the vessel viewing angle, retrieve the corresponding RCS,
+and generate the echo. For the planned multi-vessel simulation, this is useful
+because many radar sensors may need to run at the same time. Moving the
+electromagnetic calculation offline reduces the work required during
+each simulation update.
+
+The vessel return also changes with viewing angle. A vessel can therefore
+produce a different return when viewed from the bow, stern, or side. This is
+relevant to the crossing scenarios considered in this work because vessel
+heading changes continuously relative to the radar. A fixed-RCS model would
+not reproduce these changes in target intensity.
+
+The method also produces a radar-display echo directly rather than generating
+a complete raw radar signal. This is useful because the required simulator
+output is a range--azimuth intensity measurement rather than raw ADC samples.
+The method therefore avoids signal-level processing that may not be required
+for vessel detection and tracking.
+
+\blockheading{Limitations}
+
+At runtime, the vessel response is mainly represented by one RCS value for the current incident angle. The displayed vessel shape is then drawn using a modified elliptical contour rather than from reflections spread across the actual three-dimensional vessel surface.
+
+For the intended perception task, this means that the simulated vessel may
+have the correct overall strength variation with aspect while still looking
+different from a physical radar measurement. This could
+affect detection and localisation if the shape and spread of the vessel
+return are important to the downstream perception system.
+
+The method also does not determine occlusion from the
+three-dimensional scene. In the intended multi-vessel crossing scenarios, one
+vessel may partially block another. A separate visibility or scene-interaction
+stage would therefore be required if this effect needs to be represented.
+
+Doppler and phase are neglected in the simplified echo model, while sea clutter
+and complex environmental propagation are not included. These omissions matter
+to this work only if they noticeably change the final range--azimuth intensity
+measurement or the resulting vessel detection and tracking performance. Their
+importance therefore cannot be determined from this method alone.
+
+The published RCS values were calculated at 9~GHz. They therefore cannot be
+used directly as the vessel-response data for the reference radar used in this
+work. New RCS data would need to be generated or measured at the relevant
+operating frequency.
+
+\blockheading{Validation}
+
+Li \textit{et al.} compare their simulated radar display with both existing
+marine-radar simulators and a real radar display \cite{li2025ship}. The authors
+report that their RCS-based method produces vessel echoes whose shape changes
+more realistically with vessel posture and that the simulated scene more closely
+resembles the real radar display than the comparison simulators.
+
+This provides useful evidence that the method can reproduce the visual appearance
+of real ship echoes. However, the validation is mainly qualitative. No numerical
+error metric is reported for echo intensity, spatial extent, or target position.
+The method can therefore be considered visually similar to the tested real radar,
+but the source does not show how accurately it reproduces the physical radar
+measurement.
+
+\blockheading{Usefulness to this work}
+
+The main useful idea is to move expensive electromagnetic vessel-response
+calculation offline and use the precomputed aspect-dependent response at
+runtime. This could add aspect-dependent intensity at low runtime cost, while a
+separate scene-interaction stage would still be needed for occlusion and
+the locations of reflections across the vessel.
+
+
+
+
+\subsection{Ray-Tracing and Scene-Interaction Methods}
+\label{sec:ray-tracing-literature}
+
+Scene-interaction methods derive radar contributions from the current
+three-dimensional environment. Some explicitly trace rays, while others use
+rendered pixels or point clouds to obtain range, visibility, local surface
+orientation, material information, and motion. The methods differ in whether
+they stop at radar cells or continue to coherent FMCW signal generation.
+
+
+\subsubsection{RadaRays}
+
+RadaRays is an open-source ray-based radar simulator that uses a
+three-dimensional mesh scene and hardware-accelerated intersection queries
+through Embree or NVIDIA OptiX \cite{mock2025radarays,radaraysrepo}. It was developed for mobile robotics, to generate realistic rotating-radar data for localisation and mapping. For each
+radar azimuth, multiple rays are sampled across the radar beam. Each ray is
+traced through the scene, where surface intersections can generate reflected
+and refracted rays according to Fresnel coefficients. Returned energy is then
+mapped directly into a polar range--azimuth image rather than generating a
+complete raw FMCW waveform.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item 3D mesh scene
+    \item Radar position and orientation
+    \item Azimuth scan angles
+    \item Beam width
+    \item Ray samples per azimuth
+    \item Minimum and maximum range
+    \item Range-cell resolution
+    \item Maximum reflection depth
+    \item Object-to-material assignments
+    \item Material propagation velocity
+    \item Material return coefficients
+    \item Noise and spreading parameters
+\end{itemize}
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Return propagation time
+    \item Return strength
+    \item Range-cell index
+    \item Range--azimuth intensity cells
+    \item Polar radar image
+    \item Timestamped ROS image message
+\end{itemize}
+\end{minipage}%
+}
+\end{center}
+
+At each valid surface interaction, the reflected wave energy is obtained from
+the effective Fresnel reflectance,
+
+\begin{equation}
+E_{R,h}
+=
+R_{\mathrm{eff},h}E_{\mathrm{in},h}.
+\end{equation}
+
+The strength of the return generated by interaction $h$ is then
+
+\begin{equation}
+S_h
+=
+E_{R,h}
+\left[
+A_h
++
+D_h
+\cos^{P_h}(\alpha_h)
+\right],
+\end{equation}
+
+where $\alpha_h$ is the incidence angle and $A_h$, $D_h$, and $P_h$ are the
+material return parameters used by the implementation. The recorded
+propagation time is converted into a range cell as
+
+\begin{equation}
+m_h
+=
+\left\lfloor
+\frac{v_{\mathrm{air}}t_h}
+{2\Delta R}
+\right\rfloor .
+\end{equation}
+
+For the direct cell-assignment case, the polar-image value is
+
+\begin{equation}
+I_{k,m}
+=
+\max_{\substack{
+h\in\mathcal H_k\\
+m_h=m
+}}
+S_h ,
+\label{eq:radarays-main}
+\end{equation}
+
+where $\mathcal H_k$ is the set of returns generated for azimuth $k$. When
+signal spreading is enabled, each return is instead spread over nearby
+range cells using a configurable weighting kernel and the weighted
+contributions are added together.
+
+\textit{Equation: implementation-derived from the RadaRays source code.}
+
+Let $N_{\mathrm{seg}}$ be the total number of ray segments actually processed,
+$N_{\mathrm{sig}}$ the number of recorded returns, and $W$ the optional
+range-spreading width. The simplified workload is
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+N_{\mathrm{seg}}
++
+N_{\mathrm{sig}}W
++
+N_{\theta}N_R
+\right).
+}
+\label{eq:radarays-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\mathrm{seg}}$ -- number of processed ray segments, $N_{\mathrm{sig}}$ -- number of recorded returns, $W$ -- neighbouring range cells updated per return, $N_{\theta}$ -- number of azimuth cells, $N_R$ -- number of range cells.\par}
+
+\textit{Online complexity scope: this covers ray processing, optional return
+spreading, and polar-image formation, derived from the source code. The
+internal cost of the Embree/OptiX intersection query is not expanded.}
+
+\blockheading{Advantages}
+
+RadaRays finds returns from intersections with the three-dimensional scene, so vessel geometry, surface orientation, visibility, and occlusion can affect the radar image. This is relevant to the intended crossing scenarios because partial vessel blockage and changing visible surfaces may change target extent and localisation. Because rays can continue after a hit, secondary reflections and some multipath are also possible, which may create additional structure or false returns. Importantly, RadaRays converts returned paths directly into range--azimuth intensity cells rather than simulating a complete FMCW waveform. This gives useful scene-dependent effects without unnecessary raw-signal generation.
+
+\blockheading{Limitations}
+
+Runtime depends on the number of traced ray segments, which can grow through repeated reflections and refractions. This is important when multiple vessels run independent radars because each sensor must interact with the scene, which may limit real-time scalability.
+
+The released model also lacks a dynamic sea surface, calibrated sea clutter, wave-induced Doppler, and detailed marine propagation. Without these, target contrast, background structure, and false detections could differ from a physical marine radar. Material response is also simplified, so although geometry determines where reflections occur, their intensities may not match a real vessel.
+
+Finally, RadaRays generates a complete polar image from one simulation call, whereas this work requires timestamped azimuth profiles. Without adaptation, motion during a radar rotation would not be represented correctly.
+
+\blockheading{Validation}
+
+RadaRays was compared with real Navtech CIR measurements from the MulRan dataset and an indoor corridor dataset \cite{mock2025radarays}. The authors compare against a lidar-like baseline that uses a single reflection and narrow beams. RadaRays gives on average about 160 times higher mutual information and 11 times higher structural similarity with the real images, and better odometry results, which is evidence that ray-based scene interaction improves similarity to physical radar measurements. However, the validation is not maritime, so accuracy for vessel echoes, sea clutter, and marine propagation is still unknown.
+
+\blockheading{Usefulness to this work}
+
+RadaRays shows that three-dimensional scene interaction can be combined directly with range--azimuth measurement formation without full waveform simulation. This is attractive for the intended simulator because it can represent occlusion, vessel geometry, and multipath while avoiding signal-level processing. The key question is whether these additional scene-dependent effects improve the final radar measurement and downstream detection, localisation, and tracking enough to justify the extra ray-tracing cost in a multi-radar scenario.
+
+
+\subsubsection{A Realistic Radar Ray-Tracing Simulator for Large MIMO Arrays}
+
+Sch\"ussler \textit{et al.} use NVIDIA OptiX shooting-and-bouncing rays to
+find propagation paths through triangle-mesh scenes and then build
+coherent FMCW intermediate-frequency signals
+\cite{schuessler2021mimo}. It was developed to simulate high-resolution automotive MIMO radar images for sensor design and testing. Path length, amplitude, phase, occlusion, multipath,
+and antenna response are kept.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Triangle-mesh scene
+    \item TX/RX antenna positions
+    \item Number of transmitted rays
+    \item Material parameter $\alpha$
+    \item Antenna radiation pattern
+    \item FMCW carrier frequency $f_c$
+    \item Bandwidth $B$
+    \item Chirp duration $T$
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Ray path lengths $d_i$
+    \item Ray directions
+    \item FMCW IF signals
+    \item Range--angle radar image
+    \item Optional Doppler data
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+The published signal formation is
+
+\begin{equation}
+s_{\mathrm{IF}}(t)
+=
+\sum_{i=1}^{N_p}
+A_i
+\exp
+\left[
+j2\pi
+\left(
+\mu t\tau_i+f_c\tau_i
+\right)
+\right].
+\label{eq:schuessler2021-main}
+\end{equation}
+
+\textit{Equation: published.}
+
+Based on the path search, signal formation, and Fourier processing described
+in the paper, the simplified workload is
+
+\begin{equation}
+\boxed{
+\mathcal O\!\left(
+N_{\mathrm{burst}}N_{\mathrm{TX}}C_{\mathrm{shoot}}
++
+N_sN_p
++
+C_{\mathrm{DFT2}}
+\right).
+}
+\label{eq:schuessler2021-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\mathrm{burst}}$ -- number of outer ray-shoot iterations, $N_{\mathrm{TX}}$ -- number of transmitter/antenna positions, $C_{\mathrm{shoot}}$ -- cost of one ray-shooting operation, $N_s$ -- number of IF signal samples, $N_p$ -- number of valid propagation paths, $C_{\mathrm{DFT2}}$ -- cost of 2-D Fourier processing.\par}
+
+\textit{Online complexity scope: this covers path finding, coherent signal
+formation, and Fourier processing, derived in this review. Windowing and
+padding are smaller linear stages and are left out.}
+
+\blockheading{Advantages}
+
+The simulator finds propagation paths from the three-dimensional scene and keeps occlusion, multipath, antenna response, path length, and coherent phase before generating the FMCW signal. For the intended multi-vessel crossing scenarios, this means vessel blockage and multipath can affect the final measurement rather than being added artificially. Keeping phase also allows interference between paths to affect intensity. This gives a more physically complete measurement than direct ray-to-cell methods, which is useful if these effects are found to affect vessel detection or localisation.
+
+\blockheading{Limitations}
+
+The additional physical detail comes with a large computational cost. The paper reports approximately 4~min~44~s (excluding IF signal generation) for an unoptimised simulation of a complex scene and about 15~s for an optimised $64\times64$ MIMO configuration. Although these timings are for a different radar configuration, they show that the complete ray-tracing and coherent signal chain is far from the real-time multi-radar requirement of this work without major simplification. The method also generates FMCW intermediate-frequency samples before producing the radar image, while this work only requires the final range--azimuth intensity measurement. This extra computation is only justified if the kept phase and signal-level effects noticeably change the required measurement or downstream perception performance. The model is also automotive-focused and does not include dynamic sea surfaces or maritime clutter, so its extra signal detail does not by itself give realistic marine measurements.
+
+\blockheading{Validation}
+
+The authors compare simulated range--angle measurements with measurements from a physical high-resolution automotive MIMO radar and report similar target responses and clutter structure. This shows that the simulator reproduced the main target locations, relative return strengths, and clutter structure seen in the physical radar measurement. However, it does not show similarity for vessel echoes, sea clutter, or other maritime conditions.
+
+\blockheading{Usefulness to this work}
+
+The method provides a high-detail reference for testing whether coherent
+FMCW signal generation adds useful behaviour beyond ray tracing alone. If its
+phase and signal-level effects do not noticeably improve the final measurement
+or downstream perception, a simpler ray-to-measurement stage is preferable for
+this use case.
+
+
+
+
+\subsubsection{Efficient Full-Radar Simulation Using Ray Metadata}
+
+Sch\"ussler \textit{et al.} later reduce repeated ray-tracing work by storing
+mesh identifiers, triangle indices, and barycentric coordinates for previously
+found ray interactions \cite{schuessler2023fullradar}. It was developed to speed up automotive radar simulation and to label simulated data automatically. These metadata allow
+interaction points and path lengths to be updated as objects move, rather than
+found again for every FMCW chirp.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Triangle-mesh scene
+    \item TX/RX antenna positions
+    \item Radar waveform parameters
+    \item Number of chirps $N_c$
+    \item Object motion / updated mesh vertices
+    \item Initially traced ray paths
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Updated path lengths $d_i(j)$
+    \item FMCW IF signal $s_{\mathrm{IF}}(t,j)$
+    \item Range--Doppler data
+    \item Optional filtered / labelled radar data
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+
+The published signal remains
+
+\begin{equation}
+s_{\mathrm{IF}}(t,j)
+=
+\sum_{i=1}^{N_p}
+A_i
+\exp
+\left[
+j2\pi
+\left(
+\mu t\tau_i(j)+f_c\tau_i(j)
+\right)
+\right],
+\qquad
+\tau_i(j)=\frac{d_i(j)}{c}.
+\label{eq:schuessler2023-main}
+\end{equation}
+
+\textit{Equation: paper-derived compact form of the published signal model.}
+
+Including the initial SBR trace, metadata updates, coherent signal generation,
+and two-dimensional Fourier processing, the simplified workload is
+
+\begin{equation}
+\boxed{
+\mathcal O\!\left(
+C_{\mathrm{SBR}}
++
+N_cN_v^{\mathrm{anim}}
++
+N_cH
++
+N_cN_AN_sN_p
++
+N_AC_{\mathrm{DFT2D}}
+\right).
+}
+\label{eq:schuessler2023-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $C_{\mathrm{SBR}}$ -- initial SBR ray-tracing cost, $N_c$ -- number of chirps, $N_v^{\mathrm{anim}}$ -- number of animated mesh vertices, $H$ -- number of stored ray-hit records, $N_A$ -- number of antenna configurations, $N_s$ -- number of fast-time samples per chirp, $N_p$ -- number of valid propagation paths, $C_{\mathrm{DFT2D}}$ -- cost of 2-D Fourier processing.\par}
+
+\textit{Online complexity scope: this covers the initial ray trace, geometry
+and path updates, coherent signal generation, and 2-D Fourier processing,
+derived in this review.}
+
+\blockheading{Advantages}
+The method reuses mesh IDs, triangle indices, barycentric coordinates, and previously traced paths instead of tracing the full geometry again for every chirp. It can also filter paths by object or reflection order and correct paths for
+nearby antenna elements. This reduces repeated work in detailed ray-based radar
+simulation.
+
+\blockheading{Limitations}
+Reuse assumes that motion between chirps is small enough that each stored ray still hits the same triangle. Large visibility changes or a rapidly changing sea surface can make stored paths invalid. The underlying model is still a coherent automotive
+FMCW simulator and therefore contains more detail than the required
+range--azimuth output.
+
+\blockheading{Validation}
+The optimisation is evaluated inside the authors' existing automotive radar
+simulation framework. The paper compares simulated and measured
+range--Doppler data and shows that the stored ray metadata can reproduce
+motion and multipath-related ghost targets. Its assumptions were not tested for
+moving maritime geometry or dynamic sea surfaces.
+
+\blockheading{Usefulness to this work}
+This paper is mainly useful as an optimisation method, not as a new radar modelling approach. If a ray-based architecture is selected, keeping
+and reusing interaction metadata could reduce repeated geometry work across
+successive updates.
+
+\subsubsection{Blender-Based FMCW Radar Channel Simulation}
+
+Liu \textit{et al.} use Blender/Cycles to obtain per-pixel distance,
+strength, angle, and velocity, then synthesise TDM-MIMO FMCW receiver data in
+MATLAB \cite{liu2023blender}. It was developed to simulate FMCW radar channels cheaply, using human motion sensing as the demonstration. The method clearly separates scene interaction
+from radar-signal generation.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item 3D scene geometry
+    \item Object materials and motion
+    \item TX/RX antenna positions
+    \item Antenna viewing angles
+    \item FMCW chirp parameters
+    \item $M$ transmitters and $N$ receivers
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Pixel range $R$
+    \item Pixel strength $P$
+    \item Angle of arrival $\theta$
+    \item Pixel velocity $V$
+    \item TDM-MIMO FMCW data
+    \item Range--Doppler / angle estimates
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+
+The paper's nested signal equation can be written compactly as
+
+\begin{equation}
+H[l,n_s]
+=
+\sum_{p=1}^{N_{\mathrm{pix}}}
+\sum_{m=1}^{M}
+P_p
+\exp
+\left\{
+j2\pi
+\left(
+\phi_{R,p}
++
+\phi_{v,p}
++
+\phi_{\theta,p,m}
+\right)
+\right\},
+\label{eq:blender-main}
+\end{equation}
+
+where the three phase terms encode range, velocity, and virtual-array angle.
+
+\textit{Equation: paper-derived compact form of the published TDM-MIMO signal model.}
+
+For $N_{\mathrm{pix}}$ rendered angular pixels, $M$ transmitters, $L$ chirps,
+$N_s$ fast-time samples, and $N_{\mathrm{Rx}}$ receiver channels, the simplified workload is
+
+\begin{equation}
+\boxed{
+\mathcal O\!\left(
+C_{\mathrm{render}}
++
+N_{\mathrm{Rx}} L N_s M N_{\mathrm{pix}}
+\right).
+}
+\label{eq:blender-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $C_{\mathrm{render}}$ -- Blender/Cycles rendering cost, $N_{\mathrm{Rx}}$ -- number of receiver channels, $L$ -- number of FMCW chirps, $N_s$ -- number of fast-time samples per chirp, $M$ -- number of transmitters, $N_{\mathrm{pix}}$ -- number of rendered pixels.\par}
+
+\textit{Online complexity scope: this covers scene rendering and FMCW signal
+formation from rendered pixels, derived in this review. The internal
+Blender/Cycles rendering cost is kept as $C_{\mathrm{render}}$.}
+
+\blockheading{Advantages}
+
+A main advantage is that the method preserves the spatial shape of the target. Blender samples many visible parts of the three-dimensional object rather than representing the whole object as one point. These parts can appear at different ranges and angles, while hidden surfaces do not contribute. For the intended vessel-crossing scenarios, this could improve the simulated target shape, occlusion, and localisation in the final range--azimuth measurement.
+
+Another advantage is that scene interaction is separated from radar-signal generation. Blender first provides information such as range, angle, strength, and motion, and MATLAB then uses this information to generate the FMCW signal. This means the scene-interaction stage does not have to be tied to the complete TDM-MIMO signal model. For this work, the same scene information could be passed to a simpler measurement stage that produces the required range--azimuth output directly.
+
+\blockheading{Limitations}
+
+A main limitation is that the simulated reflection strength has not been shown to be radar-realistic. Blender provides a strength value for each rendered pixel, but the paper does not show that this value matches the reflection strength of a real vessel at the required radar frequency. The geometry and visibility information may therefore still be useful, while the returned intensity would need radar-specific material modelling or calibration. Without this, the target may appear in the correct place but with unrealistic intensity.
+
+Another limitation is the computational cost of generating the full TDM-MIMO FMCW signal. The method processes many rendered pixels across transmitters, receivers, chirps, and signal samples before producing the final radar data. This is more processing than required for this work, which only needs range--azimuth intensity measurements. When many vessels run simulated radars at the same time, this extra signal processing could reduce scalability unless it gives a clear benefit to vessel detection or tracking.
+
+The method is also not designed or tested for a maritime environment. The published scenario contains a moving human indoors and does not include sea clutter, ship--sea interaction, long-range marine propagation, or a rotating marine radar scan. These missing effects could change the background, visibility, and intensity of vessel returns. The method would therefore need additional maritime modelling before it could represent the intended operating environment.
+
+\blockheading{Validation}
+
+The validation mainly tests whether the method can reproduce target motion. Liu \textit{et al.} simulate a human moving along a known path and report a mean velocity error of approximately $1.3\,\mathrm{m/s}$ \cite{liu2023blender}. This shows that the generated Doppler behaviour follows the known motion to some extent. However, the paper does not compare the simulated radar output with measurements from a physical radar. It therefore does not show whether the simulated target shape, intensity, or clutter is close to a real radar measurement.
+
+\blockheading{Usefulness to this work}
+
+The useful idea is the separation between three-dimensional scene interaction
+and later radar measurement generation. The scene stage can provide range,
+angle, visibility, and motion for vessel surfaces, while the complete TDM-MIMO
+FMCW stage adds signal detail that the target output does not necessarily need.
+
+
+
+
+\subsubsection{Scalable and Physical Radar Simulation for Interacting Digital Twins}
+
+Thieling, Frese, and Ro{\ss}mann present a modular GPU-based radar simulator
+that models the complete path between the radar and a triangle-mesh environment
+\cite{thieling2021digitaltwins}. It was developed for digital twins in automation and robotics, where many simulated sensors must run quickly. The simulator includes antenna patterns,
+material-dependent reflection, multipath, target motion, receiver noise,
+atmospheric attenuation, and rain. Instead of generating raw time-domain radar
+samples, returned subsamples are mapped directly into radar resolution cells.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Triangle-mesh scene
+    \item Material / BSDF parameters
+    \item Sensor pose and velocity
+    \item Object motion
+    \item Antenna pattern
+    \item Carrier frequency / wavelength
+    \item Emitted power
+    \item Range / velocity resolution
+    \item Receiver noise / SNR threshold
+    \item Atmospheric and rain parameters
+    \item Number of subsamples $N_{\mathrm{sub}}$
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Range cells
+    \item Velocity cells
+    \item Received intensity per cell
+    \item Range--Doppler measurement
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+For each radar subsample, the paper derives the received intensity as
+
+\begin{equation}
+I_r
+=
+\frac{
+\lambda^2 G_e G_r P_e \sigma
+}{
+(4\pi)^4 R^6
+},
+\end{equation}
+
+where $\lambda$ is the wavelength, $G_e$ and $G_r$ are the transmitter and
+receiver antenna gains, $P_e$ is the emitted power carried by the subsample,
+$\sigma$ is the effective radar cross section, and $R$ is the propagation
+distance. The extra factor $4\pi R^2$ compared with the standard radar equation arises because each of the $Z$ subsamples carries power $P_e/Z$ and the result is scaled by the area $A_s=4\pi R^2/Z$ that the subsample covers \cite{thieling2021digitaltwins}.
+
+The simulated Time-of-Flight and Doppler shift are used to map each returned
+subsample to the nearest radar resolution cell. If several returns fall into
+the same cell, their intensities are added:
+
+\begin{equation}
+\boxed{
+I_b
+=
+\sum_{q\in\mathcal B_b}
+I_{r,q},
+}
+\label{eq:thieling-main}
+\end{equation}
+
+where $\mathcal B_b$ is the set of returned subsamples assigned to resolution
+cell $b$.
+
+\textit{Equation: paper-derived from the published subsample intensity model
+and resolution-cell accumulation procedure.}
+
+Keeping each stage described in the paper separate, the workload is written as
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+N_{\mathrm{sub}}C_{\mathrm{gen}}
++
+N_{\mathrm{seg}}C_{\mathrm{trace}}
++
+N_{\mathrm{hit}}C_{\mathrm{hit}}
++
+N_{\mathrm{ret}}C_{\mathrm{cell}}
+\right).
+}
+\label{eq:thieling-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\mathrm{sub}}$ -- number of generated subsamples, $C_{\mathrm{gen}}$ -- cost of generating one subsample, $N_{\mathrm{seg}}$ -- number of traced propagation segments, $C_{\mathrm{trace}}$ -- cost of tracing one segment, $N_{\mathrm{hit}}$ -- number of processed surface hits, $C_{\mathrm{hit}}$ -- cost of processing one hit, $N_{\mathrm{ret}}$ -- number of returned subsamples, $C_{\mathrm{cell}}$ -- cost of assigning one return to a radar cell.\par}
+
+\textit{Online complexity scope: this covers subsample generation, ray
+propagation, hit processing, and cell accumulation, derived in this review.
+The paper does not give enough detail to simplify the stage costs further.}
+
+\blockheading{Advantages}
+
+A key advantage is that the method maps simulated scene interactions directly into radar measurement cells instead of generating raw FMCW time samples. Since this work also requires processed radar measurements, this could avoid unnecessary signal-level computation.
+
+The method also combines triangle-mesh geometry with antenna, material, multipath, Doppler, weather, and noise models. This allows vessel shape and selected physical effects to influence the return without requiring a full electromagnetic solver. Its modular structure also makes these effects easier to change or simplify independently.
+
+The GPU implementation further shows that large numbers of scene interactions can be processed efficiently, which is relevant to scenarios containing many vessels and several radars.
+
+\blockheading{Limitations}
+
+The main mismatch is the output format. The demonstrated FMCW system produces range--velocity cells, while this work requires successive range--azimuth intensity profiles. The final measurement stage would therefore need to be replaced with rotating azimuth-dependent cell formation.
+
+The method also does not include a dynamic sea surface, sea clutter, ship--sea interaction, or maritime material parameters. These effects would need to be added if they are found to noticeably affect vessel detection.
+
+Multipath increases computation because additional reflected and transmitted paths are traced recursively. This may require limiting interaction depth for a multi-radar scenario.
+
+The reported performance is also for individual simulated radar measurements and does not demonstrate real-time operation with more than twenty independently operating radars.
+
+\blockheading{Validation}
+
+The paper shows that antenna patterns, materials, target motion, rain, and other model components affect the simulated measurements as intended. It also reports more than $957.44$ million subsample interactions per second on an NVIDIA Quadro RTX 6000, with approximately $95$~Hz measurement generation using $10$ million subsamples.
+
+However, the paper does not compare its output directly with measurements from a real maritime radar. The results therefore demonstrate model behaviour and computational performance rather than maritime measurement accuracy.
+
+\blockheading{Usefulness to this work}
+
+The main useful idea is direct conversion from 3D scene interactions to radar
+measurement cells without reconstructing a complete raw FMCW waveform. This
+could keep vessel geometry, occlusion, material response, antenna response,
+and selected multipath while adding the rotating scan timing and maritime
+effects required for the MAS10-like output.
+
+
+\subsubsection{A Ray Launching Approach for Modeling an FMCW Radar System}
+
+Hirsenkorn \textit{et al.} simulate an FMCW radar using geometrical optics and
+GPU-accelerated ray launching. It was developed as a physical sensor model for testing automotive driver-assistance systems. Rays are emitted from the transmitting antenna,
+propagate through a three-dimensional scene, reflect from surfaces, and may
+undergo multiple interactions before reaching the receiving antenna
+\cite{hirsenkorn2017raylaunching}. The method includes transmitter and receiver
+antenna patterns, Fresnel reflection, ray divergence, propagation distance,
+phase, interference, receiver noise, and FMCW intermediate-frequency (IF)
+signal generation.
+
+Unlike object-level radar models, the returned signal is generated from the
+geometry and materials of the scene. The ray launcher is implemented using
+NVIDIA OptiX and integrated with the VTD driving simulator.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Triangle-mesh scene
+    \item Surface / material properties
+    \item TX and RX antenna patterns
+    \item Number of launched rays $N_{\mathrm{ray}}$
+    \item FMCW bandwidth $B$
+    \item Chirp duration $T$
+    \item Start frequency $f_c$
+    \item ADC sampling parameters
+    \item Calibration constant
+    \item Receiver noise level
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Received ray paths
+    \item Path length $r_i$
+    \item Received amplitude $\hat{v}_i$
+    \item Phase shift $\delta_i$
+    \item FMCW IF signal
+    \item Sampled ADC / IF data
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+For one received ray, the published FMCW IF contribution is
+
+\begin{equation}
+s_i(t)
+=
+\hat{v}_i
+\cos
+\left[
+2\pi
+\left(
+\frac{B r_i}{T c}t
++
+\frac{f_c r_i}{c}
+-
+\frac{B r_i^2}{2T c^2}
++
+\delta_i
+\right)
+\right],
+\label{eq:hirsenkorn-if}
+\end{equation}
+
+where $r_i$ is the total propagation distance of the ray, $B$ is the FMCW
+bandwidth, $T$ is the chirp duration, $f_c$ is the starting frequency,
+$\delta_i$ represents additional phase shifts caused by surface interactions
+and antenna phase behaviour, and $\hat{v}_i$ is the received amplitude.
+
+The complete IF signal is formed by coherently summing all received ray
+contributions,
+
+\begin{equation}
+s_{\mathrm{IF}}(t)
+=
+\sum_{i=1}^{N_{\mathrm{rec}}} s_i(t).
+\label{eq:hirsenkorn-sum}
+\end{equation}
+
+White Gaussian noise is then added and the IF signal is discretised to represent
+the radar A/D conversion.
+
+\textit{Equation: published.}
+
+The simplified workload up to sampled IF data is
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+N_{\mathrm{seg}}C_{\mathrm{hit}}
++
+N_{\mathrm{ret}}N_s
+\right).
+}
+\label{eq:hirsenkorn-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_{\mathrm{seg}}$ -- number of propagated ray segments, $C_{\mathrm{hit}}$ -- scene-interaction cost per segment, $N_{\mathrm{ret}}$ -- number of received propagation paths, $N_s$ -- number of generated FMCW IF samples.\par}
+
+The first term represents ray propagation and scene interaction. The second
+represents coherent IF-signal generation from every returned path across the
+signal samples.
+
+\textit{Online complexity scope: this covers ray--scene interaction and
+coherent IF-signal generation, derived in this review. The scene-intersection
+cost is kept as a separate term rather than assumed to depend only on the
+maximum number of bounces.}
+
+\blockheading{Advantages}
+
+An important point for this work is that radar returns are generated directly from the 3D scene. This allows vessel shape, visibility, reflection points, path length, and
+multipath to affect the return instead of treating each vessel as one point.
+
+The method also keeps phase information and forms a coherent FMCW IF
+signal. This makes it a useful reference for the information kept by a
+full signal-level model, against which a simpler approach that stops directly
+at range--azimuth intensity can be compared.
+
+The authors also demonstrate the method at $77~\mathrm{GHz}$, which is close to
+the MAS10 operating frequency. This makes the propagation setup more relevant
+to the reference radar than a simulator developed at a very different frequency.
+
+The GPU implementation also helps show how the method scales. The paper reports approximately
+$50\,000$ initial rays at $10~\mathrm{Hz}$ in a scene containing $326\,831$
+triangles. This shows that detailed ray-based interaction can run at useful speed for one
+radar in a complex scene.
+
+\blockheading{Limitations}
+
+A key limitation for this use case is that the reflection model was designed for roads, cars, and guardrails. The paper uses Fresnel reflection and a simplified
+curvature model for vehicles. These assumptions are not enough for vessel hulls
+or a moving sea surface, so maritime-specific reflection models would be required.
+
+The published IF model also assumes a static scene. The authors state that it
+could be extended to dynamic scenes, but that extension is not developed in the
+paper. Vessel motion and Doppler therefore cannot simply be taken from
+the presented implementation.
+
+Polarisation is also neglected. This matters only if later testing
+shows that polarisation has a noticeable effect on the MAS10 measurements to be
+reproduced.
+
+The method also does not include a dynamic sea surface, sea clutter,
+ship--sea interaction, maritime material parameters, or MAS10 rotating scan
+timing. These would still need to be added for the maritime use case.
+
+Finally, the method generates a complete FMCW IF signal, whereas the
+required output is only range--azimuth intensity. This may add unnecessary
+computation, especially if many vessels each run their own radar.
+
+\blockheading{Validation}
+
+The paper compares the simulator with a real $77~\mathrm{GHz}$ FMCW radar using
+the same bandwidth, chirp duration, and sample count in measurement and
+simulation. The target vehicle is tested at several ranges, and the simulated
+range-amplitude response is similar to the measured response.
+
+This comparison shows agreement between the simulated and measured
+range-amplitude response for the tested automotive configuration.
+
+However, the validation does not include vessels, sea surfaces, or a rotating
+marine radar. It supports the demonstrated modelling chain only under
+the tested conditions and does not show that the existing reflection model is
+valid for the maritime environment considered here.
+
+\blockheading{Usefulness to this work}
+
+The directly relevant part of this method is the ray-interaction stage, which
+provides visibility, path length, reflection strength, multipath, and phase from
+the 3D scene. The coherent FMCW stage is useful only if experiments show that
+its phase and interference effects noticeably change the required
+range--azimuth measurement. Maritime reflection, sea clutter, vessel motion,
+and rotating scan behaviour would still need to be added.
+
+
+
+
+\subsubsection{SOARS and the OptiX Ray Tracing Simulator}
+
+Martin \textit{et al.} developed an open-source ray-tracing module using
+NVIDIA OptiX for signal-level radar simulation \cite{martin2022rts,martin2023soars}.
+It was developed for space surveillance, to simulate radar observations of satellites and debris.
+The module was integrated into the Space Object Astrodynamics and Radar
+Simulator (SOARS), which builds on FERS. Unlike the point-target model used in
+the simpler version of SOARS, the ray-traced version represents targets using
+triangle meshes. Rays are launched from the transmitter and can reflect or
+refract when they interact with target surfaces before being received.
+
+The important difference for this work is that the radar return can therefore
+depend on target geometry, visible surfaces, shadowing, and multiple
+interactions rather than treating the whole target as one point.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item 3D triangle-mesh targets
+    \item Target position and orientation
+    \item Transmitter position
+    \item Receiver position
+    \item Number and direction of launched rays
+    \item Target material properties
+    \item Radar waveform parameters
+    \item Antenna properties
+    \item Target motion
+    \item Noise parameters
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Received ray paths
+    \item Propagation distance / delay
+    \item Received power
+    \item Phase
+    \item Doppler shift
+    \item Received radar signal
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+SOARS uses the radar models inherited from FERS for the signal calculations.
+For transmitter $j$ and receiver $q$, the received power for a target return is
+given by the multistatic radar equation
+
+\begin{equation}
+P_{R_q}
+=
+\frac{
+P_{T_j} G_{T_j} G_{R_q} \lambda^2 \sigma_{\mathrm{RCS}}
+}{
+(4\pi)^3 R_{T_j}^{2} R_{R_q}^{2}
+},
+\label{eq:soars-main}
+\end{equation}
+
+where $P_{T_j}$ is transmitted power, $G_{T_j}$ and $G_{R_q}$ are the
+transmitter and receiver gains, $\lambda$ is wavelength,
+$\sigma_{\mathrm{RCS}}$ is radar cross section, and $R_{T_j}$ and $R_{R_q}$
+are the transmitter--target and target--receiver distances.
+
+\textit{Equation: published in the SOARS thesis as part of the inherited FERS
+radar model.}
+
+For the complete online simulation, let $P_{\Sigma}$ be the number of processed
+pulses and let $T_p$ denote the implementation-derived workload of pulse $p$.
+The simplified top-level scaling is
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+C_{\mathrm{init}}
++
+N_{\mathrm{Tx}}N_{\mathrm{Rx}}
++
+\sum_{p=1}^{P_{\Sigma}} T_p
+\right).
+}
+\label{eq:soars-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $C_{\mathrm{init}}$ -- one-time setup cost, $N_{\mathrm{Tx}}$ -- number of transmitters, $N_{\mathrm{Rx}}$ -- number of receivers, $P_{\Sigma}$ -- number of processed radar pulses, $T_p$ -- workload for pulse $p$.\par}
+
+The reviewed implementation also contains a stage that compares received paths
+in pairs, with $\mathcal O(N_{\mathrm{rec}}^2D)$ work, where $N_{\mathrm{rec}}$
+is the number of received path records and $D$ is the amount of stored path
+data checked for each pair.
+
+\textit{Online complexity scope: this covers setup, transmitter--receiver link
+handling, and per-pulse ray and signal processing, derived from the source
+code. External scene-query and library costs are included in $T_p$.}
+
+\blockheading{Advantages}
+
+The main advantage for this use case is that SOARS represents a target using its three-dimensional mesh rather than one point. If this idea were applied to a
+vessel, different parts of the hull and superstructure could produce different
+radar interactions depending on the vessel orientation.
+
+Ray tracing also provides visibility and shadowing. This is important for the
+multi-vessel crossing scenarios because part of one vessel may hide another
+vessel from the radar. A simple point-target model cannot reproduce this
+directly.
+
+The simulator also supports multiple interactions between rays and surfaces.
+For this work, this provides a possible way to represent multipath if
+later MAS10 measurements show that it has a noticeable effect on vessel
+detection.
+
+Another useful part of the SOARS study is that the authors directly compare the
+ray-traced simulator with a simpler point-target version. They report that ray
+tracing required more runtime and memory, but produced more reliable behaviour
+in scenarios involving shadowing and multiple scattering. This comparison is
+particularly relevant because this work must make the same type of trade-off
+between scene detail and computational cost.
+
+
+\blockheading{Limitations}
+
+SOARS was developed for space-surveillance radar rather than marine radar.
+It therefore does not include a dynamic sea surface, marine sea clutter,
+ship--sea interaction, harbour structures, or maritime weather effects. These
+would still have to be modelled separately for the proposed simulator.
+
+The simulator is also mainly designed for signal-level pulsed radar simulation,
+whereas the MAS10 is a mechanically rotating FMCW radar. Its final signal
+generation cannot therefore be copied directly for the reference sensor.
+
+SOARS produces more signal information than the required range--azimuth
+intensity output needs. It keeps quantities such as phase and Doppler and
+continues to generate received radar signals. If these signal-level effects do
+not noticeably change the MAS10 range--azimuth measurement, reproducing them
+would add computation without helping the detection and tracking use case.
+
+Ray tracing also adds significant runtime and memory cost compared with the
+simpler point-target version. This is especially important for the planned
+simulation because several vessels may run their own radar at the same
+time. The cost of tracing large numbers of rays would therefore need to be
+controlled carefully.
+
+
+\blockheading{Validation}
+
+The ray-tracing approach has been verified against established radar simulation methods. Martin et al. compared the OptiX implementation with the Phased Array System Toolbox (PAST), obtaining close agreement in received power, phase, and range--Doppler behaviour \cite{martin2022rts}. This indicates that the ray-tracing pipeline can reproduce the expected signal-level effects while adding geometric effects such as shadowing and multiple scattering. This is a comparison between simulators rather than against physical radar measurements, so it supports the correctness of the implementation but not its agreement with a real sensor.
+
+
+\blockheading{Usefulness to this work}
+
+SOARS is useful because it directly compares a simple point-target model with
+three-dimensional ray interaction. It provides evidence for the central
+trade-off in this work: ray tracing adds geometry, shadowing, and multiple
+scattering, but also adds runtime and memory cost. The returned ray information
+could still be mapped directly into MAS10-like measurements without copying the
+complete SOARS signal-generation stage.
+
+
+\subsection{Measurement-Formation Methods}
+\label{sec:measurement-formation-literature}
+
+The following methods are reviewed along the second comparison dimension,
+measurement formation, because that is their main contribution. RadSimReal
+takes reflections produced by a separate ray-based stage and converts them
+into a radar measurement. Fourier Tracing includes its own ray-tracing stage,
+but its main contribution is how the returned rays are converted into radar
+bins without building a time-domain FMCW signal.
+
+
+\subsubsection{RadSimReal}
+
+RadSimReal converts already generated radar reflection points into a radar
+measurement using a measured point-spread function (PSF)
+\cite{bialer2024radsimreal}. It was developed to generate synthetic automotive radar data for training object detectors. It does not generate the reflection points itself.
+In the paper, these are produced using a separate RF ray-tracing stage.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item Reflection locations
+    \item Reflection strengths
+    \item Range, Doppler, and angle
+    \item Measured radar PSF
+    \item Measured noise
+\end{itemize}
+
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Radar measurement
+    \item Range--angle image
+    \item Range--Doppler--angle data
+\end{itemize}
+
+\end{minipage}%
+}
+\end{center}
+
+The reflection points are convolved with the measured PSF:
+
+\begin{equation}
+Y
+=
+x*
+\left[
+\sum_{i=1}^{N_p}
+\alpha_i
+\delta
+\left(
+n-\tau_{d,i},
+m-\tau_{f,i},
+q-\tau_{\theta,i}
+\right)
+\right],
+\label{eq:radsimreal-main}
+\end{equation}
+
+where $x$ is the measured PSF, $N_p$ is the number of reflection points, and
+$\alpha_i$ is the strength of reflection $i$.
+
+\textit{Equation: published.}
+
+After truncating the PSF to $N_f$ samples, the image-formation stage scales as
+
+\begin{equation}
+\boxed{
+\mathcal O(N_pN_f)
+}
+\label{eq:radsimreal-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $N_p$ -- number of reflection points, $N_f$ -- number of cells in the truncated measured PSF, $N_{\mathrm{cell}}$ -- number of cells in the full radar tensor, $N_f\ll N_{\mathrm{cell}}$ -- shown for the radar tested in the paper.\par}
+
+\textit{Online complexity scope: this is the image-formation cost reported in
+the paper, starting from reflection points that already exist. Ray tracing is
+not included.}
+
+
+\blockheading{Advantages}
+
+The main advantage is that RadSimReal does not generate a complete FMCW signal after the reflections are known. This is useful because the required
+output is range--azimuth intensity rather than raw ADC samples.
+
+The measured PSF also spreads ideal reflection points across nearby radar cells.
+This could help make ray-traced vessel reflections look more like the
+response of the physical radar without reproducing its full internal signal
+chain.
+
+The paper also shows a lower image-formation cost than its conventional
+signal-synthesis baseline. This is relevant when many simulated radars must run
+at the same time.
+
+
+\blockheading{Limitations}
+
+RadSimReal does not generate the reflections. A ray-based or other scene-interaction method would still be needed to determine vessel visibility, reflection position, return strength, and multipath.
+
+The method was developed for automotive radar. It does not include sea clutter,
+dynamic sea surfaces, ship--sea interaction, marine propagation, or rotating
+marine-radar scan behaviour.
+
+It also requires a measured PSF and noise model. For this use case, these would
+need to be obtained or estimated for the MAS10.
+
+
+\blockheading{Validation}
+
+RadSimReal was evaluated using real automotive radar data and object-detection
+experiments \cite{bialer2024radsimreal}. This supports the PSF-based
+measurement-formation idea for the tested radar.
+
+It does not validate the method for vessels, maritime clutter, or the MAS10.
+
+
+\blockheading{Usefulness to this work}
+
+RadSimReal is useful mainly as a possible stage after ray tracing:
+
+\begin{equation}
+\text{3D maritime scene}
+\rightarrow
+\text{ray interaction}
+\rightarrow
+\text{reflection points}
+\rightarrow
+\text{measured PSF}
+\rightarrow
+I(R,\theta,t).
+\end{equation}
+
+The important idea is that ray tracing can provide the scene-dependent reflections without requiring those reflections to be converted into a full FMCW signal.
+
+A RadSimReal-style stage could instead convert them directly into the final
+radar measurement. Whether this is accurate enough would need to be tested
+against physical MAS10 measurements.
+
+
+\subsubsection{The Fourier Tracing Approach for Modeling Automotive Radar Sensors}
+
+Holder \textit{et al.} propose Fourier Tracing as a ray-based method for
+generating radar measurements directly in the spectral domain
+\cite{holder2019fourier}. It was developed as an efficient automotive radar sensor model for virtual testing of driving functions. The method first uses ray tracing to find
+propagation paths that return to the radar. Each returned ray provides range,
+range rate, azimuth, received power, and phase information.
+
+Instead of using these paths to build a complete time-domain FMCW receiver
+signal and then applying the usual Fourier-processing chain, Fourier Tracing
+places the returned contributions directly into range, range-rate, and azimuth
+bins. A window function spreads each ideal return into neighbouring bins to
+represent the finite resolution and spectral leakage that would occur in a
+physical radar measurement.
+
+Phase is kept for each returned ray. Contributions from several rays can
+therefore be combined coherently, allowing interference to affect the final
+measurement. Multipath can also be represented when the ray tracer finds
+more than one valid propagation path.
+
+\begin{center}
+\setlength{\fboxsep}{5pt}
+\fbox{%
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Inputs}
+
+\tiny
+\begin{itemize}
+    \item 3D scene geometry
+    \item Radar position and orientation
+    \item Ray angular discretisation
+    \item Radar detection range
+    \item Range limits and resolution
+    \item Range-rate limits and resolution
+    \item Azimuth limits and resolution
+    \item Antenna pattern and system gain
+    \item Spectral window functions
+    \item Material reflection properties
+\end{itemize}
+\end{minipage}
+\hspace{0.015\linewidth}
+\vrule
+\hspace{0.015\linewidth}
+\begin{minipage}[t]{0.45\linewidth}
+\textbf{Outputs}
+
+\tiny
+\begin{itemize}
+    \item Returned propagation paths
+    \item Range
+    \item Range rate
+    \item Azimuth
+    \item Received power
+    \item Phase
+    \item Spectral power per radar bin
+    \item Range--range-rate--azimuth radar cube
+\end{itemize}
+\end{minipage}%
+}
+\end{center}
+
+For each returned ray, an ideal spectral peak is spread using a window
+function. The contribution remains complex so that its phase is preserved.
+The final power in a radar bin is obtained from the coherent sum of the
+returned contributions,
+
+\begin{equation}
+\boxed{
+\widetilde P^{(i_r,i_v,i_\phi)}
+=
+\left|
+\sum_{h=1}^{N_h}
+z_h^{(i_r,i_v,i_\phi)}
+\right|^2 ,
+}
+\label{eq:fourier-tracing-main}
+\end{equation}
+
+where $N_h$ is the number of returned ray hit points and
+$z_h^{(i_r,i_v,i_\phi)}$ is the complex contribution of returned ray $h$ to a
+range, range-rate, and azimuth bin.
+
+\textit{Equation: simplified from the published Fourier Tracing formulation.}
+
+The paper does not provide a complete Big-$\mathcal O$ expression. The
+measurement-formation workload can therefore only be estimated as
+
+\begin{equation}
+\boxed{
+\mathcal O
+\left(
+C_{\mathrm{ray}}
++
+N_hW
+\right),
+}
+\label{eq:fourier-tracing-complexity}
+\end{equation}
+
+{\footnotesize\textit{Terms:} $C_{\mathrm{ray}}$ -- cost of finding returned ray paths, $N_h$ -- number of returned ray hit points, $W$ -- neighbouring spectral cells updated per return.\par}
+
+The implementation uses sparse storage so
+that only bins containing significant spectral power and their neighbouring
+bins are filled.
+
+\textit{Online complexity scope: this covers ray-path finding and sparse
+spectral measurement formation, derived in this review. The paper does not
+give enough detail to expand $C_{\mathrm{ray}}$.}
+
+\blockheading{Advantages}
+
+The main advantage of Fourier Tracing is that it keeps phase and interference without generating a complete FMCW time-domain signal. Returned rays are placed directly into radar bins while keeping their range, azimuth, power, phase, and range-rate information, and window functions spread each return across neighbouring cells. For the proposed simulator, this means effects such as interference, multipath, and finite radar resolution could be preserved while still producing the required range--azimuth intensity measurement directly.
+
+\blockheading{Limitations}
+
+The main limitation is that the existing implementation is designed for an automotive scene rather than a maritime one. Its material assumptions, sea representation, clutter model, and scan format do not describe vessel hulls, water, sea clutter, or a mechanically rotating marine radar. For the proposed simulator, these parts would therefore need to be replaced or added, while the underlying Fourier Tracing measurement-formation method could still be reused.
+
+\blockheading{Validation}
+
+The validation shows that Fourier Tracing can reproduce important radar-measurement behaviour. The method was compared with measurements from a physical $77~\mathrm{GHz}$ radar, with similar target ranges and reflection strengths, while the dynamic tests reproduced range--Doppler behaviour and multipath. In the dynamic test, multipath also allowed a vehicle hidden behind another vehicle to be detected, which is directly relevant to the occlusion expected in multi-vessel crossings. Differences remained in the number of reflections, noise level, and spread across radar cells. For this work, this is evidence that the measurement-formation method is credible, while also showing which parts may need calibration when adapted to the proposed simulator.
+
+\blockheading{Usefulness to this work}
+
+The main value of Fourier Tracing is that it provides a middle ground between direct cell accumulation and full FMCW signal simulation. It keeps phase, interference, multipath, Doppler information, and finite-bin spreading without reconstructing the complete time-domain signal. For the proposed simulator, this could provide a practical way to convert ray-derived vessel returns into MAS10-like range--azimuth intensity while keeping more radar behaviour than a simple direct-binning method.
+
+
+\subsection{Computational Comparison and Trade-off Analysis}
+\label{sec:ray-tradeoff}
+
+The reviewed methods add computational cost in two main places: generating
+returns from the scene and converting those returns into a radar measurement.
+For discussion, these are separated as
+
+\begin{equation}
+C_{\mathrm{total}}
+=
+C_{\mathrm{scene}}
++
+C_{\mathrm{measurement}},
+\end{equation}
+
+where $C_{\mathrm{scene}}$ is the cost of scene or target interaction and
+$C_{\mathrm{measurement}}$ is the cost of measurement formation.
+
+The Big-$\mathcal O$ expressions given for each method in
+Section~\ref{sec:focused-architectures} cannot be ranked against one another.
+They cover different processing stages, they grow with different inputs (for
+example ray segments, rendered pixels, targets, or propagation paths), and some
+contain engine-dependent terms, such as ray-intersection or rendering cost,
+that cannot be reduced to a common formula. The comparison below therefore
+treats the two cost components separately.
+
+\paragraph{Scene-interaction cost.}
+
+Analytical and reduced-order methods avoid detailed three-dimensional
+ray--scene interaction during runtime, but scene-dependent effects such as
+occlusion must be added separately when required. Ray-based methods add
+scene-interaction cost, but obtain geometry, visibility, occlusion,
+and multiple propagation paths directly from the simulated environment. Because
+this cost depends on each method's intersection or rendering engine, it is not
+expressed in a common Big-$\mathcal O$ form.
+
+SOARS shows this trade-off by comparing a simpler point-target model with
+a ray-traced mesh model. The ray-traced model improves the treatment
+of shadowing and multiple scattering, while increasing runtime and memory
+requirements \cite{martin2023soars}.
+
+\paragraph{Measurement-formation cost.}
+
+After returns have been generated, the reviewed methods differ in how much
+processing is used to form the radar measurement. RadaRays and Thieling assign
+returned contributions directly to measurement cells. Fourier Tracing spreads
+complex contributions across neighbouring spectral cells. RadSimReal applies a
+measured point-spread function. Hirsenkorn and Sch\"ussler instead build
+sampled FMCW signals before later processing.
+
+Unlike scene interaction, this stage can be compared directly. Every approach
+takes the same input, $N$ returned contributions, and produces the same output,
+one rotation of $N_\theta$ azimuths by $N_R$ range bins. Writing each approach
+as a reference algorithm with this common input and output gives the
+review-derived complexities in Table~\ref{tab:common-bigo}.
+
+\begin{table}[H]
+\centering
+\caption{Review-derived measurement-formation complexity using common variables.}
+\label{tab:common-bigo}
+
+\small
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabular}{ll}
+\toprule
+\textbf{Approach} & \textbf{Measurement-formation complexity} \\
+\midrule
+Direct cell assignment (RadaRays, Thieling)
+& $\mathcal O\!\left(N + N_\theta N_R\right)$ \\
+Local spreading (Fourier Tracing, RadSimReal)
+& $\mathcal O\!\left(N + N_\theta N_R\right)$ \\
+FMCW synthesis (Hirsenkorn, Sch\"ussler)
+& $\mathcal O\!\left(N N_R + N_\theta N_R \log N_R\right)$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.4em}
+\footnotesize
+$N$: number of returned contributions per rotation;
+$N_\theta$: azimuths per rotation ($400$ for the MAS10);
+$N_R$: range bins per azimuth ($6452$ for the MAS10).
+\end{table}
+
+The spreading-kernel size and the number of receiver channels are fixed
+constants that do not grow with the scene, so they do not appear in the
+complexity. The approaches therefore fall into two classes. In
+processed-level measurement formation, each return updates one cell or a small
+fixed neighbourhood, and cost grows with $N$. In FMCW synthesis, each return
+must be evaluated across the full chirp, which requires approximately
+$N_s \approx N_R$ samples to resolve $N_R$ range bins, so cost grows with
+$N N_R$. FMCW synthesis also requires an FFT for every azimuth, adding the
+$N_\theta N_R \log N_R$ term.
+
+\paragraph{Controlled benchmark of post-return processing.}
+
+Post-return processing means the work done after the returns have been found,
+that is, converting the returns into a radar measurement. A controlled
+benchmark was used to measure this cost under common settings. Scene
+interaction is excluded: each benchmark implementation starts from the same
+type of synthetic returned contributions. The benchmark therefore compares
+representative processing operations, \emph{not} the end-to-end runtimes of
+the original simulators.
+
+Only the number of returned contributions, $N$, is varied,
+
+\begin{equation}
+N \in \{10,50,100,500,1000,2500,5000,10000\},
+\end{equation}
+
+using a $400$-azimuth by $6452$-range-bin output grid. All implementations are
+vectorised and run single-threaded on a 12th Gen Intel Core i7-12650H laptop CPU
+using Python~3.10.12 and NumPy~2.2.6, with three warm-up runs and 15 timed
+repetitions. The median runtime is reported. For direct cell assignment, the
+RadaRays-style implementation keeps the maximum contribution in each cell, as in
+Equation~\eqref{eq:radarays-main}, whereas the Thieling-style implementation sums
+all contributions assigned to the same cell. The spreading implementations use a
+$9\times9$ complex window (Fourier Tracing) and a $25\times9$ PSF (RadSimReal).
+Both FMCW implementations synthesise $N_s=4096$ samples per return. The
+Sch\"ussler-style implementation adds eight channels, windowing, and an FFT,
+whereas the Hirsenkorn-style implementation stops at sample synthesis and
+therefore omits the FFT term in Table~\ref{tab:common-bigo}. Because
+$N_s=4096$ is about 37\% below the $6452$ range bins of the MAS10, and
+synthesis cost grows with $N_s$, both FMCW runtimes underestimate the
+cost for the reference sensor.
+
+\begin{table}[H]
+\centering
+\caption{Controlled post-return benchmark at $N=10\,000$ returned contributions.}
+\label{tab:postray-benchmark}
+
+\small
+\renewcommand{\arraystretch}{1.12}
+
+\begin{tabular}{lr}
+\toprule
+\textbf{Benchmark operation} &
+\textbf{Median runtime (ms)} \\
+\midrule
+Direct cell assignment -- maximum (RadaRays) & 1.1 \\
+Direct cell assignment -- summation (Thieling) & 1.1 \\
+Local coherent spreading (Fourier Tracing) & 47 \\
+PSF spreading (RadSimReal) & 47 \\
+Real FMCW sample synthesis, no FFT (Hirsenkorn) & 539 \\
+Complex FMCW synthesis + processing (Sch\"ussler) & 1612 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\noindent
+These are simplified benchmark implementations of the post-return processing
+approaches used by the reviewed methods, not benchmarks of the complete
+published simulators.
+
+The measured runtimes follow the two complexity classes in
+Table~\ref{tab:common-bigo}. The processed-level implementations required
+between $1.1$ and $47$~ms, with the difference between direct assignment and
+spreading coming from the constant kernel size. The FMCW implementations
+required $539$ and $1612$~ms, roughly one order of magnitude or more above the
+processed-level methods, consistent with each return being evaluated across
+the full chirp. The benchmark does not show that one published simulator
+is faster or more accurate than another overall.
+
+The benchmark also leaves out scene interaction. When many radars trace the
+same scene, ray--scene interaction is likely to be the larger part of the
+total cost, so a low post-return cost alone does not show that the full
+simulator is practical. Scene-interaction cost will be measured separately
+during the multi-radar evaluation (Section~\ref{sec:future-work}).
+
+
+\section{Research Gap}
+\label{sec:research-gap}
+
+The review identifies two separate sources of computational cost: generating
+scene returns and converting those returns into radar measurements. SOARS shows
+that detailed ray-traced geometry can increase runtime and memory relative to a
+simpler target model, while Hirsenkorn and Sch\"ussler add path-by-sample FMCW
+processing after ray tracing. Other reviewed methods keep selected effects
+such as multipath, Doppler, phase, interference, or sensor spreading without
+reconstructing the complete sampled FMCW signal.
+
+Because the reviewed studies use different sensors, scenes, outputs, and
+validation procedures, they do not show which combination of scene
+interaction, physical effects, and measurement formation is sufficient for
+detecting and tracking multiple vessels in crossing encounters at the required computational cost.
+
+The research gap is the lack of evidence showing which radar-modelling
+components noticeably affect MAS10-like measurement behaviour and downstream
+detection and tracking of multiple vessels in crossing encounters, and whether their computational cost is
+practical for the intended multi-radar simulation.
+
+This leads to the following research question:
+
+\begin{quote}
+Which radar-modelling components are necessary to generate MAS10-like
+range--azimuth intensity measurements that reproduce the behaviours relevant to
+detecting and tracking multiple vessels in crossing encounters, such as occlusion, closely spaced echoes, and changing vessel aspect, while remaining computationally
+practical for a multi-radar simulation?
+\end{quote}
+
+
+\section{Proposed Solution}
+\label{sec:proposed-solution}
+
+The previous sections reviewed existing work. This section presents the
+simulator proposed in this work, which combines mechanisms identified in that
+review.
+
+The proposed solution is a modular ray-based radar simulator that generates
+timestamped range--azimuth intensity measurements,
+
+\begin{equation}
+I(R,\theta,t).
+\end{equation}
+
+This output is used because the downstream perception system requires range,
+azimuth, return intensity, and measurement time to detect, localise, and track
+vessels. Raw FMCW samples are therefore not required as an output.
+
+The trade-off analysis also showed that full sampled FMCW synthesis needs
+much more post-return processing. At $N=10\,000$ returned
+contributions, the direct-cell benchmark implementations required about
+$1.1$~ms, while the representative full-FMCW-synthesis implementations required
+about $539$~ms and $1612$~ms (Table~\ref{tab:postray-benchmark}). These values come from the controlled
+post-return benchmark rather than the end-to-end runtime of the original
+simulators.
+
+For this reason, full sampled FMCW synthesis is not included in the initial
+architecture. Returned scene interactions are instead converted
+directly into the required processed measurement, with selected radar effects
+added as separate modules. Full sampled FMCW synthesis will only be
+reconsidered if processed-level models fail to reproduce behaviour observed
+in physical MAS10 measurements or downstream perception.
+
+A ray-based approach is selected as the baseline scene-interaction method because it directly represents vessel geometry, visibility, and occlusion from the simulated 3D scene \cite{huang2024overview,schlager2020sensor,mock2025radarays}. These effects are important in the multi-vessel crossing scenarios considered in this work. The trade-off analysis (Section~\ref{sec:ray-tradeoff}) shows that this scene detail has a cost: SOARS reports higher runtime and memory for ray-traced meshes than for point targets, but better handling of shadowing and multiple scattering \cite{martin2023soars}. Because occlusion is expected in multi-vessel crossings, this trade-off favours ray-based interaction. None of the reviewed studies, however, shows this occlusion benefit for vessels or for a maritime radar. Whether ray-based occlusion noticeably changes MAS10-like measurements and vessel tracking is therefore part of the research gap and is tested in this work rather than assumed. The reviewed analytical methods represent vessels using simplified footprints or contours and do not determine visibility from the three-dimensional scene geometry \cite{bridgecommandrepo,li2025ship}. Ray-based methods have also shown practical computational performance. For a single radar, Thieling \textit{et al.} report approximately 95~Hz measurement generation using 10~million subsamples on one GPU \cite{thieling2021digitaltwins}; operation with more than twenty simultaneous radars was not demonstrated and remains to be tested in this work. The controlled benchmark in Table~\ref{tab:postray-benchmark} further shows that, once returns have been generated, direct cell assignment has much lower post-return cost than sampled FMCW synthesis under the tested settings. The proposed simulator therefore combines ray-based scene interaction with direct range--azimuth measurement formation.
+
+
+\subsection{Required Effects}
+
+Table~\ref{tab:effect-classification} separates the modelling components into
+three groups. Baseline components form the starting configuration needed to generate the required
+$I(R,\theta,t)$ measurement. Incremental effects are added and evaluated to
+determine whether they noticeably improve the simulated measurement or
+downstream perception performance. Deferred components are not included in the starting configuration because
+they go beyond the required output or current modelling scope. They may be
+reconsidered if validation shows that they are needed.
+Appendix~\ref{app:effect-architecture-coverage} summarises which of these
+effects each reviewed architecture already supports.
+
+
+\begin{landscape}
+\begin{table}[H]
+\centering
+\caption{Classification of radar effects for the proposed simulator.}
+\label{tab:effect-classification}
+
+\fontsize{7.5}{8.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{tabularx}{\linewidth}{
+@{}
+>{\raggedright\arraybackslash}p{0.12\linewidth}
+>{\raggedright\arraybackslash}p{0.25\linewidth}
+>{\raggedright\arraybackslash}p{0.32\linewidth}
+>{\raggedright\arraybackslash}X
+@{}
+}
+\toprule
+\textbf{Class} & \textbf{Effect / component} & \textbf{Basis for placement} & \textbf{Traceability} \\
+\midrule
+\multirow{11}{*}{\textbf{Baseline}}
+& Rotating azimuth scan & Required output / reference-sensor structure & MAS10 reference, Sec.~\ref{sec:problem-statement} \\
+& Measurement timestamp & Required output & Sec.~\ref{sec:problem-statement} \\
+& Range / range bins & Required output / reference-sensor structure & MAS10 reference \\
+& Return intensity & Required output & Sec.~\ref{sec:problem-statement} \\
+& Finite beam / ray sampling & Baseline ray architecture & MAS10, RadaRays \cite{mock2025radarays,radaraysrepo} \\
+& First-hit ray--scene interaction & Baseline ray architecture & RadaRays \cite{mock2025radarays,radaraysrepo} \\
+& Basic visibility / occlusion & Consequence of first-hit ray interaction & RadaRays \cite{mock2025radarays} \\
+& Range-dependent received power & Baseline return model & SOARS/FERS \cite{martin2023soars} \\
+& Simple effective RCS / scattering scale & Required by baseline return model & SOARS/FERS \cite{martin2023soars} \\
+& Direct range--azimuth cell assignment & Baseline measurement formation & RadaRays \cite{mock2025radarays,radaraysrepo} \\
+& Noncoherent cell accumulation & Baseline accumulation rule & Thieling et al. \cite{thieling2021digitaltwins} \\
+\midrule
+\multirow{13}{*}{\textbf{Incremental}}
+& Aspect-dependent vessel RCS & Target-response refinement & Li et al. \cite{li2025ship} \\
+& Local surface / material response & Target-response refinement & RadaRays \cite{mock2025radarays,radaraysrepo} \\
+& Detailed vessel geometry / visible extent & Scene-detail refinement & RadaRays, SOARS \cite{mock2025radarays,martin2023soars} \\
+& Own-ship roll / pitch & Platform-motion effect on beam pointing & Sec.~\ref{sec:problem-statement}; applied here \\
+& Multipath & Propagation effect & RadaRays, Thieling \cite{mock2025radarays,thieling2021digitaltwins} \\
+& Doppler-induced range bias & Motion-dependent measurement effect & Range--Doppler coupling \cite{richards2014fundamentals}; applied here \\
+& Phase & Coherent measurement effect & Fourier Tracing \cite{holder2019fourier} \\
+& Coherent interference & Coherent measurement effect & Fourier Tracing \cite{holder2019fourier} \\
+& Sensor spreading / PSF & Sensor-response refinement & RadSimReal \cite{bialer2024radsimreal} \\
+& Detailed antenna pattern & Sensor-response refinement & Thieling, Fourier Tracing \cite{thieling2021digitaltwins,holder2019fourier} \\
+& Weather attenuation & Environmental propagation effect & Thieling et al. \cite{thieling2021digitaltwins} \\
+& Receiver noise & Background effect & Thieling, Sec.~\ref{sec:radar-modelling-exploratory} \\
+& Sea clutter & Maritime background effect & Ward et al. \cite{ward2013sea}, Sec.~\ref{sec:radar-modelling-exploratory} \\
+\midrule
+\multirow{6}{*}{\textbf{Deferred}}
+& Full sampled FMCW synthesis & Outside current direct-measurement scope & Hirsenkorn, Sch\"ussler, trade-off analysis \cite{hirsenkorn2017raylaunching,schuessler2021mimo} \\
+& Raw ADC / IF samples & Not required output & Sec.~\ref{sec:problem-statement} \\
+& Detailed receiver-electronics chain & Not required output & Sec.~\ref{sec:problem-statement} \\
+& Full electromagnetic scattering & Outside current fidelity scope & Sec.~\ref{sec:radar-modelling-exploratory} \\
+& Detailed dynamic sea / ship--sea EM interaction & Deferred high-detail maritime effect & Fei, Jiang \cite{fei2022fast,jiang2021wideband} \\
+& End-to-end data-driven radar generation & Insufficient paired maritime radar data & Sec.~\ref{sec:radar-modelling-exploratory} \\
+\bottomrule
+\end{tabularx}
+
+\end{table}
+\end{landscape}
+
+
+\subsection{Baseline Model}
+\label{sec:minimum-model}
+
+The baseline model contains only the components classified as baseline in
+Table~\ref{tab:effect-classification}. Its purpose is to provide the simplest starting
+ray-based simulator that produces the required timestamped range--azimuth
+intensity measurement,
+
+\begin{equation}
+I(R,\theta,t).
+\end{equation}
+
+The baseline processing chain is
+
+\begin{equation}
+\makebox[\linewidth][c]{%
+\resizebox{0.95\linewidth}{!}{$
+\boxed{
+\text{3D scene}
+\rightarrow
+\text{rotating scan / beam}
+\rightarrow
+\text{first-hit ray tracing}
+\rightarrow
+\text{return power}
+\rightarrow
+\text{range--azimuth binning}
+\rightarrow
+\text{noncoherent accumulation}
+\rightarrow
+I(R,\theta,t)
+}
+$}
+}
+\label{eq:minimum-architecture}
+\end{equation}
+
+The baseline uses direct conversion from ray-derived scene interactions to
+radar measurement cells rather than reconstructing the complete sampled FMCW
+signal. This follows the general direct-measurement structure demonstrated by
+RadaRays and Thieling \textit{et al.}
+\cite{mock2025radarays,radaraysrepo,thieling2021digitaltwins}.
+
+Two baseline choices follow from the trade-off analysis in
+Section~\ref{sec:ray-tradeoff}. First, direct cell assignment was the cheapest
+post-return method in the controlled benchmark (about $1.1$~ms at
+$N=10\,000$, Table~\ref{tab:postray-benchmark}), so it is used as the starting
+measurement-formation method. Second, rays stop at their first hit. The cost of
+ray-based methods grows with the number of processed ray segments
+(Equations~\eqref{eq:radarays-complexity} and~\eqref{eq:thieling-complexity}),
+and every extra bounce adds segments. Further bounces are therefore left to the
+multipath extension, where their cost can be measured separately.
+
+
+\subsubsection{Rotating Scan and Beam Sampling}
+
+For azimuth measurement $k$, the radar pointing direction is
+
+\begin{equation}
+\theta_k
+=
+\frac{2\pi k}{N_\theta},
+\label{eq:minimum-azimuth}
+\end{equation}
+
+where $N_\theta$ is the number of azimuth measurements in one complete
+rotation.
+
+The corresponding measurement time is
+
+\begin{equation}
+t_k
+=
+t_0
++
+\frac{k}{N_\theta f_{\mathrm{rot}}},
+\label{eq:minimum-time}
+\end{equation}
+
+where $t_0$ is the start time of the rotation and $f_{\mathrm{rot}}$ is the
+radar rotation rate.
+
+The scene state used for azimuth measurement $k$ corresponds to time
+$t_k$. Moving vessel poses are therefore interpolated to $t_k$, so that vessel
+motion during one rotation is represented. This does not require rebuilding
+the complete scene for every azimuth measurement.
+
+The radar-carrying vessel is treated in the same way. Its position
+$\mathbf{x}_r$ and heading are taken at $t_k$, so own-ship motion during a
+rotation is also represented, and $\theta_k$ is measured relative to the
+own-ship heading. In the baseline the radar is assumed to stay level. Tilting
+of the beam by own-ship roll and pitch is added as a separate incremental
+extension (Section~\ref{sec:incremental-extensions}).
+
+Multiple rays are sampled across the finite radar beam for each azimuth
+measurement. Each ray represents part of the transmitted beam and is assigned
+a weighting factor $w_i$, with
+
+\begin{equation}
+\sum_{i=1}^{N_{\mathrm{ray}}} w_i = 1,
+\label{eq:minimum-ray-weight}
+\end{equation}
+
+where $N_{\mathrm{ray}}$ is the number of rays sampled across the beam. The
+weighting prevents the represented transmitted power from increasing just
+because more rays are sampled.
+
+Rays are sampled in two dimensions across the beam: over the horizontal
+beamwidth (approximately $1.8^{\circ}$ for the MAS10) and over the vertical
+beamwidth ($\pm8^{\circ}$). Ray $i$ of azimuth $k$ therefore points in
+direction $(\theta_k+\Delta\theta_i,\ \varphi_i)$, where $\Delta\theta_i$ is
+its horizontal offset from the beam centre and $\varphi_i$ its elevation.
+Vertical sampling is needed so that low freeboard, superstructure, and
+close-range vessels inside the vertical beam are not missed. Because the
+horizontal beamwidth is larger than the $0.9^{\circ}$ azimuth spacing,
+adjacent azimuth measurements overlap, and a point target can contribute to
+more than one azimuth profile, as in the physical radar.
+
+
+\subsubsection{First-Hit Scene Interaction and Range}
+
+In the baseline model, each launched ray stops at its first valid
+intersection with the three-dimensional scene. This provides basic visibility
+and occlusion because surfaces hidden behind the first intersection do not
+produce a direct return along the same ray.
+
+In the baseline, each vessel is represented by its Simulation Description Format (SDF) model geometry, which
+may consist of geometric primitives or a referenced mesh file. The geometry is
+used only for ray intersection, which provides range, occlusion, and visible
+extent. Surface normals and material properties are not required until the
+local surface-response and multipath extensions are enabled. Referenced meshes
+are checked for gaps or open surfaces before use, since rays could otherwise
+pass through the vessel without producing a return. Higher-detail vessel
+geometry is evaluated as the incremental \emph{detailed vessel geometry}
+extension.
+
+The sea surface is not treated as a radar-returning surface in the
+baseline model. Rays that reach the sea stop without producing a return.
+Sea returns are instead represented by the separate sea-clutter extension, so
+that they do not become part of the baseline target model.
+
+For valid intersection $i$, the true geometric range is
+
+\begin{equation}
+R_i
+=
+\left\|
+\mathbf{x}_i-\mathbf{x}_r
+\right\|,
+\label{eq:minimum-range}
+\end{equation}
+
+where $\mathbf{x}_i$ is the position of the ray--scene intersection and
+$\mathbf{x}_r$ is the radar position.
+
+Each baseline return is stored as
+
+\begin{equation}
+\mathcal R_i
+=
+\left\{
+R_i,\theta_k,P_{i,\mathrm{base}},t_k
+\right\},
+\label{eq:minimum-return}
+\end{equation}
+
+where $R_i$ is the true range, $\theta_k$ is the current radar azimuth,
+$P_{i,\mathrm{base}}$ is received return power (Equation~\eqref{eq:baseline-power}), and $t_k$ is the measurement time.
+
+
+\subsubsection{Baseline Return Strength}
+
+The baseline model uses a simplified monostatic radar-range-equation form to
+determine the strength of each valid return,
+
+\begin{equation}
+P_{i,\mathrm{base}}
+=
+w_i
+\frac{
+P_t G^2 \lambda^2 \sigma_{\mathrm{base}}
+}{
+(4\pi)^3R_i^4
+},
+\label{eq:baseline-power}
+\end{equation}
+
+where $P_t$ is transmitted power, $G$ is the baseline antenna gain,
+$\lambda$ is radar wavelength, $R_i$ is the true geometric range,
+$\sigma_{\mathrm{base}}$ is a simplified effective scattering parameter, and
+$w_i$ is the fraction of sampled beam power represented by ray $i$.
+
+The radar-equation structure follows the received-power modelling used in
+FERS/SOARS \cite{martin2023soars}. Dividing the transmitted power between rays
+follows Holder \textit{et al.}, who normalise the power of each ray by the total
+number of launched rays \cite{holder2019fourier}. The use of
+$\sigma_{\mathrm{base}}$ here is a baseline simplification rather
+than a detailed aspect-, material-, or surface-dependent vessel response.
+Those refinements are introduced separately as incremental models.
+
+
+\subsubsection{Range--Azimuth Measurement Formation}
+
+Each returned contribution is assigned directly to a range bin. For return
+$i$,
+
+\begin{equation}
+b_{r,i}
+=
+\left\lfloor
+\frac{R_i}{\Delta R}
+\right\rfloor ,
+\label{eq:minimum-range-bin}
+\end{equation}
+
+where $b_{r,i}$ is the range-bin index and $\Delta R$ is the range-bin length.
+
+The azimuth coordinate is given by the current rotating measurement angle
+$\theta_k$. Each return is therefore assigned directly to the measurement
+cell corresponding to its range bin $b_{r,i}$ and azimuth measurement $k$.
+This direct range-cell formation follows the structure used by RadaRays
+\cite{mock2025radarays,radaraysrepo}.
+
+If several returned rays fall in the same measurement cell, their received
+powers are added noncoherently,
+
+\begin{equation}
+I_{k,b}
+=
+\sum_{i\in\mathcal B_{k,b}}
+P_{i,\mathrm{base}},
+\label{eq:minimum-cell}
+\end{equation}
+
+where $\mathcal B_{k,b}$ is the set of returned rays assigned to azimuth
+measurement $k$ and range bin $b$. Adding contributions within a radar
+resolution cell follows the direct measurement structure used
+by Thieling \textit{et al.} \cite{thieling2021digitaltwins}.
+
+The range cells for one azimuth therefore form the timestamped range profile
+
+\begin{equation}
+\mathbf I_{\theta_k}(t_k)
+=
+\left[
+I_{k,0},
+I_{k,1},
+\ldots,
+I_{k,N_R-1}
+\right],
+\label{eq:minimum-range-profile}
+\end{equation}
+
+where $N_R$ is the number of range bins.
+
+Successive rotating azimuth profiles form the required simulator output,
+
+\begin{equation}
+\boxed{
+I(R,\theta,t)
+}.
+\label{eq:minimum-output}
+\end{equation}
+
+This baseline model is the reference configuration for the following
+incremental extensions. Each incremental model changes one or more of the
+baseline stages above while keeping the same final output structure.
+
+
+\subsection{Incremental Model Extensions}
+\label{sec:incremental-extensions}
+
+The incremental effects identified in
+Table~\ref{tab:effect-classification} are introduced by changing a specific
+component of the baseline simulator. They are not treated as a fixed
+cumulative sequence. Where dependencies allow, each effect can be enabled
+independently so that its contribution can be evaluated separately.
+
+\begin{table}[H]
+\centering
+\caption{Incremental extensions supported by the proposed architecture.}
+\label{tab:incremental-extensions}
+
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{tabularx}{\linewidth}{
+@{}
+>{\raggedright\arraybackslash}p{0.24\linewidth}
+>{\raggedright\arraybackslash}p{0.31\linewidth}
+X
+@{}
+}
+\toprule
+\textbf{Effect} & \textbf{Architecture change} & \textbf{Mathematical change} \\
+\midrule
+Aspect-dependent vessel RCS & Replace the baseline target-response model with a whole-vessel aspect-dependent response & $\sigma_{\mathrm{base}}\rightarrow\sigma(\psi)$, applied once per vessel \\
+Local surface / material response & Alternative target-response model based on the individual surface hit & $\displaystyle \eta_i = R_{\mathrm{eff},i} \left[ A_i+D_i\cos^{n_i}(\alpha_i) \right]$ \\
+Detailed vessel geometry & Refine the geometry used by the ray-intersection stage & Changes the set and positions of valid ray hits \\
+Own-ship roll / pitch & Tilt the sampled beam directions by the radar vessel's attitude at $t_k$ & $\mathbf d_i\rightarrow\mathbf R_{\mathrm{att}}(t_k)\,\mathbf d_i$ \\
+Multipath & Allow propagation to continue after an interaction & $p\rightarrow\mathcal P=\{p_1,\ldots,p_{N_p}\}$ \\
+Doppler-induced range bias & Change the range used for measurement-cell assignment using radial velocity and FMCW chirp parameters & $\displaystyle R_p \rightarrow R_{p,\mathrm{app}} = R_p+\Delta R_{D,p}$ \\
+Phase & Represent each returned path as a complex contribution & $P_p\rightarrow z_p=\sqrt{P_p}e^{j\phi_p}$ \\
+Coherent interference & Replace noncoherent power accumulation with coherent summation & $\displaystyle \sum P_p \rightarrow \left|\sum z_p\right|^2$ \\
+Detailed antenna response & Replace the baseline constant-gain approximation with a directional antenna response & $G\rightarrow G(\theta,\varphi)$ \\
+Weather attenuation & Change the power of an existing propagation path & $P_p\rightarrow L_{\mathrm{weather},p}P_p$ \\
+Sensor spreading / PSF & Spread ideal returned contributions over neighbouring measurement cells & $I_{\mathrm{sensor}}=x*X$ \\
+Receiver noise & Add receiver/background noise after measurement formation & $I\rightarrow I+N$ \\
+Sea clutter & Add phenomenological maritime background returns & $I\rightarrow I+C_{\mathrm{sea}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsubsection{Target-Response Extensions}
+
+Two alternative target-response refinements are considered.
+
+The first is a local surface-response model. Each ray hit is assigned a
+response factor according to the local surface and incidence angle,
+
+\begin{equation}
+\eta_i
+=
+R_{\mathrm{eff},i}
+\left[
+A_i+D_i\cos^{n_i}(\alpha_i)
+\right],
+\label{eq:surface-response}
+\end{equation}
+
+where $\eta_i$ is a dimensionless surface-response factor,
+$R_{\mathrm{eff},i}$ is the Fresnel reflectance at the hit, $\alpha_i$ is
+the incidence angle, and $A_i$, $D_i$, and $n_i$ describe the local surface
+response. This formulation is adapted from RadaRays
+\cite{mock2025radarays,radaraysrepo}. The factor scales the
+scattering term in the baseline return,
+
+\begin{equation}
+P_{i,\mathrm{resp}}
+=
+w_i
+\frac{
+P_tG^2\lambda^2\sigma_{\mathrm{base}}\,\eta_i
+}{
+(4\pi)^3R_i^4
+}.
+\label{eq:surface-response-power}
+\end{equation}
+
+The second is a whole-vessel aspect-response model. The baseline effective
+scattering scale is replaced by an aspect-dependent vessel RCS,
+
+\begin{equation}
+\sigma_{\mathrm{base}}
+\rightarrow
+\sigma(\psi),
+\end{equation}
+
+where $\psi$ is the vessel aspect angle. Because $\sigma(\psi)$ already
+describes the whole vessel, the return is calculated once per vessel $v$ and
+azimuth measurement $k$,
+
+\begin{equation}
+P_{v,k}
+=
+\frac{
+P_tG^2\lambda^2\sigma(\psi_v)
+}{
+(4\pi)^3R_v^4
+},
+\label{eq:aspect-radar-equation}
+\end{equation}
+
+where $R_v$ is the range to the vessel reference point. This return is then
+distributed over the set $\mathcal H_{v,k}$ of ray hits on that vessel,
+
+\begin{equation}
+P_{i,\mathrm{resp}}
+=
+\frac{w_i}{\sum_{j\in\mathcal H_{v,k}}w_j}\,P_{v,k},
+\qquad i\in\mathcal H_{v,k}.
+\label{eq:aspect-distribution}
+\end{equation}
+
+The total vessel return is therefore $P_{v,k}$, whatever the number of rays
+that hit the vessel or the fraction of the beam it fills, while the hit
+positions still set where the vessel appears in range. With the baseline
+constant gain, a vessel anywhere inside the beam receives its full return;
+the reduction near the beam edge is introduced by the antenna-response
+extension. This follows the aspect-dependent vessel response used by
+Li \textit{et al.} \cite{li2025ship}.
+
+These models represent different levels of target detail and are not
+applied at the same time. The local model assigns a response to individual
+surface intersections, while the aspect model represents the overall
+response of the whole vessel.
+
+
+\subsubsection{Detailed Vessel Geometry}
+
+The baseline ray-intersection stage may be refined using more detailed vessel
+geometry. This does not introduce a new measurement equation. Instead, it
+changes the locations and number of valid ray intersections. So vessel shape,
+visible extent, and self-occlusion can change the set of returned
+paths passed to the later return-strength and measurement-formation
+stages.
+
+
+\subsubsection{Own-Ship Attitude}
+
+The baseline assumes that the radar stays level. At sea, the radar-carrying
+vessel rolls and pitches, which tilts the beam. Because the MAS10 vertical
+beam is only $\pm8^{\circ}$ wide, this tilt may move nearby vessels partly out
+of the beam or change which parts of them are illuminated. When this
+extension is enabled, each sampled ray direction $\mathbf d_i$ is rotated by
+the own-ship attitude at the measurement time,
+
+\begin{equation}
+\mathbf d_i
+\rightarrow
+\mathbf R_{\mathrm{att}}(t_k)\,\mathbf d_i,
+\label{eq:own-ship-attitude}
+\end{equation}
+
+where $\mathbf R_{\mathrm{att}}(t_k)$ is the rotation given by the own-ship
+roll and pitch at $t_k$. The rest of the processing chain is unchanged.
+
+
+\subsubsection{Multipath}
+
+When multipath is enabled, a launched ray is no longer limited to one
+first-hit return. Reflected or transmitted propagation may continue and
+generate a set of returned paths,
+
+\begin{equation}
+\mathcal P
+=
+\left\{
+p_1,\ldots,p_{N_p}
+\right\}.
+\label{eq:multipath-set}
+\end{equation}
+
+For path $p$, let $R_{T,p}$ be the total length of the outgoing part of the
+path, from the radar to the final scattering point, summed over all of its
+segments. Let $R_{R,p}$ be the total length of the return part, from that
+point back to the radar, also summed over all of its segments if the return
+bounces. The range used for cell assignment is
+
+\begin{equation}
+R_p=\frac{R_{T,p}+R_{R,p}}{2},
+\label{eq:multipath-range}
+\end{equation}
+
+and path power is adapted from the bistatic form of FERS/SOARS
+\cite{martin2023soars}, treating intermediate bounces as specular reflections,
+
+\begin{equation}
+P_p
+=
+w_i
+\frac{
+P_tG^2\lambda^2\sigma_p\,\Gamma_p
+}{
+(4\pi)^3R_{T,p}^2R_{R,p}^2
+},
+\label{eq:multipath-power}
+\end{equation}
+
+where $\sigma_p$ is the effective scattering scale at the final scattering
+point and $\Gamma_p$ is the product of reflection coefficients at the
+intermediate bounces of path $p$, on both the outgoing and return parts. For
+a direct path, $R_{T,p}=R_{R,p}=R_i$ and $\Gamma_p=1$, which gives back
+Equation~\eqref{eq:baseline-power}.
+
+Before coherent phase processing is enabled, all paths assigned to the same
+radar cell are added by power,
+
+\begin{equation}
+I_b
+=
+\sum_{p\in\mathcal B_b}
+P_p.
+\label{eq:multipath-noncoherent}
+\end{equation}
+
+Recursive propagation is supported by both RadaRays and Thieling
+\textit{et al.}
+\cite{mock2025radarays,radaraysrepo,thieling2021digitaltwins}.
+
+
+\subsubsection{Doppler-Induced Range Bias}
+
+Relative motion between the radar and a target produces a Doppler frequency
+shift. For a monostatic radar,
+
+\begin{equation}
+f_{D,p}
+=
+-\frac{2f_c v_{r,p}}{c},
+\label{eq:doppler}
+\end{equation}
+
+where $f_{D,p}$ is the Doppler frequency shift of returned path $p$,
+$f_c$ is the radar carrier frequency,
+$v_{r,p}$ is the radial velocity of the corresponding target point relative
+to the radar, and $c$ is the speed of light.
+
+For a linear FMCW chirp, the chirp slope is
+
+\begin{equation}
+S
+=
+\frac{B}{T_{\mathrm{chirp}}},
+\label{eq:chirp-slope}
+\end{equation}
+
+where $S$ is the chirp slope,
+$B$ is the FMCW chirp bandwidth, and
+$T_{\mathrm{chirp}}$ is the chirp duration.
+
+Under a single linear-chirp approximation, the Doppler frequency shift may
+produce an apparent range shift \cite{richards2014fundamentals},
+
+\begin{equation}
+\Delta R_{D,p}
+=
+\frac{c f_{D,p}}{2S},
+\label{eq:doppler-range-bias}
+\end{equation}
+
+where $\Delta R_{D,p}$ is the Doppler-induced range bias of returned path
+$p$.
+
+The apparent range used during measurement formation is therefore
+
+\begin{equation}
+R_{p,\mathrm{app}}
+=
+R_p+\Delta R_{D,p},
+\label{eq:apparent-range}
+\end{equation}
+
+where $R_p$ remains the true geometric propagation range obtained from the
+ray-scene interaction.
+
+The true range $R_p$ is still used when calculating
+propagation-dependent received power. The apparent range
+$R_{p,\mathrm{app}}$ is instead used when assigning the return to a range
+cell,
+
+\begin{equation}
+b_{r,p}
+=
+\left\lfloor
+\frac{R_{p,\mathrm{app}}}{\Delta R}
+\right\rfloor ,
+\label{eq:doppler-range-bin}
+\end{equation}
+
+where $b_{r,p}$ is the range-bin index and $\Delta R$ is the range-bin
+length.
+
+The MAS10 chirp parameters are not published. An upper-bound estimate can
+be obtained from the datasheet values
+\cite{navtechmas10v15,navtechmas10v17}. With 400 azimuth measurements per
+0.5~s rotation, each azimuth lasts 1.25~ms, so the chirp duration cannot
+exceed $T_{\mathrm{chirp}}\approx1.25$~ms. If the 0.155~m range-bin length
+equals the range resolution, the bandwidth is
+$B\approx c/(2\times0.155~\mathrm{m})\approx0.97$~GHz, giving
+$S\approx7.8\times10^{11}$~Hz/s. A vessel with a radial velocity of
+10~m/s at 76.5~GHz produces $f_D\approx5.1$~kHz and, from
+Equation~\eqref{eq:doppler-range-bias}, $\Delta R_D\approx1$~m, or about six
+range bins. A shorter chirp reduces the bias proportionally. The estimate
+assumes one chirp per azimuth measurement and that the range-bin length equals
+the true range resolution. Both should be confirmed with the manufacturer or
+from measured data.
+
+This gives a direct way to represent Doppler-induced range
+bias without generating the complete sampled FMCW waveform. However, its
+size and relevance depend on the MAS10 chirp bandwidth, chirp duration,
+sweep direction, and internal processing. It is therefore kept as an
+incremental effect rather than included in the baseline model.
+
+
+\subsubsection{Phase and Coherent Interference}
+
+To keep coherent effects, each returned path can additionally be represented
+as
+
+\begin{equation}
+z_p
+=
+\sqrt{P_p}e^{j\phi_p},
+\label{eq:complex-path}
+\end{equation}
+
+where $z_p$ is the complex contribution of returned path $p$,
+$P_p$ is its received power, and
+$\phi_p$ is its path phase.
+
+The baseline noncoherent accumulation,
+
+\begin{equation}
+I_b
+=
+\sum_{p\in\mathcal B_b}
+P_p,
+\end{equation}
+
+can then be replaced by coherent accumulation,
+
+\begin{equation}
+I_b
+=
+\left|
+\sum_{p\in\mathcal B_b}
+z_p
+\right|^2.
+\label{eq:coherent-combination}
+\end{equation}
+
+This follows the principle of Fourier Tracing, which keeps range-rate and
+phase information and combines returned ray contributions coherently without
+building the complete sampled FMCW signal
+\cite{holder2019fourier}.
+
+
+\subsubsection{Antenna Response}
+
+The baseline constant-gain approximation may be replaced by a
+direction-dependent antenna response,
+
+\begin{equation}
+G
+\rightarrow
+G(\theta,\varphi),
+\end{equation}
+
+where $\theta$ and $\varphi$ describe the direction of the propagation path
+relative to the antenna. The resulting gain is then used when determining the
+strength of the corresponding returned path.
+
+
+\subsubsection{Propagation Attenuation}
+
+Weather effects can change the strength of an existing returned path,
+
+\begin{equation}
+P'_p
+=
+L_{\mathrm{weather},p}P_p,
+\label{eq:weather-loss}
+\end{equation}
+
+where $L_{\mathrm{weather},p}$ is a weather-dependent attenuation factor.
+Thieling \textit{et al.} demonstrate the inclusion of atmospheric attenuation
+and rain within a ray-based radar simulator
+\cite{thieling2021digitaltwins}.
+
+
+\subsubsection{Sensor Response}
+
+The baseline places returned power directly into radar cells. A higher-detail
+measurement model can instead apply a finite sensor response.
+
+For noncoherent returns, an ideal sparse reflection field is
+
+\begin{equation}
+X(R,\theta)
+=
+\sum_p
+\alpha_p
+\delta
+\left(
+R-R_p,
+\theta-\theta_p
+\right),
+\end{equation}
+
+where $\alpha_p$ is the strength of return $p$. A sensor-specific
+point-spread function $x$ can then be applied,
+
+\begin{equation}
+I_{\mathrm{sensor}}
+=
+x*X,
+\label{eq:psf-response}
+\end{equation}
+
+where $*$ denotes convolution. This follows the measurement-formation
+principle used by RadSimReal
+\cite{bialer2024radsimreal}.
+
+Here $\theta_p=\theta_k$, the scan azimuth at which path $p$ was
+generated. Because beam sampling already spreads returns across adjacent
+azimuths, the PSF is applied in range only, $x=x(R)$, while beam sampling
+is enabled. A two-dimensional PSF $x(R,\theta)$ is used only if beam
+sampling is replaced by one boresight ray per azimuth.
+
+If Doppler-induced range bias is enabled, the apparent range
+$R_{p,\mathrm{app}}$ is used in place of $R_p$ when building the
+reflection field.
+
+If phase is kept, spreading must happen before coherent power formation.
+The complex reflection field becomes
+
+\begin{equation}
+Z(R,\theta)
+=
+\sum_p
+z_p
+\delta
+\left(
+R-R_p,
+\theta-\theta_p
+\right),
+\end{equation}
+
+followed by
+
+\begin{equation}
+I_{\mathrm{sensor}}
+=
+\left|
+h*Z
+\right|^2,
+\label{eq:coherent-sensor-response}
+\end{equation}
+
+where $h$ is a complex sensor-response kernel. This follows the principle used
+by Fourier Tracing, where complex returned contributions are spread before
+coherent power formation
+\cite{holder2019fourier}.
+
+If Doppler-induced range bias is enabled in the coherent case,
+$R_{p,\mathrm{app}}$ is likewise used in place of $R_p$.
+
+
+\subsubsection{Noise and Sea Clutter}
+
+Phenomenological background effects can be added after measurement formation,
+
+\begin{equation}
+I_{\mathrm{out}}(R,\theta,t)
+=
+I_{\mathrm{sensor}}(R,\theta,t)
++
+C_{\mathrm{sea}}(R,\theta,t)
++
+N(R,\theta,t),
+\label{eq:background-model}
+\end{equation}
+
+where $C_{\mathrm{sea}}$ is the sea-clutter contribution and $N$ is
+receiver/background noise.
+
+Sea clutter is usually modelled statistically rather than from the physics of
+every wave. A widely used description is the compound K-distribution, in which
+a slowly varying local mean (texture) modulates fast-varying speckle
+\cite{ward2013sea}. Its mean level and spikiness depend on sea state, grazing
+angle, look direction relative to the wind, polarisation, and radar frequency,
+and coherent sea clutter can also be simulated for a scanning radar
+\cite{rosenberg2016clutter}. Much of the published sea-clutter measurement work
+was carried out at lower microwave bands than the 76--77~GHz MAS10, so
+published parameters cannot be assumed to transfer directly. The initial
+clutter model will therefore use a K-distributed $C_{\mathrm{sea}}$ with a
+range-dependent mean level, and its parameters will be fitted to empty-sea
+MAS10 recordings. A more detailed clutter model will only be introduced if this
+statistical model fails to reproduce the background behaviour that affects
+vessel detection.
+
+This form represents a phenomenological background model. If sea clutter is later
+generated from explicit sea-surface interactions, those returns would instead
+enter the returned-path stage and pass through the same measurement-formation
+process as other scene returns.
+
+
+\section{Future Work, Plans and Milestones}
+\label{sec:future-work}
+
+The literature review identifies candidate modelling components but does not
+show which are necessary for the intended task of detecting and tracking multiple vessels in crossing encounters.
+The next stage will therefore compare the modular simulator from
+Section~\ref{sec:proposed-solution} with physical MAS10 measurements to identify
+an appropriate level of modelling detail for the measurement, perception, and
+multi-radar computational requirements.
+
+
+\subsection{Limitations of This Review}
+\label{sec:review-limitations}
+
+This literature review has the following limitations.
+
+\begin{itemize}
+
+    \item \textbf{Narrowed scope by design.} The review uses a funnelling
+    approach. Six modelling approaches were surveyed broadly, and only the two
+    most suitable for this use case were studied in detail. Approaches screened
+    out early were therefore not examined in depth and may be revisited if
+    later results require it.
+
+    \item \textbf{Limited maritime radar literature.} Little work has been
+    published on sensor-level marine radar simulation, so most reviewed
+    methods come from automotive, robotics, or space applications. Relevant
+    maritime work published during the project will be added to the review.
+
+    \item \textbf{Cost expressions are mostly review-derived.} Many
+    Big-$\mathcal O$ expressions were worked out in this review from papers or
+    source code rather than reported by the authors. They show how cost grows
+    with each method's inputs but may not exactly match the real
+    implementations.
+
+    \item \textbf{The benchmark is a rough guide.} The benchmark uses
+    simplified versions of each processing approach and excludes scene
+    interaction. It shows relative measurement-formation cost, not the runtime
+    of any complete simulator.
+
+\end{itemize}
+
+These limitations are taken into account in the planned work described in the
+following sections.
+
+
+\subsection{Experimental Design}
+
+Before simulator validation can begin, a physical radar experiment will be
+designed to collect the required reference measurements.
+
+The experiment will define:
+
+\begin{itemize}
+    \item the vessel or target used for measurement
+    \item the target ranges and aspect angles to be tested
+    \item target motion and relative velocity where motion effects are required
+    \item crossing and occlusion scenarios where scene interaction is required
+    \item environmental and sea conditions relevant to background measurements
+    \item the MAS10 measurement data that must be recorded
+    \item the ground-truth target position, orientation, and motion required for comparison
+    \item the own-ship position, heading, roll, and pitch during recording
+    \item the timing and synchronisation between radar measurements and ground-truth data
+    \item the number of repeated measurements required for each test condition
+\end{itemize}
+
+The experiment will be designed around the effects being evaluated. For
+example, measurements at different vessel aspect angles can be used to study
+aspect-dependent return strength, while controlled relative motion can be used
+to determine whether motion-related effects noticeably change the required
+range--azimuth measurement.
+
+
+\subsection{Physical Radar Data Collection}
+
+The designed experiment will then be carried out using the physical MAS10.
+
+The collected dataset should contain successive timestamped MAS10
+range--azimuth measurements together with synchronised ground-truth information
+for the observed vessel or target.
+
+Separate measurements should also be collected where required to characterise
+the sensor and background. These may include measurements of isolated targets,
+empty scenes, sea background, and repeated measurements under the same
+conditions.
+
+The resulting dataset will form the physical reference for simulator
+development and validation.
+
+
+\subsection{Simulator Development and Evaluation}
+
+The proposed simulator will be implemented and evaluated incrementally. The
+comparison procedure is defined first, and comparative evaluation begins once
+the reference measurements have been collected.
+
+The planned work is:
+
+\begin{enumerate}
+
+    \item \textbf{Establish the comparison procedure.}
+
+    Define the measurement metrics, perception metrics, and acceptance criteria
+    before comparative simulator evaluation begins. Candidate measurement
+    metrics include the error in vessel echo position, range and azimuth
+    extent, and peak and integrated intensity relative to the matched MAS10
+    measurement, and the agreement of background statistics. Candidate
+    perception metrics include detection rate, false-alarm rate, position error
+    of detected vessels, and track continuity, such as the number of track
+    breaks and identity switches.
+
+    \item \textbf{Implement the baseline model.}
+
+    Implement rotating scan timing, finite beam sampling, first-hit scene
+    interaction, baseline return generation, and direct range--azimuth
+    measurement formation.
+
+    \item \textbf{Calibrate required sensor parameters.}
+
+    Estimate or derive sensor-specific quantities from the physical
+    measurements where required. These may include return-strength scaling,
+    measurement spreading, noise, and clutter parameters.
+
+    \item \textbf{Evaluate additional radar effects.}
+
+    Introduce the incremental extensions in
+    Table~\ref{tab:incremental-extensions}. These include aspect and surface
+    response, detailed vessel geometry, own-ship attitude, multipath,
+    Doppler-induced range bias, phase and coherent interference, antenna
+    response, weather attenuation, sensor spreading, noise, and sea clutter.
+
+    Where dependencies permit, modules will also be enabled and disabled
+    independently so that their contribution can be isolated.
+
+    \item \textbf{Evaluate perception performance.}
+
+    Run the vessel detection and tracking system using both the physical and
+    simulated radar measurements. Differences in detection, localisation, and
+    tracking performance will be measured.
+
+    \item \textbf{Evaluate computational performance.}
+
+    Measure runtime and memory use for the major simulator stages, including
+    ray--scene interaction, and test the selected configurations with multiple
+    simultaneous radar sensors.
+
+    \item \textbf{Select the final simulator configuration.}
+
+    Select the configuration that provides an appropriate level of detail for
+    the measurement and perception criteria while maintaining the required
+    multi-radar simulation rate.
+
+\end{enumerate}
+
+
+\subsection{Planned Milestones}
+
+\begin{table}[H]
+\centering
+\caption{Planned milestones following the literature review.}
+\label{tab:future-milestones}
+
+\begin{tabularx}{\linewidth}{
+@{}
+>{\raggedright\arraybackslash}p{0.10\linewidth}
+>{\raggedright\arraybackslash}p{0.28\linewidth}
+>{\raggedright\arraybackslash}X
+@{}
+}
+\toprule
+\textbf{Milestone} & \textbf{Activity} & \textbf{Expected outcome} \\
+\midrule
+M1 & Physical experiment design & Test scenarios, required MAS10 measurements, ground truth, synchronisation, and comparison conditions are defined. \\
+M2 & Validation framework & Measurement metrics, perception tests, and acceptance criteria are established before comparative simulator evaluation. \\
+M3 & MAS10 data collection & A reference dataset containing physical radar measurements and corresponding ground truth is collected. \\
+M4 & Baseline implementation & The baseline model produces timestamped range--azimuth intensity measurements from the simulated maritime scene. \\
+M5 & Incremental model evaluation & The incremental extensions are implemented and their effects are compared with the physical MAS10 measurements. \\
+M6 & Perception evaluation & The effect of each simulator configuration on vessel detection, localisation, and tracking is measured. \\
+M7 & Multi-radar performance evaluation & Runtime and memory performance are measured for the intended multi-radar simulation. \\
+M8 & Final model selection & A model configuration is selected based on the measurement, perception, and computational evaluation criteria. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection{Expected Outcome}
+
+The expected outcome is a validated radar-simulation configuration together
+with experimental evidence showing the trade-off between measurement agreement,
+perception performance, and computational cost. The selected configuration will
+be based on the evaluation criteria set during the study rather than on
+maximising modelling detail.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This literature review examined radar-simulation methods for generating
+sensor-level measurements for detecting and tracking multiple vessels in crossing encounters. The
+required output is a timestamped range--azimuth intensity measurement,
+$I(R,\theta,t)$, based on the Navtech MAS10 measurement structure and the needs
+of the downstream perception system.
+
+The review separates two main sources of modelling detail and computational
+cost. The first is return generation: reduced-order models avoid detailed 3D
+scene interaction, while ray-based methods allow geometry, visibility,
+occlusion, and multiple propagation paths to affect the return. The second is
+measurement formation: returned contributions can be mapped directly into radar
+cells, spread using intermediate coherent or sensor-response models, or used to
+build sampled FMCW signals. These two dimensions are related but not the
+same.
+
+The reviewed methods show that full sampled FMCW generation is not always
+required to keep useful radar behaviour. RadaRays and Thieling map scene
+interactions directly into measurement cells, Fourier Tracing keeps selected
+coherent effects without reconstructing the complete time-domain signal, and
+RadSimReal applies a measured sensor response after reflection generation. The
+appropriate level of detail therefore depends on whether each added component
+noticeably improves the required measurement or downstream perception relative
+to its cost.
+
+The literature does not show which combination of scene interaction,
+propagation effects, measurement formation, and background modelling is
+appropriate for the MAS10 maritime use case. This is the main research gap
+identified by the review.
+
+A modular ray-based simulator is proposed to investigate this gap. It starts
+with a first-hit baseline and tests additional return, propagation,
+measurement-formation, and background modules separately where their
+dependencies allow. Physical MAS10 measurements and corresponding ground truth
+will provide the reference for evaluating measurement agreement, vessel
+perception performance, and computational cost.
+
+The intended outcome is a validated configuration that reproduces the
+radar behaviour relevant to detecting and tracking multiple vessels in crossing encounters while remaining practical for the
+intended multi-radar simulation.
+
+
+\clearpage
+\appendix
+
+\begin{landscape}
+
+\section{Radar Effect Coverage of Candidate Architectures}
+\label{app:effect-architecture-coverage}
+
+Table~\ref{tab:effect-architecture-coverage} summarises which radar effects are
+directly supported by the reviewed candidate architectures and which need
+adaptation or an additional model.
+
+\vspace{0.5em}
+
+\begin{center}
+
+\captionof{table}{Radar effects supported by candidate measurement-formation architectures.}
+\label{tab:effect-architecture-coverage}
+
+\fontsize{7.2}{8.2}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabularx}{\linewidth}{
+@{}
+>{\raggedright\arraybackslash}p{0.18\linewidth}
+>{\raggedright\arraybackslash}p{0.19\linewidth}
+>{\raggedright\arraybackslash}p{0.18\linewidth}
+>{\raggedright\arraybackslash}p{0.20\linewidth}
+>{\raggedright\arraybackslash}X
+@{}
+}
+\toprule
+\textbf{Effect}
+&
+\shortstack[l]{
+\textbf{Radar range equation +}\\
+\textbf{direct range--azimuth cells}\\
+\textit{(power model only, from SOARS/FERS;}\\
+\textit{RadaRays; Li et al.\ for aspect RCS)}
+}
+&
+\shortstack[l]{
+\textbf{Thieling-style direct cells}\\
+\textit{(Thieling et al.)}
+}
+&
+\shortstack[l]{
+\textbf{Fourier Tracing}\\
+\textit{(Holder et al.)}
+}
+&
+\shortstack[l]{
+\textbf{RadSimReal-style PSF}\\
+\textit{(Bialer et al.)}
+}
+\\
+\midrule
+Range-dependent power & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\triangle$ Must already be present in reflection strength \\
+Antenna / beam response & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\triangle$ Encoded in input / PSF \\
+Geometry / visibility & $\checkmark$ With rays & $\checkmark$ & $\checkmark$ & $\times$ Requires separate reflection generator \\
+Occlusion & $\checkmark$ With rays & $\checkmark$ & $\checkmark$ With rays & $\times$ External \\
+Material / surface response & $\checkmark$ Fresnel + material coefficients (RadaRays) & $\checkmark$ & $\checkmark$ & $\triangle$ Must come from reflection generator \\
+Aspect-dependent RCS & $\checkmark$ Directly compatible & $\triangle$ Possible through return model & $\triangle$ Possible through return model & $\triangle$ Upstream \\
+Multipath & $\checkmark$ With recursive rays & $\checkmark$ & $\checkmark$ & $\triangle$ Only if input reflections already contain it \\
+Weather attenuation & $\triangle$ Add path-loss factor & $\checkmark$ Explicitly included & $\times$ Not part of reviewed formulation & $\times$ External \\
+\textbf{Doppler / motion} & $\times$ Power equation alone & $\checkmark$ & $\checkmark$ & $\triangle$ Doppler must be supplied \\
+\textbf{Phase} & $\times$ Power equation alone & $\times$ In reviewed direct-cell formulation & $\checkmark$ & $\times$ No explicit coherent phase \\
+\textbf{Coherent interference} & $\times$ Power equation alone & $\times$ & $\checkmark$ & $\times$ \\
+Sensor spreading / finite resolution & $\triangle$ Add afterward & $\checkmark$ Resolution-cell mapping & $\checkmark$ Spectral-window spreading & $\checkmark$ Main purpose \\
+Receiver noise & $\triangle$ Add afterward & $\checkmark$ & $\times$ Separate addition required & $\checkmark$ Measured noise \\
+Sea clutter & $\triangle$ Separate model & $\times$ & $\times$ & $\times$ Unless captured by data / model \\
+Final $I(R,\theta,t)$ & $\checkmark$ Natural output & $\triangle$ Naturally range--velocity, adaptation required & $\triangle$ Naturally range--range-rate--azimuth, reduction required & $\checkmark$ Potentially, with a MAS10-specific PSF \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.5em}
+
+\footnotesize
+\noindent
+$\checkmark$ = directly supported,
+\qquad
+$\triangle$ = requires adaptation or an additional model,
+\qquad
+$\times$ = not represented by the reviewed formulation.
+
+\end{center}
+
+\vspace{0.8em}
+
+\normalsize
+
+Table~\ref{tab:effect-architecture-coverage} shows that no single reviewed
+approach provides every effect considered for the proposed simulator. The
+radar-range-equation / direct-cell approach directly produces the required
+$I(R,\theta,t)$ output, while Thieling, Fourier Tracing, and RadSimReal keep
+additional effects such as Doppler, phase, coherent interference, and sensor
+spreading. The first column refers only to the received-power model and direct
+cell assignment; the full FERS/SOARS signal chain does keep coherent phase.
+
+These effects are therefore treated as modular additions rather than as separate
+complete simulator architectures, as shown in the baseline, incremental, and
+deferred classification of Table~\ref{tab:effect-classification}.
+
+\end{landscape}
+
+
+\begin{thebibliography}{99}
+
+\bibitem{dosovitskiy2017carla}
+A. Dosovitskiy, G. Ros, F. Codevilla, A. Lopez, and V. Koltun,
+``CARLA: An Open Urban Driving Simulator,''
+in \emph{Proceedings of the 1st Annual Conference on Robot Learning}, 2017.
+
+\bibitem{mock2025radarays}
+A. Mock, M. Magnusson, and J. Hertzberg,
+``RadaRays: Real-Time Simulation of Rotating FMCW Radar for Mobile Robotics via Hardware-Accelerated Ray Tracing,''
+\emph{IEEE Robotics and Automation Letters}, vol. 10, no. 3, pp. 2470--2477, 2025,
+doi: 10.1109/LRA.2025.3531689.
+
+\bibitem{vira2021}
+C. Sch\"offmann, B. Ubezio, C. B\"ohm, S. M\"uhlbacher-Karrer, and H. Zangl,
+``Virtual Radar: Real-Time Millimeter-Wave Radar Sensor Simulation for Perception-Driven Robotics,''
+\emph{IEEE Robotics and Automation Letters}, vol. 6, no. 3, pp. 4704--4711, 2021.
+
+\bibitem{bansal2024shenron}
+K. Bansal \textit{et al.},
+``SHENRON--Scalable, High Fidelity and Efficient Radar Simulation,''
+\emph{IEEE Robotics and Automation Letters}, vol. 9, no. 2, pp. 1644--1651, 2024.
+
+\bibitem{schuessler2021mimo}
+C. Sch\"ussler, M. Hoffmann, J. Br\"aunig, I. Ullmann, R. Ebelt, and M. Vossiek,
+``A Realistic Radar Ray Tracing Simulator for Large MIMO-Arrays in Automotive Environments,''
+\emph{IEEE Journal of Microwaves}, vol. 1, no. 4, pp. 962--974, 2021.
+
+\bibitem{wheeler2017deep}
+T. A. Wheeler, M. Holder, H. Winner, and M. J. Kochenderfer,
+``Deep Stochastic Radar Models,''
+\emph{arXiv preprint arXiv:1701.09180}, 2017.
+
+\bibitem{ward2013sea}
+K. D. Ward, R. J. A. Tough, and S. Watts,
+\emph{Sea Clutter: Scattering, the K Distribution and Radar Performance},
+2nd ed., IET, 2013.
+
+\bibitem{rosenberg2016clutter}
+L. Rosenberg and S. Watts,
+``Coherent Simulation of Sea-Clutter for a Scanning Radar,''
+in \emph{NATO STO Meeting Proceedings, SET-239}, 2016.
+
+\bibitem{fei2022fast}
+Y. Fei, J. Li, H. Yin, Y. Wang, and S. Hong,
+``A Fast Simulation Method for Ship Target SAR Signal Echo,''
+\emph{Journal of System Simulation}, vol. 34, no. 1, pp. 11--19, 2022.
+
+\bibitem{jiang2021wideband}
+W.-Q. Jiang, L.-Y. Wang, X.-Z. Li, G. Liu, and M. Zhang,
+``Simulation of a Wideband Radar Echo of a Target on a Dynamic Sea Surface,''
+\emph{Remote Sensing}, vol. 13, no. 16, Art. no. 3186, 2021,
+doi: 10.3390/rs13163186.
+
+\bibitem{navtechmas10v15}
+Navtech Radar,
+``MAS10 Technical Data Sheet, MAS10-1002-T,''
+ver. 1.5, 2025.
+
+\bibitem{simrad4g}
+Simrad Yachting,
+``Broadband 4G Radar,''
+Navico Group.
+Available: \url{https://www.simrad-yachting.com/en-au/simrad/type/radar/simrad-4g-bb-radar-kit/}.
+Accessed: Sep. 9, 2026.
+
+\bibitem{blighterc400}
+Blighter Surveillance Systems Ltd,
+``C400 Series Radars,''
+Datasheet BSS-1706, 2025.
+Available: \url{https://www.blighter.com/wp-content/uploads/blighter-c400-series-radars-datasheet.pdf}.
+Accessed: Sep. 9, 2026.
+
+\bibitem{navtechmas10v17}
+Navtech Radar,
+``MAS10 Technical Data Sheet, MAS10-1002-T,''
+ver. 1.7, 2025.
+
+\bibitem{bridgecommandrepo}
+J. Packer and Bridge Command contributors,
+``Bridge Command,'' GitHub repository, 2026.
+Available: \url{https://github.com/bridgecommand/bc}.
+
+\bibitem{li2025ship}
+C. Li, X. Yang, H. Ren, S. Li, and X. Feng,
+``Marine Radar Target Ship Echo Generation Algorithm and Simulation Based on Radar Cross-Section,''
+\emph{Journal of Marine Science and Engineering},
+vol. 13, no. 2, Art. no. 348, 2025.
+
+\bibitem{fersrepo}
+S. Paine and the FERS contributors,
+``FERS: The Flexible Extensible Radar Simulator,'' GitHub repository, 2026.
+Available: \url{https://github.com/the-user-created/FERS}.
+
+\bibitem{bialer2024radsimreal}
+O. Bialer and Y. Haitman,
+``RadSimReal: Bridging the Gap Between Synthetic and Real Data in Radar Object Detection With Simulation,''
+in \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}, 2024.
+
+\bibitem{magosi2022survey}
+Z. F. Magosi, H. Li, P. Rosenberger, L. Wan, A. Eichberger, \textit{et al.},
+``A Survey on Modelling of Automotive Radar Sensors for Virtual Test and
+Validation of Automated Driving,''
+\emph{Sensors}, vol. 22, no. 15, Art. no. 5693, 2022,
+doi: 10.3390/s22155693.
+
+\bibitem{huang2024overview}
+K. Huang, J. Ding, and W. Deng,
+``An Overview of Millimeter-Wave Radar Modeling Methods for Autonomous
+Driving Simulation Applications,''
+\emph{Sensors}, vol. 24, no. 11, Art. no. 3310, 2024,
+doi: 10.3390/s24113310.
+
+\bibitem{schlager2020sensor}
+B. Schlager, S. Muckenhuber, S. Schmidt, H. Holzer, \textit{et al.},
+``State-of-the-Art Sensor Models for Virtual Testing of Advanced Driver
+Assistance Systems/Autonomous Driving Functions,''
+\emph{SAE International Journal of Connected and Automated Vehicles},
+vol. 3, no. 3, pp. 233--261, 2020,
+doi: 10.4271/12-03-03-0018.
+
+\bibitem{bridgecommandsite}
+J. Packer,
+``Bridge Command: An Interactive 3D Ship \& Radar Simulator,''
+2026.
+Available: \url{https://bridgecommand.co.uk/}.
+Accessed: Sep. 18, 2026.
+
+\bibitem{holder2019fourier}
+M. F. Holder, C. Linnhoff, P. Rosenberger, and H. Winner,
+``The Fourier Tracing Approach for Modeling Automotive Radar Sensors,''
+in \emph{2019 20th International Radar Symposium (IRS)}, 2019,
+doi: 10.23919/IRS.2019.8768113.
+
+\bibitem{liu2023blender}
+Y. Liu, M. Ahmadi, J. Fuchs, M. Alaee-Kerahroodi, and M. R. B. Shankar,
+``A Blender-Based Channel Simulator for FMCW Radar,''
+presented at the \emph{International Symposium on Computational Sensing}, 2023.
+Available: \url{https://arxiv.org/abs/2307.09226}.
+
+\bibitem{radaraysrepo}
+University of Osnabrueck, ``RadaRays,'' GitHub repositories, BSD-3-Clause License.
+Available: \url{https://github.com/uos/radarays}. Accessed: Jul. 22, 2026.
+
+\bibitem{schuessler2023fullradar}
+C. Sch\"ussler, M. Hoffmann, V. Wirth, B. Eskofier, T. Weyrich, M. Stamminger, and M. Vossiek,
+``Achieving Efficient and Realistic Full-Radar Simulations and Automatic Data Annotation by Exploiting Ray Meta Data of a Radar Ray Tracing Simulator,''
+in \emph{2023 IEEE Radar Conference (RadarConf23)}, 2023,
+doi: 10.1109/RadarConf2351548.2023.10149641.
+
+\bibitem{thieling2021digitaltwins}
+J. Thieling, S. Frese, and J. Ro{\ss}mann,
+``Scalable and Physical Radar Sensor Simulation for Interacting Digital Twins,''
+\emph{IEEE Sensors Journal}, vol. 21, no. 3, pp. 3184--3192, 2021,
+doi: 10.1109/JSEN.2020.3026416.
+
+\bibitem{hirsenkorn2017raylaunching}
+N. Hirsenkorn, P. Subkowski, T. Hanke, A. Schaermann, A. Rauch,
+R. Rasshofer, and E. Biebl,
+``A Ray Launching Approach for Modeling an FMCW Radar System,''
+in \emph{Proc. 18th International Radar Symposium (IRS)},
+Prague, Czech Republic, 2017, pp. 1--10,
+doi: 10.23919/IRS.2017.8008120.
+
+\bibitem{martin2022rts}
+M. Y. Martin, S. L. Winberg, M. Y. Abdul Gaffar, and D. Macleod,
+``The Design and Implementation of a Ray-Tracing Algorithm for
+Signal-Level Pulsed Radar Simulation Using the NVIDIA OptiX Engine,''
+\emph{Journal of Communications},
+vol. 17, no. 9, pp. 761--768, 2022,
+doi: 10.12720/jcm.17.9.761-768.
+
+\bibitem{martin2023soars}
+M. Y. Martin,
+``Investigating the Use of Ray Tracing for Signal-Level Radar Simulation
+in Space Monitoring Applications: A Comparison of Radio Propagation Models,''
+doctoral thesis, Department of Electrical Engineering,
+University of Cape Town, 2023.
+Available: \url{http://hdl.handle.net/11427/38507}.
+
+\bibitem{richards2014fundamentals}
+M. A. Richards,
+\emph{Fundamentals of Radar Signal Processing}, 2nd ed.,
+McGraw-Hill, 2014.
+
+\bibitem{han2017persistent}
+J. Han, J. Kim, and N.-S. Son, ``Persistent Automatic Tracking of Multiple Surface Vessels by Fusing Radar and Lidar,'' in \emph{OCEANS 2017 -- Aberdeen}, 2017, pp. 1--5, doi: 10.1109/OCEANSE.2017.8084714.
+
+\bibitem{debnath2010conflict}
+A. K. Debnath and H. C. Chin, ``Navigational Traffic Conflict Technique: A Proactive Approach to Quantitative Measurement of Collision Risks in Port Waters,'' \emph{Journal of Navigation}, vol. 63, no. 1, pp. 137--152, 2010, doi: 10.1017/S0373463309990233.
+
+\bibitem{pedersen2020towards}
+T. A. Pedersen, J. A. Glomsrud, E.-L. Ruud, A. Simonsen, J. Sandrib, and B.-O. H. Eriksen, ``Towards Simulation-Based Verification of Autonomous Navigation Systems,'' \emph{Safety Science}, vol. 129, Art. no. 104799, 2020, doi: 10.1016/j.ssci.2020.104799.
+
+\bibitem{imo2004radar}
+International Maritime Organization, ``Adoption of the Revised Performance Standards for Radar Equipment,'' Resolution MSC.192(79), 2004.
+
+\end{thebibliography}
+
+\end{document}

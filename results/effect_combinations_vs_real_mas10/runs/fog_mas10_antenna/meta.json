@@ -1,0 +1,61 @@
+{
+  "antenna": "mas10_estimated",
+  "azimuths": 400,
+  "bin_m": 0.155,
+  "bins": 6452,
+  "config": "/home/kaushik/lotusim_ws/radar_lab/results/accuracy_2026-11/runs/fog_mas10_antenna/radar.json",
+  "config_name": "MAS10 V0 + EXT-ANT + measured PSF + EXT-SURF, targeted rays",
+  "db_offset": -192.0,
+  "db_per_count": 0.5,
+  "psf": "none",
+  "radar_height_m": 1.5,
+  "samples": [
+    55,
+    81
+  ],
+  "sampling_mode": "targeted",
+  "scattering": "constant_rcs",
+  "scene": "/home/kaushik/lotusim_ws/radar_lab/results/accuracy_2026-11/runs/fog_mas10_antenna/scene.json",
+  "spans_deg": [
+    2.7,
+    8.0
+  ],
+  "targets": [
+    {
+      "bearing_deg": 0.0,
+      "heading_deg": 0.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "ship",
+      "range_m": 935.8734000000002,
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ],
+      "triangles": 24522
+    },
+    {
+      "bearing_deg": 120.0,
+      "heading_deg": 90.0,
+      "kind": "mesh",
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/../src/LOTUSim/assets/models/commando/meshes/commando.dae",
+      "name": "ship",
+      "range_m": 935.8734000000002,
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ],
+      "triangles": 24522
+    }
+  ],
+  "timing": [
+    {
+      "hits": 15919,
+      "intersect_ms": 24.689684,
+      "rays": 149473,
+      "wall_ms": 60.279423
+    }
+  ]
+}

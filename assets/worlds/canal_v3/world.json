@@ -1,0 +1,32 @@
+{
+ "source": "source/canal_scene_v3.html (the user's v3 scene page)",
+ "radar_height_m": 2.7,
+ "order": [
+  "benches",
+  "bridge",
+  "cycle_path",
+  "dam",
+  "dam_fence",
+  "dam_road",
+  "east_wall",
+  "floats",
+  "jungle_forest",
+  "lamp_heads",
+  "lamp_posts",
+  "land_coney",
+  "land_west",
+  "overhangs",
+  "parapet",
+  "path_dashes",
+  "path_lamps",
+  "path_red_lines",
+  "platform",
+  "promenade",
+  "railing",
+  "rain_trees",
+  "sit_buildings",
+  "understory",
+  "west_wall"
+ ],
+ "note": "2026-11-19: casuarinas replaced by jungle_forest (tools/canal_jungle_forest.py); old part in backup_2026-11-19_casuarinas/"
+}

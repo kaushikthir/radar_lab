@@ -1,0 +1,34 @@
+function run_ship(name, pol, azStep, edge)
+% Step 4: X-band PO RCS of one ship STL vs azimuth at 0.5 deg elevation.
+%   run_ship('ship1_commando_8m', "HH", 0.1, 0.031859)
+% MinEdgeLength = edge/4: without it MATLAB's remesher made ~1 mm triangles
+% on the commando and rcs returned NaN (diag/).
+% Works in chunks of 360 angles saved to parts/, so a killed run resumes where
+% it stopped. Writes <name>_<pol>.csv (az_deg, sigma_m2) and appends to runs.log.
+here = fileparts(mfilename('fullpath'));
+f = 9.41e9; el = 0.5; az = 0:azStep:(360 - azStep);
+partDir = fullfile(here, 'parts'); if ~exist(partDir, 'dir'), mkdir(partDir); end
+p = platform; p.FileName = fullfile(here, [name '.stl']); p.Units = 'm';
+t0 = tic; m = mesh(p, MaxEdgeLength = edge, MinEdgeLength = edge/4); tMesh = toc(t0);
+fprintf('%s: meshed to %d triangles (edge %.4f m) in %.1f s\n', name, m.NumTriangles, edge, tMesh);
+chunk = 360; nChunks = ceil(numel(az)/chunk); sig = nan(numel(az), 1); tRcs = 0;
+for c = 1:nChunks
+    idx = (c-1)*chunk + 1 : min(c*chunk, numel(az));
+    fn = fullfile(partDir, sprintf('%s_%s_step%g_edge%.4f_part%02d.mat', name, pol, azStep, edge, c));
+    if exist(fn, 'file')
+        S = load(fn); sig(idx) = S.s; tRcs = tRcs + S.t;
+        fprintf('chunk %d/%d: loaded\n', c, nChunks); continue
+    end
+    t1 = tic;
+    s = rcs(p, f, az(idx), el, Solver = "PO", Polarization = pol, Scale = "linear", UseGPU = "auto");
+    t = toc(t1); s = s(:); sig(idx) = s; tRcs = tRcs + t;
+    save(fn, 's', 't');
+    fprintf('chunk %d/%d: %.1f s\n', c, nChunks, t);
+end
+writetable(table(az(:), sig, 'VariableNames', {'az_deg', 'sigma_m2'}), ...
+    fullfile(here, sprintf('%s_%s.csv', name, pol)));
+msg = sprintf('%s %s az step %.2f (%d angles): %d triangles, edge %.4f m, mesh %.1f s, rcs %.1f s, median %.2f dBsm\n', ...
+    name, pol, azStep, numel(az), m.NumTriangles, edge, tMesh, tRcs, 10*log10(median(sig)));
+fprintf('%s', msg);
+fid = fopen(fullfile(here, 'runs.log'), 'a'); fprintf(fid, '%s %s', char(datetime('now')), msg); fclose(fid);
+end

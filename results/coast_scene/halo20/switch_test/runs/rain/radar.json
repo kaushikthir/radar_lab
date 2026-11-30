@@ -1,0 +1,114 @@
+{
+ "name": "Simrad HALO20 (X-band) lab approximation",
+ "sensor": {
+  "carrier_frequency_hz": 9410000000.0,
+  "max_range_m": 3000.0,
+  "range_bin_size_m": 3.1228381041666666,
+  "azimuth_count": 2048,
+  "rotation_rate_hz": 0.4
+ },
+ "antenna": {
+  "model": "constant",
+  "horizontal_beamwidth_deg": 4.9,
+  "vertical_beamwidth_deg": 25.0
+ },
+ "simulation_assumptions": {
+  "transmit_power_w": 10.0,
+  "boresight_gain_linear": 337.0,
+  "scattering_model": "surf",
+  "constant_rcs_m2": 10.0,
+  "surf_diffuse": 0.05,
+  "surf_specular": 1.0,
+  "surf_exponent": 32.0,
+  "surf_reflectance": 1.0
+ },
+ "aspect_rcs": {
+  "default": [
+   [
+    0,
+    100
+   ],
+   [
+    180,
+    100
+   ]
+  ],
+  "models": {}
+ },
+ "weather": {
+  "enabled": true,
+  "gas_db_per_km": 0.01,
+  "rain_rate_mm_h": 20.0,
+  "rain_k": 0.0105,
+  "rain_alpha": 1.28,
+  "fog_liquid_water_g_m3": 0.0,
+  "fog_temperature_c": 15.0
+ },
+ "doppler": {
+  "enabled": false,
+  "sweep": "up",
+  "chirp_duration_s": 0.00125,
+  "bandwidth_hz": 967072445.1612903
+ },
+ "multipath": {
+  "enabled": false,
+  "max_bounces": 2,
+  "object_reflection_power": 0.8,
+  "sea_mirror": false,
+  "sea_radar_height_m": 0.0,
+  "sea_permittivity_re": 9.5,
+  "sea_permittivity_im": 18.39,
+  "sea_rms_height_m": 0.1,
+  "polarisation": "H"
+ },
+ "numerical_sampling": {
+  "horizontal_half_span_deg": 2.45,
+  "vertical_half_span_deg": 12.5,
+  "horizontal_samples": 55,
+  "vertical_samples": 81,
+  "mode": "targeted",
+  "target_ray_spacing_m": 0.25,
+  "max_rays_per_azimuth": 60000
+ },
+ "measurement": {
+  "model": "direct",
+  "phase": false,
+  "accumulation": "sum",
+  "psf": "hann"
+ },
+ "noise": {
+  "model": "none",
+  "seed": 1,
+  "parameters": {
+   "power_w": 5.2e-19,
+   "temperature_offset_db": 0.0
+  }
+ },
+ "clutter": {
+  "model": "none",
+  "sea_state": 3,
+  "polarisation": "H",
+  "wind_from_deg": 0.0,
+  "distribution": "k",
+  "k_shape": 0.5,
+  "texture_cell_m": 10.0,
+  "texture_drift_mps": 3.0,
+  "sigma0_offset_db": 0.0,
+  "sea_surface_z_m": 0.0,
+  "seed": 2
+ },
+ "intensity_mapping": {
+  "db_per_count": 0.5,
+  "db_offset": -160.0
+ },
+ "waveform": {
+  "model": "linear_fmcw",
+  "bandwidth_hz": 48000000.0,
+  "chirp_duration_s": 6.4e-05,
+  "adc_sample_count": 8192,
+  "fft_size": 8192,
+  "window": "hann_periodic",
+  "response_floor_db": -60.0,
+  "maximum_response_half_width_bins": 32
+ }
+}

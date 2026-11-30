@@ -1,0 +1,86 @@
+{
+ "calibration": 1.0326087321534028,
+ "calibration_db_corr": 0.8215283318252217,
+ "rows": [
+  {
+   "panel": "Real HALO20 capture",
+   "detail": "Simrad display",
+   "blobs": 43,
+   "az_width_deg_median": 3.37,
+   "range_depth_m_median": 9.97,
+   "lit_pixels": 102944
+  },
+  {
+   "panel": "Lab HALO20 as now",
+   "detail": "box beam 4.9\u00b0, 48 MHz (3.1 m)",
+   "blobs": 24,
+   "az_width_deg_median": 4.6,
+   "range_depth_m_median": 9.08,
+   "lit_pixels": 87764
+  },
+  {
+   "panel": "Check: narrow run + box",
+   "detail": "should match previous; corr 0.82",
+   "blobs": 14,
+   "az_width_deg_median": 6.63,
+   "range_depth_m_median": 12.34,
+   "lit_pixels": 91098
+  },
+  {
+   "panel": "1. Tapered beam",
+   "detail": "Gaussian 4.9\u00b0, sidelobes \u221225 dB",
+   "blobs": 12,
+   "az_width_deg_median": 8.82,
+   "range_depth_m_median": 12.05,
+   "lit_pixels": 98591
+  },
+  {
+   "panel": "1. Untapered beam",
+   "detail": "sinc\u00b2 4.9\u00b0, sidelobes \u221213 dB",
+   "blobs": 24,
+   "az_width_deg_median": 4.14,
+   "range_depth_m_median": 6.38,
+   "lit_pixels": 101269
+  },
+  {
+   "panel": "2. 24 MHz",
+   "detail": "box beam, 6.2 m range cell",
+   "blobs": 14,
+   "az_width_deg_median": 5.07,
+   "range_depth_m_median": 18.63,
+   "lit_pixels": 104702
+  },
+  {
+   "panel": "2. 12 MHz",
+   "detail": "box beam, 12.5 m range cell",
+   "blobs": 8,
+   "az_width_deg_median": 2.01,
+   "range_depth_m_median": 11.31,
+   "lit_pixels": 133969
+  },
+  {
+   "panel": "1+2. Tapered + 12 MHz",
+   "detail": "Gaussian 4.9\u00b0, 12.5 m range cell",
+   "blobs": 3,
+   "az_width_deg_median": 10.5,
+   "range_depth_m_median": 24.95,
+   "lit_pixels": 142729
+  },
+  {
+   "panel": "4. Tapered, cut-offs \u221210 dB",
+   "detail": "white > 30, blue > 20 dB above noise",
+   "blobs": 12,
+   "az_width_deg_median": 10.06,
+   "range_depth_m_median": 12.35,
+   "lit_pixels": 111869
+  },
+  {
+   "panel": "4. Tapered, cut-offs +10 dB",
+   "detail": "white > 50, blue > 40 dB above noise",
+   "blobs": 18,
+   "az_width_deg_median": 4.85,
+   "range_depth_m_median": 8.58,
+   "lit_pixels": 76844
+  }
+ ]
+}
