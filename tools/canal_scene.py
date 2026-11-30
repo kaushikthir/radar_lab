@@ -2,7 +2,7 @@
 Canal scene (Serangoon Reservoir arm, SIT Punggol / Coney Island) for the radar lab,
 built from canal_replica_package/ (1:1 trace of Google Earth imagery, 23 Mar 2026).
 
-    python3 tools/canal_scene.py            # build the scene, run HALO20 + MAS10, draw
+    python3 tools/canal_scene.py            # build the scene, run the MAS10, draw
     python3 tools/canal_scene.py --scene    # build the scene and the 3D page only
     python3 tools/canal_scene.py --redraw   # redraw from the saved runs
 
@@ -41,11 +41,9 @@ can pass through gaps and reach trees further back. Surfaces use SURF (one model
 everything, as the library does today).
 Not in the scene: fences (mesh), lamp posts, benches, herons, boats.
 
-Radar runs (library output, no Python post-processing):
-  HALO20  lab HALO20 settings (tools/halo20_ppi.py: 9.41 GHz, 48 MHz, 4.9 x 25 deg flat
-          beam, 10 W, Hann range blur), scattering SURF
-  MAS10   M2.1: lab radar.json, measured MAS10 antenna pattern and range blur, SURF
-          (tools/mas10_coast.py configs)
+Radar run (library output, no Python post-processing):
+  MAS10   lab radar.json: measured MAS10 antenna pattern and range blur, SURF
+          (common.mas10_config)
 Pictures: wiki-style PPIs (dB above the floor, 0-60 dB), and a Simrad-style picture
 (north-up, black / blue / white, two thresholds [assumed display gain]) to set beside
 the real capture.
@@ -63,14 +61,12 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import halo20_coast as C          # noqa: E402  STL helpers
-import halo20_ppi as H            # noqa: E402  HALO20 settings, bench path
-import halo20_look as smudge      # noqa: E402  power -> counts
+import common                     # noqa: E402  paths, MAS10 config, STL and counts helpers
 import wiki_ppi                   # noqa: E402
 import canal_details as D         # noqa: E402  trees, railing, parapet, floats
 
-PKG = os.path.join(H.LAB, "assets", "canal_source", "canal_replica_package")
-OUT = os.path.join(H.LAB, "results", "canal")
+PKG = os.path.join(common.LAB, "assets", "canal_source", "canal_replica_package")
+OUT = os.path.join(common.LAB, "results", "canal")
 GEOM = os.path.join(OUT, "geom")
 
 WALL_TOP_M = 1.2          # [assumed from photos] walkway / wall top above water
@@ -79,14 +75,13 @@ FOREST_BAND_M = (8.0, 120.0)   # [assumed] casuarinas from/to this distance behi
 TREE_SPACING_M = 5.0           # [assumed] about one casuarina per 25 m2
 SEED = 7                       # fixed: the same forest every run
 FLOOR_UNI_M, FLOOR_OTHER_M, DEFAULT_FLOORS = 4.0, 3.0, 4   # [assumed]
-OSM_FILE = os.path.join(H.LAB, "assets", "canal_source", "canal_osm", "osm_canal.json")
+OSM_FILE = os.path.join(common.LAB, "assets", "canal_source", "canal_osm", "osm_canal.json")
 OSM_RADIUS_M = 900.0      # OSM objects kept within this distance of the radar
 NOT_IN_RADAR = {"promenade"}   # parts drawn in the 3D page but left out of the radar runs
 DAM_HEIGHT_M = 4.0        # [assumed] crest above water
 DECK_M = WALL_TOP_M       # [assumed] deck at walkway level (package placeholder was 0.5 m)
 RADAR_XY = (19.37, -46.62)  # [assumed] radar at the platform centre (package platform layer)
 RADAR_HEIGHT_M = WALL_TOP_M + 1.5   # [assumed] 1.5 m pedestal on the deck
-HALO_FLOOR_DBW = -160.0   # HALO20 display floor (tools/halo20_ppi.py)
 
 
 # ---------------------------------------------------------------- package
@@ -187,7 +182,7 @@ def osm_parts():
             out["dam"] += prism(c, -0.5, DAM_HEIGHT_M)
         elif t.get("bridge") and "Nature Walk" in t.get("name", ""):
             (ax, ay), (bx, by) = c[0], c[-1]
-            out["bridge"] += C.box_triangles((ax + bx) / 2, (ay + by) / 2, 3.0, float(np.hypot(bx - ax, by - ay)) + 10,
+            out["bridge"] += common.box_triangles((ax + bx) / 2, (ay + by) / 2, 3.0, float(np.hypot(bx - ax, by - ay)) + 10,
                                              4.0, 0.8, yaw_deg=float(np.degrees(np.arctan2(by - ay, bx - ax))))
     return out
 
@@ -258,7 +253,7 @@ def build_scene():
     parts["floats"] = fl
     parts.update({k: v for k, v in osm_parts().items() if v})
     for name, tris in parts.items():
-        C.write_stl(os.path.join(GEOM, name + ".stl"), tris)
+        common.write_stl(os.path.join(GEOM, name + ".stl"), tris)
     return parts, west, east
 
 
@@ -272,19 +267,15 @@ def bench_targets(parts):
         w = np.asarray(tris, float)
         bench = np.stack([w[..., 1] - y0, -(w[..., 0] - x0), w[..., 2]], axis=-1)
         path = os.path.join(GEOM, name + "_bench.stl")
-        C.write_stl(path, bench)
+        common.write_stl(path, bench)
         targets.append({"mesh": path, "name": name, "range_m": 0.0, "bearing_deg": 0.0, "heading_deg": 0.0})
     return targets
 
 
 # ---------------------------------------------------------------- radar
 def configs():
-    halo = H.halo20(H.load_jsonc(H.BASE))
-    halo["numerical_sampling"]["max_rays_per_azimuth"] = 60000
-    halo["simulation_assumptions"]["scattering_model"] = "surf"
-    import mas10_coast as M                                   # imported here: it edits halo20_coast globals
-    mas10, _, _ = M.configs(M.DEFAULT_TABLES)                  # M2.1 SURF config
-    return {"halo20": (halo, HALO_FLOOR_DBW), "mas10": (mas10, 10 * np.log10(M.NOISE_W) - 10)}
+    """MAS10 only: {name: (radar config, display floor dBW)}."""
+    return {"mas10": (common.mas10_config(), 10 * np.log10(common.NOISE_W) - 10)}
 
 
 def scan(name, config, targets):
@@ -296,7 +287,7 @@ def scan(name, config, targets):
                "rotations": 1, "targets": targets}, open(scene, "w"), indent=1)
     import scenes
     scenes.record_assets(run, targets)
-    r = subprocess.run([H.BENCH, scene, run], capture_output=True, text=True)
+    r = subprocess.run([common.BENCH, scene, run], capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError(name + ": " + r.stderr[-2000:])
     print(name, r.stdout.strip().splitlines()[-1], flush=True)
@@ -401,7 +392,7 @@ def main():
         targets = bench_targets(parts)
         power = {k: scan(k, c, targets) for k, (c, _) in cfgs.items()}
     for k, (p, bin_m) in power.items():
-        counts = smudge.to_counts(p, cfgs[k][1])
+        counts = common.to_counts(p, cfgs[k][1])
         wiki_ppi.save(counts, bin_m, labels(), os.path.join(OUT, f"ppi_{k}.jpg"), range_max=500.0, ring_step_m=100.0)
         simrad_style(p, bin_m, os.path.join(OUT, f"simrad_style_{k}.png"))
         print(f"{k}: cells above floor {(counts > 0).sum()}, brightest {counts.max() * 0.5:.1f} dB", flush=True)
