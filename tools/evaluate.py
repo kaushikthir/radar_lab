@@ -34,7 +34,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import lab  # noqa: E402
+import common  # noqa: E402
 import windfarm as wf  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -124,8 +124,8 @@ def tower_targets(ranges):
 
 def ship_targets(range_m):
     s = SHIP_SCALE
-    return [{"mesh": lab.COMMANDO, "scale": [s, s, s], "name": "ship", "range_m": range_m,
-             "bearing_deg": b, "heading_deg": lab.facing(b, aspect)}
+    return [{"mesh": common.COMMANDO, "scale": [s, s, s], "name": "ship", "range_m": range_m,
+             "bearing_deg": b, "heading_deg": common.facing(b, aspect)}
             for b, aspect in ((0.0, 180.0), (120.0, 150.0))]
 
 
@@ -135,7 +135,7 @@ def measure(power, counts, meta, range_m, bearing_deg, noisy, search_m=6.0):
     if noisy:
         ex = wf.excess_linear(counts, np.ones(counts.shape[0], bool))
         lin = 10 ** (ex / 10)
-        found = lab.peak_near(lin, meta, range_m, bearing_deg, search_m=search_m)
+        found = common.peak_near(lin, meta, range_m, bearing_deg, search_m=search_m)
         if found is None:
             return math.nan, math.nan
         from scipy import ndimage
@@ -152,18 +152,18 @@ def measure(power, counts, meta, range_m, bearing_deg, noisy, search_m=6.0):
         labels, _ = ndimage.label(mask, structure=np.ones((3, 3)))
         own = labels == labels[found]
         return float(peak), float(10 * np.log10(np.sum(lin[own])))
-    found = lab.peak_near(power, meta, range_m, bearing_deg, search_m=search_m)
+    found = common.peak_near(power, meta, range_m, bearing_deg, search_m=search_m)
     if found is None:
         return math.nan, math.nan
-    b = lab.blob(power, meta, *found)
-    return float(lab.db(power[found])) - BG_DB, b["total_dbw"] - BG_DB
+    b = common.blob(power, meta, *found)
+    return float(common.db(power[found])) - BG_DB, b["total_dbw"] - BG_DB
 
 
 def point_shape(power, meta, range_m, bearing_deg):
-    found = lab.peak_near(power, meta, range_m, bearing_deg, search_m=6)
-    az_p, rg_p = lab.profiles(power, *found)
-    w3, w10, w20 = lab.widths(rg_p, lab.RANGE_HALF, meta["bin_m"])
-    az1 = 0.5 * (az_p[lab.AZ_HALF - 1] + az_p[lab.AZ_HALF + 1])
+    found = common.peak_near(power, meta, range_m, bearing_deg, search_m=6)
+    az_p, rg_p = common.profiles(power, *found)
+    w3, w10, w20 = common.widths(rg_p, common.RANGE_HALF, meta["bin_m"])
+    az1 = 0.5 * (az_p[common.AZ_HALF - 1] + az_p[common.AZ_HALF + 1])
     return w10, float(az1)
 
 

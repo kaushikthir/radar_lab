@@ -22,6 +22,7 @@ LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import colraw  # noqa: E402
+import common  # noqa: E402
 
 WINDFARM = os.path.join(LAB, "..", "coleraw_recordings", "open_sea", "Offshore windfarm dataset",
                         "Run1-backside-blade_2_20241018091310958_98E963.colraw")
@@ -89,6 +90,27 @@ RANGES = [16, 23, 32, 45, 64, 90, 128, 180, 256, 362, 512, 724, 900]
 # (typical V112 monopile figures; Rampion's are not published).
 TOWER = [{"cylinder": [2.5, 20.0], "z_m": 0.0}, {"cylinder": [2.0, 64.0], "z_m": 20.0}]
 
+# Sim base: MAS10 antenna, measured PSF, constant 10 m^2 RCS, 55x81 grid.
+SIM_BASE = {
+    "sensor": {"carrier_frequency_hz": 76500000000.0, "max_range_m": 1000.0,
+               "range_bin_size_m": 0.155, "azimuth_count": 400, "rotation_rate_hz": 2.0},
+    "antenna": {"model": "mas10_estimated", "horizontal_beamwidth_deg": 1.8,
+                "vertical_beamwidth_deg": 16.0},
+    "simulation_assumptions": {"transmit_power_w": 0.00038, "boresight_gain_linear": 1047.0,
+                               "scattering_model": "constant_rcs", "constant_rcs_m2": 10.0},
+    "numerical_sampling": {"horizontal_half_span_deg": 2.7, "vertical_half_span_deg": 8.0,
+                           "horizontal_samples": 55, "vertical_samples": 81},
+    "measurement": {"psf": "mas10_measured"},
+    "noise": {"model": "none"},
+    "clutter": {"model": "none"},
+    "intensity_mapping": {"db_per_count": 0.5, "db_offset": -192.0},
+}
+SURF = {"simulation_assumptions__scattering_model": "surf",
+        "simulation_assumptions__surf_diffuse": 0.05,
+        "simulation_assumptions__surf_specular": 1.0,
+        "simulation_assumptions__surf_exponent": 32.0,
+        "simulation_assumptions__surf_reflectance": 1.0}
+
 
 def real_curve():
     tracks = json.load(open(os.path.join(LAB, "results", "archive", "windfarm", "tracks.json")))
@@ -106,36 +128,34 @@ def real_curve():
 
 
 def sim_curve(name, changes):
-    import lab
-    cfg = lab.make_config(name, **changes)
+    cfg = common.make_config(name, SIM_BASE, **changes)
     targets = []
     for i, r in enumerate(RANGES):
         for part in TOWER:
             t = dict(part)
             t.update(range_m=float(r), bearing_deg=27.0 * i)
             targets.append(t)
-    power, meta = lab.run(name, {"config": cfg, "radar_height_m": 4.0, "rotations": 1,
-                                 "targets": targets})
+    power, meta = common.run(name, {"config": cfg, "radar_height_m": 4.0, "rotations": 1,
+                                    "targets": targets})
     curve = []
     for i, r in enumerate(RANGES):
-        found = lab.peak_near(power, meta, r - 2.5, 27.0 * i, search_m=6)
+        found = common.peak_near(power, meta, r - 2.5, 27.0 * i, search_m=6)
         if found is None:
             curve.append((r, np.nan, np.nan))
             continue
-        b = lab.blob(power, meta, *found)
-        curve.append((r, b["total_dbw"], float(lab.db(power[found]))))
+        b = common.blob(power, meta, *found)
+        curve.append((r, b["total_dbw"], float(common.db(power[found]))))
     return np.array(curve), meta
 
 
 def compare():
-    import lab
     real = real_curve()
     cases = {
         "V0 constant RCS": {"numerical_sampling__mode": "targeted"},
-        "EXT-SURF n32 A0.05": dict(lab.SURF, numerical_sampling__mode="targeted"),
-        "EXT-SURF n8 A0.05": dict(lab.SURF, numerical_sampling__mode="targeted",
+        "EXT-SURF n32 A0.05": dict(SURF, numerical_sampling__mode="targeted"),
+        "EXT-SURF n8 A0.05": dict(SURF, numerical_sampling__mode="targeted",
                                   simulation_assumptions__surf_exponent=8.0),
-        "EXT-SURF n2 A0": dict(lab.SURF, numerical_sampling__mode="targeted",
+        "EXT-SURF n2 A0": dict(SURF, numerical_sampling__mode="targeted",
                                simulation_assumptions__surf_exponent=2.0,
                                simulation_assumptions__surf_diffuse=0.0),
     }
@@ -154,8 +174,7 @@ def compare():
         return np.polyfit(np.log2(curve[m, 0]), curve[m, 1], 1)[0]
     lines.append(f"dB per doubling 40-900 m: real {slope(real):+.1f}, " +
                  ", ".join(f"{k} {slope(sims[k]):+.1f}" for k in cases))
-    import lab as _l
-    _l.report("windfarm", lines)
+    common.report("windfarm", lines)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
