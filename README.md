@@ -84,9 +84,9 @@ Out of scope unless validation needs it: full FMCW signal synthesis, raw ADC/IF 
 
 ## 5. Plan
 
-Increments are ordered by how easy they are to validate and how much they matter:
+Increments are ordered by how easy they are to validate and how much they matter. Numbers and colours match the Gantt chart.
 
-![Increment priority](docs/increment_priority.png)
+<img src="docs/increment_priority.png" alt="Increment priority" width="520">
 
 ![Gantt chart 2027](docs/gantt_2027.png)
 
