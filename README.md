@@ -146,7 +146,6 @@ Changing `"none"` to `"thermal"` turns receiver noise on.
 |---|---|
 | `combine: coherent` with `psf: mas10_measured` | the measured spread has no phase to add |
 | `combine: max` with any `psf` other than `none` | max is only defined for unspread echoes |
-| `antenna: flat` with a ray window wider than [0.9°, 8.0°] | rays outside the beam would get full gain and widen it |
 
 **Switching to M1 (Baseline):** `antenna.model: flat`, `rays.window_half_span_deg: [0.9, 8.0]`, `rays.mode: grid`, `scattering.model: constant_rcs`, `range.psf: none`.
 
