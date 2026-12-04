@@ -57,6 +57,7 @@ The real MAS10 recording uses the same layout, but to about 1201 m (7,744 bins).
 - Assume the antenna gain in any direction is the azimuth gain times the elevation gain.
 - Assume echoes falling in the same range bin add as power, without phase.
 - Assume each spoke is one measurement, with no averaging of several chirps.
+- Assume echoes return instantly.
 
 ## 4. Features
 
@@ -125,7 +126,7 @@ All settings live in one file, [`fmcw_radar/configs/radar.json`](fmcw_radar/conf
 }
 ```
 
-Changing `"none"` to `"thermal"` turns receiver noise on with a mean of 5.2e-19 W. Keys left out keep their defaults. A bad value or combination stops the radar at start with `Invalid radar config: <reason>`.
+Changing `"none"` to `"thermal"` turns receiver noise on.
 
 | Block | What it sets | Options (in use first) | Mechanic |
 |---|---|---|---|
@@ -168,8 +169,6 @@ The antenna turns, so each spoke is measured in a different direction at a diffe
 ### 8.2 Beam sampling
 
 The beam isn't a line. It covers 1.8° × 16° (MAS10 datasheet), so a target anywhere inside it can echo.
-
-![Beam sampling methods](docs/beam_sampling.png)
 
 | Method | Idea | Why | Source / proof | In use |
 |---|---|---|---|---|
@@ -267,7 +266,7 @@ A moving target appears slightly shifted in range on an FMCW radar.
 | Method | Idea | Why | Source / proof | In use |
 |---|---|---|---|---|
 | None | range = true range | shift is small | | ✓ |
-| ~~Doppler range bias~~ | a moving target shows up slightly nearer or further than it is: range shift = −(carrier frequency × speed towards the radar) ÷ (sweep bandwidth ÷ sweep time) | real FMCW effect | LR Eqs. 57–60, Richards [31] (sourced). Removed: the shift is under 1 m, smaller than the error in the AIS ship positions we compare against, and Navtech hasn't given the sweep settings needed to compute it | |
+| ~~Doppler range bias~~ | a moving target shows up slightly nearer or further than it is: range shift = −(carrier frequency × speed towards the radar) ÷ (sweep bandwidth ÷ sweep time) | real FMCW effect | LR Eqs. 57–60, Richards [31] (sourced). Removed: unclear whether the effect is measurable | |
 
 ### 8.12 Receiver noise
 
