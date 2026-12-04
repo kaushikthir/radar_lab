@@ -16,11 +16,16 @@
     "boresight_gain": 1047.0             // 30.2 dBi
   },
 
-  // Beam shape.
+  // Beam shape: how strong the beam is in each direction (antenna gain g).
+  //   mas10_measured: gain from Navtech's measured curves.
+  //   flat:           gain 1 for every ray. The beam's size is then set by
+  //                   the ray window (rays.window_half_span_deg), which
+  //                   must stay within half of the two beamwidths below.
+  // The beamwidths do not change the gain of either model.
   "antenna": {
     "model": "mas10_measured",           // mas10_measured | flat
-    "horizontal_beamwidth_deg": 1.8,     // used by flat and by sea clutter
-    "vertical_beamwidth_deg": 16.0
+    "horizontal_beamwidth_deg": 1.8,     // limit for flat's ray window, and the width of the sea patch in sea clutter
+    "vertical_beamwidth_deg": 16.0       // limit for flat's ray window only
   },
 
   // Where rays go inside the beam.

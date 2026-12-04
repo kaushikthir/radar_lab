@@ -26,7 +26,7 @@ A bad value or combination stops the radar at start with `Invalid radar config: 
 | `mas10_measured` (in use) | gain from Navtech's two far-field cuts |
 | `flat` | gain 1 inside the ray window, 0 outside (reference) |
 
-`horizontal_beamwidth_deg` / `vertical_beamwidth_deg` (1.8 / 16): used by `flat` and by sea clutter.
+`horizontal_beamwidth_deg` / `vertical_beamwidth_deg` (1.8 / 16): the box size for `flat`, and the sea patch size for sea clutter (whichever antenna model is picked). `mas10_measured` ignores them for gain.
 
 ## rays: where rays go inside the beam
 

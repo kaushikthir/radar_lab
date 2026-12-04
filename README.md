@@ -167,7 +167,7 @@ The antenna turns, so each spoke is measured in a different direction at a diffe
 
 ### 8.2 Beam sampling
 
-The beam isn't a line. It covers about 1.9° × 15.7°, so a target anywhere inside it can echo.
+The beam isn't a line. It covers 1.8° × 16° (MAS10 datasheet), so a target anywhere inside it can echo.
 
 ![Beam sampling methods](docs/beam_sampling.png)
 
@@ -175,7 +175,7 @@ The beam isn't a line. It covers about 1.9° × 15.7°, so a target anywhere ins
 |---|---|---|---|---|
 | One ray per spoke | a single ray along the beam centre | cheapest, but misses anything off-centre and the beam's width | LR §6.3.9 (sourced) | |
 | Grid over the beam | fixed grid of rays, each weighted by its share of the beam (weights add to 1) | covers the whole beam, and more rays don't add power | LR Eq. 39, Holder et al. [23] (sourced) | |
-| Rays aimed at targets | same weighting, but rays only where targets are, at fixed spacing on the target | far targets get enough rays to be stable. On the grid 99.9% of rays hit nothing | our method (assumed), ray spacing set by convergence tests (`results/`) | ✓ |
+| Rays aimed at targets | same weighting, but rays only where targets are, at fixed spacing on the target | far targets get enough rays to be stable. On the grid 99.9% of rays hit nothing | our own method, not from a paper (**assumed**). Tested against a 15.5 M-ray reference grid, 4 ships at 100 / 400 / 800 m: error 0.2 / 0.2 / 2.9 dB, against 0.3 / 1.5 / 8 dB for the 55 × 81 grid, with 14× fewer rays ([`CONFIG_NOTES.md`](fmcw_radar/configs/CONFIG_NOTES.md)) | ✓ |
 
 ### 8.3 Scene interaction
 
@@ -267,7 +267,7 @@ A moving target appears slightly shifted in range on an FMCW radar.
 | Method | Idea | Why | Source / proof | In use |
 |---|---|---|---|---|
 | None | range = true range | shift is small | | ✓ |
-| ~~Doppler range bias~~ | ΔR = c f_D / 2S, f_D = −2 f_c v / c | real FMCW effect | LR Eqs. 57–60, Richards [31] (sourced). Removed: about 0.5 m, below AIS accuracy, and chirp slope unknown | |
+| ~~Doppler range bias~~ | a moving target shows up slightly nearer or further than it is: range shift = −(carrier frequency × speed towards the radar) ÷ (sweep bandwidth ÷ sweep time) | real FMCW effect | LR Eqs. 57–60, Richards [31] (sourced). Removed: the shift is under 1 m, smaller than the error in the AIS ship positions we compare against, and Navtech hasn't given the sweep settings needed to compute it | |
 
 ### 8.12 Receiver noise
 
