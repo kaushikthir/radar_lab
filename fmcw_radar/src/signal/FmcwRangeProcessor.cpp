@@ -14,6 +14,10 @@ constexpr double PI = 3.14159265358979323846;
 
 constexpr double SPEED_OF_LIGHT_MPS = 299792458.0;
 
+// Hann response cut-offs: below -60 dB, or beyond 32 cells, it is dropped.
+constexpr double RESPONSE_FLOOR_DB = -60.0;
+constexpr std::size_t MAX_RESPONSE_HALF_WIDTH_CELLS = 32;
+
 }  // namespace
 
 FmcwRangeProcessor::FmcwRangeProcessor(const FmcwRadarConfig& config)
@@ -24,7 +28,7 @@ FmcwRangeProcessor::FmcwRangeProcessor(const FmcwRadarConfig& config)
     rangeBinSpacingM_ = config_.rangeBinSizeM;
 
     if (!(rangeBinSpacingM_ > 0.0)) {
-        throw std::invalid_argument("range_bin_size_m must be positive");
+        throw std::invalid_argument("sensor.range_cell_m must be positive");
     }
 
     if (config.measurement.psf == "mas10_measured") {
@@ -56,36 +60,17 @@ FmcwRangeProcessor::FmcwRangeProcessor(const FmcwRadarConfig& config)
 
     const WaveformConfig& waveform = config_.waveform;
 
-    if (waveform.model != "linear_fmcw") {
-        throw std::invalid_argument(
-            "Unsupported FMCW waveform model: " + waveform.model);
-    }
-
-    if (waveform.window != "hann_periodic") {
-        throw std::invalid_argument("FmcwRangeProcessor currently supports "
-                                    "window = hann_periodic");
-    }
-
     if (!(waveform.bandwidthHz > 0.0) || !(waveform.chirpDurationS > 0.0)) {
         throw std::invalid_argument(
             "FMCW bandwidth and chirp duration must be positive");
     }
 
-    if (waveform.adcSampleCount == 0 || waveform.fftSize == 0) {
-        throw std::invalid_argument("FMCW ADC and FFT sizes must be non-zero");
+    if (waveform.fftSize == 0) {
+        throw std::invalid_argument("range.hann_waveform.fft_size must be non-zero");
     }
 
-    /*
-     * The analytical response currently assumes no zero padding.
-     * Supporting a larger FFT is possible later, but requires a
-     * different frequency-axis expression.
-     */
-    if (waveform.adcSampleCount != waveform.fftSize) {
-        throw std::invalid_argument("Current FMCW range processor requires "
-                                    "adc_sample_count == fft_size");
-    }
-
-    sampleCount_ = waveform.adcSampleCount;
+    // No zero padding: one ADC sample per FFT point.
+    sampleCount_ = waveform.fftSize;
 
     fftSize_ = waveform.fftSize;
 
@@ -110,7 +95,7 @@ FmcwRangeProcessor::FmcwRangeProcessor(const FmcwRadarConfig& config)
 
     if (relativeSpacingError > 0.01) {
         throw std::invalid_argument(
-            "Configured range_bin_size_m is inconsistent "
+            "sensor.range_cell_m is inconsistent "
             "with the FMCW waveform by more than 1 percent");
     }
 
@@ -122,10 +107,10 @@ FmcwRangeProcessor::FmcwRangeProcessor(const FmcwRadarConfig& config)
                                     "FMCW unambiguous range");
     }
 
-    responseFloorLinearPower_ = std::pow(10.0, waveform.responseFloorDb / 10.0);
+    responseFloorLinearPower_ = std::pow(10.0, RESPONSE_FLOOR_DB / 10.0);
 
     maximumResponseHalfWidthBins_ =
-        std::min(waveform.maximumResponseHalfWidthBins, fftSize_ / 2);
+        std::min(MAX_RESPONSE_HALF_WIDTH_CELLS, fftSize_ / 2);
 }
 
 std::complex<double> FmcwRangeProcessor::dirichletResponse(
@@ -238,7 +223,7 @@ void FmcwRangeProcessor::process(
             echo.receivedPowerW * echo.sampleWeight;
 
         /*
-         * Round-trip carrier phase (EXT-PHASE):
+         * Round-trip carrier phase:
          *
          * phi = -4 pi R / lambda
          */
@@ -260,7 +245,7 @@ void FmcwRangeProcessor::process(
             echo.rangeM / rangeBinSpacingM_;
 
         if (!measuredKernel_.empty()) {
-            // Centred on the return's own floor(R / dR) bin, as V0.
+            // Centred on the return's own floor(R / dR) bin.
             const auto bin = static_cast<long long>(std::floor(targetBin));
             const auto half = static_cast<long long>(measuredKernel_.size() / 2);
 

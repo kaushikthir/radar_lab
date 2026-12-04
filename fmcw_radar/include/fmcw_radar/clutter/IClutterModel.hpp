@@ -4,7 +4,7 @@
 
 namespace fmcw_radar {
 
-// EXT-CLUTTER: sea clutter added to one finished spoke profile.
+// Sea clutter added to one finished spoke profile.
 // Reads the profile's own index, azimuth and time.
 class IClutterModel {
 public:

@@ -1,0 +1,66 @@
+=== W-band 76.5 GHz, lambda 3.919 mm
+Corner reflector, theory 25.01 m2 (+13.98 dBsm). diff vs theory [dB]:
+   spacing         point-patch    exact-footprint   rays
+   lambda/10        +0.13          +0.12          54006  (0.2 s)
+   lambda/5         +0.16          +0.09          13503  (0.0 s)
+   lambda/2         -0.07          +0.07           2161  (0.0 s)
+   lambda/1         +0.79          -0.06            540  (0.0 s)
+   2 lambda         -0.09          -0.05            135  (0.0 s)
+   5 lambda         -1.44          +0.92             22  (0.0 s)
+Plate 0.1 m tilted 2 deg, exact PO 1.052 m2 (+0.22 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10        +0.22          +0.22
+   lambda/5         +0.02          +0.01
+   lambda/2         +0.24          +0.22
+   lambda/1         -0.85          -0.92
+   2 lambda         -0.63          -0.92
+   5 lambda         +2.90          +1.09
+Plate 0.1 m tilted 10 deg, exact PO 0.01802 m2 (-17.44 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10       -16.83         -16.85
+   lambda/5        -18.97         -19.04
+   lambda/2        -14.72         -15.17
+   lambda/1        -13.14         -15.00
+   2 lambda         -6.79         -15.65
+   5 lambda         +2.92         -15.34
+Plate 0.1 m tilted 30 deg, exact PO 0.00952 m2 (-20.21 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10       -20.03         -20.22
+   lambda/5        -19.80         -20.58
+   lambda/2        -15.18         -20.61
+   lambda/1         -2.64         -20.44
+   2 lambda         -1.57         -20.44
+   5 lambda         -2.23         -31.10
+=== X-band 9.5 GHz, lambda 31.557 mm
+Corner reflector, theory 0.3858 m2 (-4.14 dBsm). diff vs theory [dB]:
+   spacing         point-patch    exact-footprint   rays
+   lambda/10        +0.65          +0.55            834  (0.0 s)
+   lambda/5         +0.96          +0.59            208  (0.0 s)
+   lambda/2         -1.24          +0.06             33  (0.0 s)
+   lambda/1         +1.78          +1.85              9  (0.0 s)
+   2 lambda         +8.89          +3.18              2  (0.0 s)
+   5 lambda        +22.61         +13.07              1  (0.0 s)
+Plate 0.1 m tilted 2 deg, exact PO 1.07 m2 (+0.29 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10        +0.45          +0.45
+   lambda/5         +0.46          +0.45
+   lambda/2         -0.56          -0.58
+   lambda/1         -0.51          -0.58
+   2 lambda         +4.19          +3.91
+   5 lambda         +8.93          +7.11
+Plate 0.1 m tilted 10 deg, exact PO 0.009877 m2 (-20.05 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10       -20.59         -20.60
+   lambda/5        -17.86         -17.93
+   lambda/2        -24.77         -25.22
+   lambda/1        -23.36         -25.22
+   2 lambda         +0.64          -8.22
+   5 lambda         +8.93          -9.32
+Plate 0.1 m tilted 30 deg, exact PO 0.002445 m2 (-26.12 dBsm). sim [dBsm]:
+   spacing         point-patch    exact-footprint
+   lambda/10       -28.76         -28.96
+   lambda/5        -22.83         -23.61
+   lambda/2        -24.41         -29.84
+   lambda/1         -2.93         -20.73
+   2 lambda         -0.96         -19.84
+   5 lambda         +8.93         -19.94

@@ -226,10 +226,7 @@ double SeaClutter::meanPowerW(
     const double area = rangeM * math::degToRad(config_.horizontalBeamwidthDeg) *
                         config_.rangeBinSizeM / std::cos(grazing);
 
-    const double sigma0 = std::pow(
-        10.0,
-        (sigma0Db(grazing, relativeWindRad) + config_.clutter.sigma0OffsetDb) /
-            10.0);
+    const double sigma0 = std::pow(10.0, sigma0Db(grazing, relativeWindRad) / 10.0);
 
     const double fourPi = 4.0 * math::PI;
     const double boresightGain = config_.boresightGainLinear;

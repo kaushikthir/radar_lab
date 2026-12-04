@@ -1,0 +1,35 @@
+{
+  "config": "/home/kaushik/lotusim_ws/radar_lab/fmcw_radar/configs/radar.json",
+  "radar_height_m": 2.0,
+  "rotations": 1,
+  "targets": [
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/ship_rcs/sbr/meshes/commando_8m.stl",
+      "name": "commando",
+      "range_m": 300,
+      "bearing_deg": 0,
+      "heading_deg": 0
+    },
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/ship_rcs/sbr/meshes/fremm_142m.stl",
+      "name": "fremm",
+      "range_m": 700,
+      "bearing_deg": 120,
+      "heading_deg": 0
+    },
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/ship_rcs/sbr/meshes/pha_80m.stl",
+      "name": "pha",
+      "range_m": 500,
+      "bearing_deg": 240,
+      "heading_deg": 0
+    },
+    {
+      "mesh": "/home/kaushik/lotusim_ws/radar_lab/results/ship_rcs/sbr/meshes/dtmb_152m.stl",
+      "name": "dtmb_hull",
+      "range_m": 900,
+      "bearing_deg": 60,
+      "heading_deg": 0
+    }
+  ]
+}

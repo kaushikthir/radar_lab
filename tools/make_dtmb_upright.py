@@ -6,8 +6,8 @@ Make an upright, floating DTMB hull for the lab radar bench.
 Why: src/LOTUSim/assets/models/dtmb_hull/meshes/dtmb_cdg_enu.dae is stored
 z-DOWN. Loaded as-is (gz-common, pose 0 in model.sdf) the hull is upside down
 and mostly under the sea: keel at +3.0 m, deck at -16.2 m.
-The MATLAB RCS table (results/ship_rcs/xband_tables_matlab/export_stl.py) was made
-on the upright hull, so the lab geometry must match it.
+The SBR RCS meshes (results/ship_rcs/sbr/meshes) use the same upright hull, so the
+lab geometry must match them.
 
 What it does (same steps as export_stl.py, but keeps the WHOLE hull, not only
 the part above water, so the sea plane cuts it like any other ship):
@@ -22,13 +22,11 @@ x = bow, y = port, z = up). Check printed: z from -6.15 to about +13.0 m.
 
 import os
 import struct
-import sys
 
 import numpy as np
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(LAB, "results", "ship_rcs/xband_tables_matlab"))
-import dae_reader  # noqa: E402
+import dae_reader  # noqa: E402  (tools/dae_reader.py)
 
 SOURCE = os.path.join(LAB, "assets", "models", "dtmb_hull", "meshes", "dtmb_cdg_enu.dae")
 OUTPUT = os.path.join(LAB, "assets", "models", "dtmb_hull", "meshes", "dtmb_upright.stl")

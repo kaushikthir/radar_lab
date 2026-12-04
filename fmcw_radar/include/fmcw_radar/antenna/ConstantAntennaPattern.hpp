@@ -5,11 +5,11 @@
 namespace fmcw_radar {
 
 /*
- * Baseline constant-gain antenna (spec V0, PWR-1).
+ * Flat antenna (antenna.model "flat"): gain 1 everywhere in the ray window.
  *
  * Every ray inside the sampled beam sees the full boresight gain G;
  * the beam extent is set only by the sampling window. Beam shaping
- * is the antenna extension (EXT-ANT, e.g. "mas10_estimated").
+ * is TabulatedAntennaPattern ("mas10_measured").
  */
 class ConstantAntennaPattern final : public IAntennaPattern {
 public:

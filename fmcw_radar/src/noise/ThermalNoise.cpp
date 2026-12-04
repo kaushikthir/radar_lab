@@ -23,15 +23,12 @@ double uniformOpenZero(std::uint64_t& state)
 
 }  // namespace
 
-ThermalNoise::ThermalNoise(
-    double powerW,
-    double temperatureOffsetDb,
-    std::uint64_t seed)
-    : meanPowerW_(powerW * std::pow(10.0, temperatureOffsetDb / 10.0))
+ThermalNoise::ThermalNoise(double meanPowerW, std::uint64_t seed)
+    : meanPowerW_(meanPowerW)
     , seed_(seed)
 {
-    if (!(powerW > 0.0) || !std::isfinite(meanPowerW_)) {
-        throw std::invalid_argument("Thermal noise power_w must be positive");
+    if (!(meanPowerW_ > 0.0) || !std::isfinite(meanPowerW_)) {
+        throw std::invalid_argument("noise.thermal.mean_power_w must be positive");
     }
 }
 

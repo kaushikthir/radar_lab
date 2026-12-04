@@ -1,0 +1,7 @@
+76.5 GHz, lambda 3.919 mm. SBR+PO with exact footprints. [dBsm]
+shape                                exact   SBR l  SBR l/2   diff 1st-hit PO old SURF  rays(l/2)  time
+sphere r 0.25 m                       -7.1    -6.3     -6.8   +0.3       -6.8    -16.3     51139  0.1s   (pi a^2, 20480 tris, bounces [51139, 0, 0, 0])
+disc r 0.25 m, face-on               +45.0   +45.0    +45.0   +0.0      +45.0     -6.6     51151  0.1s   (4 pi A^2 / lambda^2, 1024 tris, bounces [51151, 0, 0, 0])
+cylinder r 0.1 x 0.5 m, side-on      +16.0   +16.1    +15.8   -0.2      +15.8    -21.3     26010  0.0s   (2 pi a L^2 / lambda, 2880 tris, bounces [26010, 0, 0, 0])
+dihedral 0.5 m plates, on axis       +50.1   +50.1    +50.1   -0.0     -278.8    -16.8     92055  0.2s   (8 pi a^2 b^2 / lambda^2, 4 tris, bounces [92055, 92055, 0, 0])
+trihedral 0.5 m square, on axis      +51.9   +51.8    +51.9   +0.0      -54.3    -16.2    112808  0.5s   (12 pi a^4 / lambda^2, 6 tris, bounces [112808, 112808, 112808, 0])

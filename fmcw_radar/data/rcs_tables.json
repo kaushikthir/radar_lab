@@ -1,0 +1,39 @@
+// Aspect RCS tables for scattering.model "aspect_rcs".
+// table: [[aspect deg, RCS m^2], ...]. Aspect 0..180 deg, measured from the
+// model's +X axis (not always the bow), linear between rows.
+// A vessel is matched by its Gazebo model name, then its asset name.
+// Any vessel not listed uses "default".
+{
+  "default": {
+    "table": [[0, 100], [180, 100]],
+    "source": "placeholder, not calibrated"
+  },
+
+  "models": {
+    "commando": {
+      "table": [[0, 21.06], [45, 19.34], [90, 133.3], [135, 11.71], [180, 8.475]],
+      "source": "SBR+PO, 76.5 GHz, HH, 0.5 deg elevation, no sea, 45 deg sector means",
+      "check": "lambda/2 vs lambda spacing within 1.1 dB",
+      "trust": "settled",
+      "date": "2026-12-01"
+    },
+    "fremm": {
+      "table": [[0, 3218.0], [45, 11280.0], [90, 14960.0], [135, 11890.0], [180, 3380.0]],
+      "source": "SBR+PO, 76.5 GHz, HH, 0.5 deg elevation, no sea, 45 deg sector means",
+      "check": "4 vs 8 lambda spacing within 0.8 dB",
+      "trust": "settled",
+      "date": "2026-12-01"
+    },
+    "pha": {
+      "table": [[0, 771.0], [45, 790.0], [90, 1130.0], [135, 1110.0], [180, 508.2]],
+      "source": "SBR+PO, 76.5 GHz, HH, 0.5 deg elevation, no sea, 45 deg sector means",
+      "check": "4 vs 8 lambda spacing within 4.8 dB",
+      "trust": "about +-5 dB, needs a finer run",
+      "date": "2026-12-01"
+    }
+  }
+
+  // dtmb_hull is left out: its run did not settle (spacing check 8.6 dB),
+  // so it uses "default". Generator and full results: tools/sbr (planned),
+  // currently results/ship_rcs/sbr/e8_tables.py and e8_tables.json.
+}

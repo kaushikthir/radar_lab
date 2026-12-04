@@ -113,7 +113,7 @@ struct SeaGeometry {
 struct RayDirection {
     double azimuthOffsetRad{0.0};    // left/right of the spoke centre [rad]
     double elevationOffsetRad{0.0};  // up/down of the beam centre [rad]
-    double weight{1.0};              // ray's share of a target; all rays sum to 1 (constant/aspect RCS)
+    double weight{1.0};              // ray's share of the beam; all rays sum to 1
     double solidAngleSr{0.0};        // patch of beam this ray covers [sr]: d_az * d_el * cos(el)
 };
 

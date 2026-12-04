@@ -53,7 +53,6 @@ add_library(
     src/propagation/FreeSpacePropagation.cpp
 
     src/scattering/ConstantRcsScatter.cpp
-    src/scattering/SurfScatter.cpp
     src/scattering/AspectRcsScatter.cpp
 
     src/sampling/GridBeamSampler.cpp

@@ -38,11 +38,9 @@ import common  # noqa: E402
 import windfarm as wf  # noqa: E402
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BENCH = os.path.join(LAB, "build", "radar_bench")
+BENCH = os.path.join(LAB, "build", "scene_runner")
 BASE = os.path.join(LAB, "fmcw_radar", "configs", "radar.json")
 OUT = os.path.join(LAB, "results", "effect_combinations_vs_real_mas10")
-ASPECT_TABLE = os.path.join(LAB, "results", "extensions_switch_ppis",
-                            "commando_aspect_rcs_300m.json")
 
 NOISE_W = wf.NOISE_W
 BG_DB = 10 * math.log10(math.log(2) * NOISE_W)  # median background [dBW]
@@ -79,15 +77,6 @@ COMBOS = [
     ("+ MAS10 antenna", "M2.1", ANT, False),
     ("+ measured PSF", "M2.3", ANT_PSF, False),
     ("+ surface response (src today)", "M2.1", {}, False),
-    ("aspect RCS instead of surface", "M2.1",
-     {"simulation_assumptions.scattering_model": "aspect_rcs"}, False),
-    ("src + multipath, rough sea", "M2.2",
-     {"multipath.enabled": True, "multipath.sea_mirror": True,
-      "multipath.sea_rms_height_m": 0.1}, False),
-    ("src + multipath, calm sea", "M2.2",
-     {"multipath.enabled": True, "multipath.sea_mirror": True,
-      "multipath.sea_rms_height_m": 0.0}, False),
-    ("src + weather (clear air)", "M2.2", {"weather.enabled": True}, False),
     ("src + phase + coherent", "M2.2", {"measurement.model": "fmcw_hann_coherent",
                                          "measurement.psf": "hann"}, False),
     ("src + receiver noise", "M2.3", {"noise.model": "thermal"}, True),
@@ -167,19 +156,6 @@ def point_shape(power, meta, range_m, bearing_deg):
     return w10, float(az1)
 
 
-def aspect_tables(base):
-    """sigma for aspect_rcs: towers from SURF at 362 m (one value, a
-    cylinder looks the same from every side); ship = commando table
-    (SURF, 300 m) scaled by area, x3.5^2."""
-    flat = with_changes(base, {"simulation_assumptions.scattering_model": "aspect_rcs"})
-    flat["aspect_rcs"]["default"] = [[0, 1.0], [180, 1.0]]
-    surf_p, _, meta = run_bench("cal_tower_surf", base, tower_targets([362]), 4.0)
-    unit_p, _, _ = run_bench("cal_tower_unit", flat, tower_targets([362]), 4.0)
-    sigma_tower = surf_p.sum() / unit_p.sum()  # per tower part
-    ship = [[a, s * SHIP_SCALE ** 2] for a, s in json.load(open(ASPECT_TABLE))]
-    return {"tower": [[0, sigma_tower], [180, sigma_tower]], "ship": ship}, sigma_tower
-
-
 def slope(ranges, levels):
     m = np.isfinite(levels)
     return float(np.polyfit(np.log2(ranges[m]), levels[m], 1)[0])
@@ -198,12 +174,10 @@ def main():
     fog_p10, fog_p90 = np.percentile([p["peak_db"] for p in fog_in], [10, 90])
     fog_range = float(np.median([p["range_m"] for p in fog_in]))
 
-    tables, sigma_tower = aspect_tables(base)
     ranges = np.array(wf.RANGES, float)
     results = []
     for label, module, changes, noisy in COMBOS:
         cfg = with_changes(base, changes)
-        cfg["aspect_rcs"]["models"] = tables
         tag = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
         p, c, meta = run_bench("wf_" + tag, cfg, tower_targets(ranges), 4.0)
         totals = np.array([measure(p, c, meta, r - 2.5, 27.0 * i, noisy)[1]
@@ -231,7 +205,7 @@ def main():
     reference = {"real_ranges_m": real_r.tolist(), "real_total_dbw": real_total.tolist(),
                  "real_slope": slope(real_r, real_total), "fog_peak_db": fog_peak,
                  "fog_p10": float(fog_p10), "fog_p90": float(fog_p90), "fog_range_m": fog_range,
-                 "fog_points": len(fog_in), "sigma_tower_part_m2": sigma_tower,
+                 "fog_points": len(fog_in),
                  "ranges_m": ranges.tolist()}
     json.dump({"reference": reference, "results": results},
               open(os.path.join(OUT, "metrics.json"), "w"), indent=1)
@@ -259,8 +233,7 @@ def charts(ref, results):
 
     # 1. Tower brightness vs range: real + the M2 -> M2.1/M2.3 ladder.
     ladder = [r for r in results if r["label"] in (
-        "V0 base", "+ MAS10 antenna", "+ measured PSF", "+ surface response (src today)",
-        "aspect RCS instead of surface", "src + multipath, calm sea")]
+        "V0 base", "+ MAS10 antenna", "+ measured PSF", "+ surface response (src today)")]
     fig, ax = plt.subplots(figsize=(9, 5.2))
     style(ax)
     ax.plot(ref["real_ranges_m"], ref["real_total_dbw"], "-o", color=INK, lw=2.5, ms=6,

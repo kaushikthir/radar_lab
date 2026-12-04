@@ -5,12 +5,12 @@
 namespace fmcw_radar {
 
 /*
- * Spec V0 baseline: every hitting ray carries the same target-level RCS,
- * weighted by its normalised beam-sample weight.
+ * Reference model: every ray that hits carries the same RCS, weighted by
+ * its share of the beam.
  *
- * Note: a target that only partly fills the sampled beam returns
- * RCS x (fraction of the sampling window it covers), so small targets
- * fall off as R^-6 rather than R^-4. Prefer "surf".
+ * A target that only partly fills the ray window returns RCS x (fraction
+ * of the window it covers), so small targets fall off faster than R^-4.
+ * Use aspect_rcs for vessels.
  */
 class ConstantRcsScatter final : public IScatterModel {
 public:

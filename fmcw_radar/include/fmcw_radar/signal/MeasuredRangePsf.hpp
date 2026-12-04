@@ -5,7 +5,7 @@
 namespace fmcw_radar {
 
 /*
- * Measured MAS10 range response (EXT-PSF "mas10_measured", lit review
+ * Measured MAS10 range response (psf "mas10_measured", lit review
  * Sec. 5.3.8 / 6.2: a measured PSF in place of an assumed window).
  *
  * One-sided power response in dB at offsets 0, 1, 2, ... range bins

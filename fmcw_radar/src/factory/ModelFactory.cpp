@@ -10,7 +10,6 @@
 #include <fmcw_radar/sampling/GridBeamSampler.hpp>
 #include <fmcw_radar/scattering/AspectRcsScatter.hpp>
 #include <fmcw_radar/scattering/ConstantRcsScatter.hpp>
-#include <fmcw_radar/scattering/SurfScatter.hpp>
 #include <fmcw_radar/signal/FmcwRangeProcessor.hpp>
 #include <stdexcept>
 
@@ -19,11 +18,11 @@ namespace fmcw_radar {
 std::unique_ptr<IAntennaPattern> makeAntennaPattern(
     const FmcwRadarConfig& config)
 {
-    if (config.antennaModel == "constant") {
+    if (config.antennaModel == "flat") {
         return std::make_unique<ConstantAntennaPattern>();
     }
 
-    if (config.antennaModel == "mas10_estimated") {
+    if (config.antennaModel == "mas10_measured") {
         return std::make_unique<TabulatedAntennaPattern>(
             TabulatedAntennaPattern::mas10Estimated());
     }
@@ -40,14 +39,6 @@ std::unique_ptr<IPropagationModel> makePropagationModel(
 
 std::unique_ptr<IScatterModel> makeScatterModel(const FmcwRadarConfig& config)
 {
-    if (config.scatteringModel == "surf") {
-        return std::make_unique<SurfScatter>(
-            config.surfDiffuse,
-            config.surfSpecular,
-            config.surfExponent,
-            config.surfReflectance);
-    }
-
     if (config.scatteringModel == "constant_rcs") {
         return std::make_unique<ConstantRcsScatter>(config.constantRcsM2);
     }
@@ -79,15 +70,7 @@ std::unique_ptr<INoiseModel> makeNoiseModel(const FmcwRadarConfig& config)
     }
 
     if (config.noise.model == "thermal") {
-        const auto parameter = [&config](const char* name, double fallback) {
-            const auto it = config.noise.parameters.find(name);
-            return it == config.noise.parameters.end() ? fallback : it->second;
-        };
-
-        return std::make_unique<ThermalNoise>(
-            parameter("power_w", 5.2e-19),
-            parameter("temperature_offset_db", 0.0),
-            config.noise.seed);
+        return std::make_unique<ThermalNoise>(config.noise.meanPowerW, config.noise.seed);
     }
 
     throw std::runtime_error("Unsupported noise model: " + config.noise.model);
@@ -112,11 +95,7 @@ std::unique_ptr<IClutterModel> makeClutterModel(
 std::unique_ptr<IMeasurementModel> makeMeasurementModel(
     const FmcwRadarConfig& config)
 {
-    /*
-     * Expects a config from resolveAndValidate(). Plain V0 cells keep
-     * their own code path; PSF and coherent accumulation go through
-     * the range processor.
-     */
+    // No range spread and no coherent sum: plain cells. Otherwise the range processor.
     const MeasurementConfig& measurement = config.measurement;
 
     if (measurement.psf == "none" && measurement.accumulation != "coherent") {

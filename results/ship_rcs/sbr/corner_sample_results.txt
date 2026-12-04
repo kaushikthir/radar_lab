@@ -1,0 +1,2 @@
+X-band 9.5 GHz: SBR+PO 0.4545 m2 (-3.43 dBsm) | Navtech theory 0.3858 m2 (-4.14 dBsm) | diff +0.71 dB | first-hit PO only 0.0069 m2 | rays launched-and-hitting per bounce [3331, 3331, 2232, 0] | 0.01 s
+W-band 76.5 GHz: SBR+PO 25.74 m2 (+14.11 dBsm) | Navtech theory 25.01 m2 (+13.98 dBsm) | diff +0.12 dB | first-hit PO only 0.00663 m2 | rays launched-and-hitting per bounce [216015, 216015, 144057, 0] | 0.60 s

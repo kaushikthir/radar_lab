@@ -5,15 +5,14 @@
 namespace fmcw_radar {
 
 /*
- * Expands shorthand settings and enforces the extension dependency
- * rules (SRS 6.2) before any model is built. Returns the resolved
- * config; throws std::invalid_argument with a readable reason for an
- * unknown setting or an invalid combination:
+ * Checks the config before any model is built. Throws
+ * std::invalid_argument("Invalid radar config: <reason>") for an unknown
+ * option or a combination that would give wrong output:
  *
- *   - accumulation "coherent" requires phase (EXT-COHERENT -> EXT-PHASE)
- *   - accumulation "max" only with direct cells, i.e. psf "none"
- *   - a constant-gain antenna must not sample beyond its beamwidth,
- *     otherwise the beam is silently widened
+ *   - combine "coherent" with psf "mas10_measured" (measured PSF has no phase)
+ *   - combine "max" with any psf other than "none"
+ *   - a flat antenna with a ray window wider than half its beamwidths
+ *     (every extra ray would get full gain and widen the beam)
  */
 FmcwRadarConfig resolveAndValidate(const FmcwRadarConfig& config);
 

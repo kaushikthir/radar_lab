@@ -1,0 +1,15 @@
+spacing lambda/1: done in 77 s
+spacing lambda/2: done in 321 s
+
+commando, no sea, el 0.5 deg, 76.5 GHz. Sector means [dBsm], aspect from +X (bow = -X):
+ sector   lambda  lambda/2   diff
+      0    +13.6     +13.2   -0.4
+     45    +13.4     +13.2   -0.3
+     90    +21.2     +21.0   -0.2
+    135    +12.0     +11.2   -0.9
+    180    +10.2      +9.3   -0.9
+    225    +11.3     +10.1   -1.1
+    270    +21.6     +21.5   -0.0
+    315    +12.5     +12.6   +0.1
+median (lambda/2) +12.9 dBsm = 19 m^2 | IALA class 2: X 3.0 m^2 (+4.8), Navtech x64 192.0 m^2 (+22.8)
+max |diff| between spacings: 1.1 dB

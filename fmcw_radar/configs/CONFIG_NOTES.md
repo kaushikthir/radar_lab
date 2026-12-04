@@ -313,7 +313,7 @@ tested in Gazebo. Results note: `~/lotusim_ws/radar_lab/results/extensions_2026-
 
 | Extension | Module | Switch | Source of the numbers | Assumptions / limits |
 |---|---|---|---|---|
-| EXT-ASPECT | M2.1 | `scattering_model: aspect_rcs` | σ(ψ) table per model; ψ from the vessel origin; w_i/Σw_j per vessel per azimuth (eq. 5.18) | **default table is a 100 m² placeholder**; bow = model +X; tables from `radar_lab/aspect_tool` inherit SURF's (uncalibrated) level; refused with multipath |
+| EXT-ASPECT | M2.1 | `scattering_model: aspect_rcs` | σ(ψ) table per model; ψ from the vessel origin; w_i/Σw_j per vessel per azimuth (eq. 5.18) | **default table is a 100 m² placeholder**; bow = model +X; tables from the SBR tool (`radar_lab/results/ship_rcs/sbr`, PO + multi-bounce, metal ship on a metal sea) |
 
 Results worth knowing:
 - 20 mm/h rain costs 19.4 dB two-way over 1 km; dry gas only 0.7 dB.

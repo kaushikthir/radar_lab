@@ -1,0 +1,14 @@
+1. Flat plate 0.1 x 0.1 m, face-on (checks the maths and units)
+   X: SBR     1.219 m2 | theory     1.262 m2 | diff -0.15 dB
+   W: SBR    82.299 m2 | theory    81.826 m2 | diff +0.03 dB
+2. Corner reflector straight in (az 45, el 35.26), rays lambda/10
+   X: SBR    0.475 m2 ( -3.23 dBsm) | theory   0.3858 m2 ( -4.14) | diff +0.90 dB | first-hit PO 0.006342 m2 | rays hitting per bounce [845, 844, 564, 0]
+   W: SBR    25.58 m2 (+14.08 dBsm) | theory    25.01 m2 (+13.98) | diff +0.10 dB | first-hit PO 0.005964 m2 | rays hitting per bounce [54116, 54115, 35995, 0]
+   MATLAB for comparison: PO X 0.007911, PO W 0.01851, MoM X 0.493 m2
+3. Ray density convergence, W-band, az 45
+   lambda/5 : SBR    25.18 m2 (+14.01 dBsm) | first-hit PO 0.002944 m2
+   lambda/10: SBR    25.58 m2 (+14.08 dBsm) | first-hit PO 0.005964 m2
+   lambda/20: SBR    25.69 m2 (+14.10 dBsm) | first-hit PO 0.006686 m2
+4. Sweep az 0..90 at el 35.26 (rays lambda/10)
+   X: done, peak SBR -3.23 dBsm at az 45
+   W: done, peak SBR +14.08 dBsm at az 45

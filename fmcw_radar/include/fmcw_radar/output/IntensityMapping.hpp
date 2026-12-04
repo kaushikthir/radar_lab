@@ -8,7 +8,7 @@
 namespace fmcw_radar {
 
 /*
- * Maps linear power [W] to 8-bit dB counts (spec OUT-3), as the MAS10
+ * Maps linear power [W] to 8-bit dB counts, as the MAS10
  * reports intensity:
  *
  *     count = clamp(round((10 log10(P) - db_offset) / db_per_count), 0, 255)

@@ -1,0 +1,64 @@
+=== commando: 24470 triangles, size 9.3 m, on a metal sea at z = 0
+   az 45 spacing 8 lambda: SBR+sea   +9.03 dBsm, 47998 rays, 0.2 s
+   az 45 spacing 4 lambda: SBR+sea  +21.17 dBsm, 192404 rays, 0.4 s
+   az 45 spacing 2 lambda: SBR+sea  +24.01 dBsm, 768682 rays, 1.5 s
+   az 45 spacing 1 lambda: SBR+sea  +13.90 dBsm, 3076596 rays, 5.8 s
+   using spacing 1 lambda
+   sector   0: mean  +61.71 dBsm | samples  +27.9  +20.9  +68.7  +11.3  +22.6 | no sea at centre  +45.50
+   sector  45: mean  +21.43 dBsm | samples  +15.7  +21.0  +13.9  +21.6  +25.6 | no sea at centre   +7.77
+   sector  90: mean  +54.14 dBsm | samples  +16.2  +24.6  +61.1  +15.2  +23.7 | no sea at centre  +46.46
+   sector 135: mean  +22.63 dBsm | samples  +14.3  +21.0  +27.3  +23.2  +13.6 | no sea at centre   +4.64
+   sector 180: mean  +38.83 dBsm | samples  +24.8  +20.6  +45.7  +20.9  +26.4 | no sea at centre  +30.48
+   sector 225: mean  +22.21 dBsm | samples  +22.2  +13.3  +26.2  +22.3  +17.6 | no sea at centre  +12.05
+   sector 270: mean  +52.90 dBsm | samples  +23.9  +25.7  +59.9  +16.0  +19.8 | no sea at centre  +46.72
+   sector 315: mean  +25.31 dBsm | samples  +28.0  +27.7   +1.8  +25.5  +20.8 | no sea at centre   +8.25
+   40 + 8 runs in 219 s
+=== pha: 24470 triangles, size 93.1 m, on a metal sea at z = 0
+   az 45 spacing 8 lambda: SBR+sea  +57.72 dBsm, 4807765 rays, 9.4 s
+   using spacing 8 lambda
+   sector   0: mean +100.15 dBsm | samples  +60.6  +58.9 +107.1  +53.7  +59.8 | no sea at centre  +59.38
+   sector  45: mean  +61.56 dBsm | samples  +59.9  +57.3  +57.7  +54.7  +66.8 | no sea at centre  +23.14
+   sector  90: mean  +84.89 dBsm | samples  +49.8  +47.1  +91.9  +49.2  +48.3 | no sea at centre  +50.75
+   sector 135: mean  +56.05 dBsm | samples  +45.5  +42.7  +58.2  +59.3  +56.5 | no sea at centre  +13.10
+   sector 180: mean  +80.91 dBsm | samples  +50.9  +34.5  +87.9  +49.9  +56.3 | no sea at centre  +40.22
+   sector 225: mean  +53.48 dBsm | samples  +47.9  +58.7  +54.7  +40.5  +39.2 | no sea at centre  +21.37
+   sector 270: mean  +95.62 dBsm | samples  +53.8  +48.7 +102.6  +55.8  +47.4 | no sea at centre  +52.81
+   sector 315: mean  +60.77 dBsm | samples  +66.4  +51.1  +59.1  +54.4  +55.8 | no sea at centre  +21.73
+   40 + 8 runs in 338 s
+=== dtmb_hull: 1987 triangles, size 155.2 m, on a metal sea at z = 0
+   az 45 spacing 8 lambda: SBR+sea   -2.64 dBsm, 2981056 rays, 6.3 s
+   using spacing 8 lambda
+   sector   0: mean  -11.72 dBsm | samples   -5.8  -20.4  -28.0  -15.8  -14.1 | no sea at centre  -50.05
+   sector  45: mean   -0.12 dBsm | samples  -20.9   +3.7   -2.6   -6.6   +2.4 | no sea at centre  -27.55
+   sector  90: mean  +22.63 dBsm | samples  +11.8  +27.3  +24.4  +19.4   +4.8 | no sea at centre  +12.63
+   sector 135: mean   +0.40 dBsm | samples   +6.7   -4.6   -6.8   -8.3  -12.2 | no sea at centre  -39.44
+   sector 180: mean   +5.19 dBsm | samples   +2.2  +10.4   -1.4   +1.7   +2.1 | no sea at centre  -19.11
+   sector 225: mean   +3.53 dBsm | samples   +1.2   -8.1   -8.8   +4.0   +8.5 | no sea at centre  -45.59
+   sector 270: mean  +25.66 dBsm | samples  +17.1  +14.1  +22.4  +31.9  +15.6 | no sea at centre   +5.71
+   sector 315: mean   +7.25 dBsm | samples  +14.1  -12.9   -3.3   -8.8  -19.0 | no sea at centre  -43.15
+   40 + 8 runs in 254 s
+=== fremm: 19065 triangles, size 150.4 m, on a metal sea at z = 0
+   az 45 spacing 8 lambda: SBR+sea  +67.20 dBsm, 9149130 rays, 13.3 s
+   using spacing 8 lambda
+   sector   0: mean  +66.83 dBsm | samples  +51.4  +56.1  +72.4  +61.8  +66.7 | no sea at centre  +55.97
+   sector  45: mean  +66.93 dBsm | samples  +65.1  +68.7  +67.2  +68.9  +60.1 | no sea at centre  +44.64
+   sector  90: mean  +79.37 dBsm | samples  +58.2  +52.4  +86.3  +50.7  +58.5 | no sea at centre  +56.61
+   sector 135: mean  +66.88 dBsm | samples  +59.9  +68.9  +67.2  +68.6  +64.8 | no sea at centre  +46.64
+   sector 180: mean  +66.73 dBsm | samples  +66.6  +61.6  +72.3  +55.2  +50.4 | no sea at centre  +56.27
+   sector 225: mean  +64.42 dBsm | samples  +57.9  +51.5  +57.9  +55.0  +70.8 | no sea at centre  +34.01
+   sector 270: mean  +82.06 dBsm | samples  +72.4  +54.2  +88.9  +55.3  +72.5 | no sea at centre  +60.96
+   sector 315: mean  +64.65 dBsm | samples  +71.1  +55.2  +58.1  +52.5  +58.0 | no sea at centre  +33.63
+   40 + 8 runs in 472 s
+
+SECTOR MEANS [dBsm], aspect from model +X; el 0.5 deg; metal sea
+ship            0     45     90    135    180    225    270    315  median  IALA X IALA x64
+commando    +61.7  +21.4  +54.1  +22.6  +38.8  +22.2  +52.9  +25.3   +36.0    +4.8    +22.8
+pha        +100.1  +61.6  +84.9  +56.1  +80.9  +53.5  +95.6  +60.8   +77.9   +40.0    +58.1
+dtmb_hull   -11.7   -0.1  +22.6   +0.4   +5.2   +3.5  +25.7   +7.3    +4.4   +40.0    +58.1
+fremm       +66.8  +66.9  +79.4  +66.9  +66.7  +64.4  +82.1  +64.7   +66.9   +40.0    +58.1
+
+FOLDED TABLES for radar.json (aspect 0..180 from +X, m^2):
+   "commando": [[0, 1481323.937], [45, 239.505], [90, 227236.427], [135, 174.741], [180, 7639.933]]
+   "pha": [[0, 10340115831.519], [45, 1314002.129], [90, 1976358604.935], [135, 312871.078], [180, 123176154.83]]
+   "dtmb_hull": [[0, 0.067], [45, 3.144], [90, 275.785], [135, 1.675], [180, 3.301]]
+   "fremm": [[0, 4818461.948], [45, 3926058.428], [90, 123624817.0], [135, 3820400.061], [180, 4708339.804]]

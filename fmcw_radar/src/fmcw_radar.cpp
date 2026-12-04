@@ -33,14 +33,8 @@
  * Types:
  *   RayDirection    one ray's angle off the beam centre (+ weight, solid angle)
  *   Echo            power at a range. Binned power = power * weight
- *                   (weight 1 for surf, the ray's RCS share otherwise)
  *   AzimuthProfile  one spoke: index, azimuth, time, bins[i] = W in cell i
  *   RadarFrame      one scan call: a profile per spoke, plus timing
- *
- * Tags: EXT-* = lit review extension (radar.json switch).
- *   EXT-SURF     RCS per m^2          EXT-PSF       range blur
- *   EXT-ANT      measured antenna     EXT-CLUTTER   sea clutter
- *   aspect RCS   one RCS per ship, from an angle table
  */
 
 namespace fmcw_radar {
@@ -141,15 +135,7 @@ RadarFrame FmcwRadar::scan(
     return scanAzimuths(scene, pose, timestampSeconds, 0, config_.azimuthCount, sea);
 }
 
-/*
- * For each spoke:
- *   1. plan it          direction, time, empty bins
- *   2. make its rays    grid, or aimed at the scene's targets
- *   3. trace them       the host says what each ray hit
- *   4. hits -> echoes   radar equation per hit
- *   5. echoes -> bins   one row of the image
- * Then clutter and noise on every row.
- */
+// Spokes [firstAzimuth, firstAzimuth + count): the 5 steps at the top of this file.
 RadarFrame FmcwRadar::scanAzimuths(
     const IFmcwRadarScene& scene,
     const RadarPose& pose,
@@ -172,8 +158,7 @@ RadarFrame FmcwRadar::scanAzimuths(
     // Pr per hit: bundles Pt, G, Ae + antenna, propagation, scattering.
     const RadarEquation radarEquation(config_, *antenna_, *propagation_, *scattering_);
 
-    // Echo weights: surf = 1 per ray; aspect RCS = ship's RCS shared over its echoes.
-    const bool surf = scattering_->isAreaDensity();
+    // Aspect RCS: each ship's RCS is shared over that ship's echoes.
     const bool aspectRcs = scattering_->isPerTarget();
     std::vector<std::pair<std::int64_t, double>> objectWeights;  // aspect RCS scratch
 
@@ -207,17 +192,6 @@ RadarFrame FmcwRadar::scanAzimuths(
 
         // 2. Rays: spread around the beam centre to cover the beam.
         //    2a. angles off the centre: aimed at ships (targeted) or the fixed 55x81 grid
-
-
-        // One ray's angle off the beam centre, plus what the radar equation needs.
-        // struct RayDirection {
-        //     double azimuthOffsetRad;    // left/right of the spoke centre [rad]
-        //     double elevationOffsetRad;  // up/down of the beam centre [rad]
-        //     double weight;              // ray's share of a target; all rays sum to 1 (constant/aspect RCS)
-        //     double solidAngleSr;        // patch of beam this ray covers [sr]: d_az * d_el * cos(el)
-        // };
-
-
         std::vector<RayDirection> targeted;  // this spoke's aimed angles (targeted mode only)
         if (!targets.empty()) {
             targeted = targetedDirections(targets, spoke.azimuthRad, pose.pitchRad, window,
@@ -259,7 +233,7 @@ RadarFrame FmcwRadar::scanAzimuths(
             Echo echo;
             echo.rangeM = hit.distanceM;
             echo.receivedPowerW = radarEquation.receivedPower(rays[i], hit, directions[i]);
-            echo.sampleWeight = surf ? 1.0 : directions[i].weight;
+            echo.sampleWeight = directions[i].weight;
 
             echoes.push_back(echo);
             if (aspectRcs) {

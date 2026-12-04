@@ -31,3 +31,6 @@ assets/worlds/canal_v3/backup_*/*.html
 
 # Editor
 .vscode/
+
+# Old overview, replaced by README.md
+RADAR_OVERVIEW.md

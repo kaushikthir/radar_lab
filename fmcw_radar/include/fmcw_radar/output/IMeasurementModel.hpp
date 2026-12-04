@@ -11,9 +11,7 @@ struct Echo {
     double rangeM{0.0};
     double receivedPowerW{0.0};
 
-    // Binned power = receivedPowerW * sampleWeight.
-    // 1 for per-area scattering ("surf"); the ray's share of the RCS for
-    // whole-object scattering ("constant_rcs", "aspect_rcs").
+    // Binned power = receivedPowerW * sampleWeight, the ray's share of the RCS.
     double sampleWeight{0.0};
 };
 

@@ -11,7 +11,7 @@
 namespace fmcw_radar {
 
 /*
- * Statistical sea clutter (EXT-CLUTTER, lit review Sec. 5.3.9).
+ * Statistical sea clutter (lit review Sec. 5.3.9).
  *
  * No sea surface is traced. For each range bin at range R:
  *
@@ -47,7 +47,7 @@ namespace fmcw_radar {
  *
  * Not modelled: shadowing of the sea behind ships, earth curvature,
  * platform tilt, Doppler. The output is a pure function of the seed,
- * time, azimuth and geometry (spec REP-1).
+ * time, azimuth and geometry.
  */
 class SeaClutter final : public IClutterModel {
 public:

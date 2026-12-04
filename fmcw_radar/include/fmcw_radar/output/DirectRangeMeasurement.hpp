@@ -6,7 +6,7 @@
 namespace fmcw_radar {
 
 /*
- * V0 baseline measurement formation (spec BIN-1..BIN-3).
+ * Plain range cells: each echo goes into cell floor(R / dR).
  *
  *     b       = floor(R / dR)
  *     P_i     = w_i * received power of ray i

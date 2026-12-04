@@ -24,54 +24,43 @@ FmcwRadarConfig resolveAndValidate(const FmcwRadarConfig& config)
     FmcwRadarConfig resolved = config;
     MeasurementConfig& measurement = resolved.measurement;
 
-    // Shorthand for the bundled coherent FMCW processing.
-    if (measurement.model == "fmcw_hann_coherent") {
-        measurement.model = "direct";
-        measurement.phase = true;
-        measurement.accumulation = "coherent";
-        measurement.psf = "hann";
-    }
-
-    require(
-        measurement.model == "direct",
-        "unknown measurement model \"" + measurement.model +
-            "\" (expected \"direct\" or \"fmcw_hann_coherent\")");
-
     require(
         measurement.accumulation == "sum" || measurement.accumulation == "max" ||
             measurement.accumulation == "coherent",
-        "unknown accumulation \"" + measurement.accumulation +
+        "unknown range.combine \"" + measurement.accumulation +
             "\" (expected \"sum\", \"max\" or \"coherent\")");
 
     require(
         measurement.psf == "none" || measurement.psf == "hann" ||
             measurement.psf == "mas10_measured",
-        "unknown psf \"" + measurement.psf +
+        "unknown range.psf \"" + measurement.psf +
             "\" (expected \"none\", \"hann\" or \"mas10_measured\")");
+
+    // Coherent summing needs each echo's phase.
+    measurement.phase = measurement.accumulation == "coherent";
 
     require(
         measurement.psf != "mas10_measured" || measurement.accumulation != "coherent",
         "psf \"mas10_measured\" is a measured power response with no phase; "
-        "use it with accumulation \"sum\", or psf \"hann\" for coherent");
-
-    require(
-        measurement.accumulation != "coherent" || measurement.phase,
-        "accumulation \"coherent\" requires phase = true (EXT-COHERENT "
-        "depends on EXT-PHASE)");
+        "use it with combine \"sum\", or psf \"hann\" for coherent");
 
     require(
         measurement.accumulation != "max" || measurement.psf == "none",
-        "accumulation \"max\" is only defined for direct cells; use \"sum\" "
-        "or \"coherent\" with psf \"" + measurement.psf + "\"");
+        "combine \"max\" is only defined without range spread; use psf \"none\"");
 
-    if (resolved.antennaModel == "constant") {
+    require(
+        resolved.antennaModel == "mas10_measured" || resolved.antennaModel == "flat",
+        "unknown antenna.model \"" + resolved.antennaModel +
+            "\" (expected \"mas10_measured\" or \"flat\")");
+
+    if (resolved.antennaModel == "flat") {
         require(
             resolved.horizontalSampleSpanDeg <=
                     0.5 * resolved.horizontalBeamwidthDeg + kSpanTolerance &&
                 resolved.verticalSampleSpanDeg <=
                     0.5 * resolved.verticalBeamwidthDeg + kSpanTolerance,
-            "a constant-gain antenna gives every sampled ray full gain, so the "
-            "sample spans (+-" +
+            "a flat antenna gives every ray full gain, so the "
+            "ray window (+-" +
                 std::to_string(resolved.horizontalSampleSpanDeg) + " x +-" +
                 std::to_string(resolved.verticalSampleSpanDeg) +
                 " deg) must not exceed half the beamwidths (" +
@@ -82,31 +71,27 @@ FmcwRadarConfig resolveAndValidate(const FmcwRadarConfig& config)
 
     require(
         resolved.samplingMode == "grid" || resolved.samplingMode == "targeted",
-        "unknown sampling mode \"" + resolved.samplingMode +
+        "unknown rays.mode \"" + resolved.samplingMode +
             "\" (expected \"grid\" or \"targeted\")");
 
     require(
         resolved.targetRaySpacingM > 0.0,
-        "target_ray_spacing_m must be positive");
+        "rays.targeted.spacing_m must be positive");
 
     require(
         resolved.maxTargetedRaysPerAzimuth > 0,
-        "max_rays_per_azimuth must be positive");
-
-    if (resolved.scatteringModel == "surf") {
-        require(
-            resolved.surfDiffuse >= 0.0 && resolved.surfSpecular >= 0.0 &&
-                resolved.surfExponent >= 0.0 && resolved.surfReflectance >= 0.0,
-            "surf_diffuse, surf_specular, surf_exponent and surf_reflectance "
-            "must not be negative");
-    }
+        "rays.targeted.max_rays_per_spoke must be positive");
 
     require(
-        resolved.scatteringModel == "surf" || resolved.scatteringModel == "constant_rcs" ||
-            resolved.scatteringModel == "aspect_rcs",
-        "unknown scattering_model \"" + resolved.scatteringModel +
-            "\" (expected \"surf\", \"constant_rcs\" or \"aspect_rcs\"); "
-            "surface response and aspect RCS are alternatives, never combined");
+        resolved.scatteringModel == "aspect_rcs" || resolved.scatteringModel == "constant_rcs",
+        "unknown scattering.model \"" + resolved.scatteringModel +
+            "\" (expected \"aspect_rcs\" or \"constant_rcs\")");
+
+    require(resolved.constantRcsM2 >= 0.0, "scattering.constant_rcs.rcs_m2 must not be negative");
+
+    require(
+        resolved.noise.model == "none" || resolved.noise.model == "thermal",
+        "unknown noise.model \"" + resolved.noise.model + "\" (expected \"none\" or \"thermal\")");
 
     if (resolved.scatteringModel == "aspect_rcs") {
         try {
@@ -123,7 +108,7 @@ FmcwRadarConfig resolveAndValidate(const FmcwRadarConfig& config)
 
     require(
         clutter.model == "none" || clutter.model == "sea_git",
-        "unknown clutter model \"" + clutter.model +
+        "unknown clutter.model \"" + clutter.model +
             "\" (expected \"none\" or \"sea_git\")");
 
     if (clutter.model == "sea_git") {

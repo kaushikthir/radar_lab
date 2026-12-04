@@ -31,19 +31,6 @@ public:
     virtual double radarCrossSectionM2(const ScatterQuery& query) const = 0;
 
     /*
-     * True when radarCrossSectionM2() already scales with the area the
-     * ray covers (R^2 * solid angle). Each ray then contributes its full
-     * power, with no extra beam-sample weight.
-     *
-     * False for models that give one target-level RCS per ray; those
-     * rays are weighted by their normalised sample weight instead.
-     */
-    virtual bool isAreaDensity() const
-    {
-        return false;
-    }
-
-    /*
      * True when radarCrossSectionM2() gives the RCS of the whole target
      * (aspect RCS). Each ray is then weighted by w_i / sum w_j over the
      * rays that hit the same object in that azimuth (lit review

@@ -10,7 +10,7 @@ import subprocess
 import numpy as np
 
 LAB = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BENCH = os.path.join(LAB, "build", "radar_bench")
+BENCH = os.path.join(LAB, "build", "scene_runner")
 BASE = os.path.join(LAB, "fmcw_radar", "configs", "radar.json")
 COMMANDO = os.path.join(LAB, "assets", "models", "commando", "meshes", "commando.dae")
 

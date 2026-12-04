@@ -1,0 +1,3 @@
+X-band PO   peak 0.007911 m^2 (-21.02 dBsm) at az 45 | theory 0.3858 m^2 (-4.14 dBsm) | diff -16.9 dB | at az 45: 0.007911 m^2 | 4.5 s
+W-band PO   peak 0.01851 m^2 (-17.33 dBsm) at az 45 | theory 25.01 m^2 (13.98 dBsm) | diff -31.3 dB | at az 45: 0.01851 m^2 | 3.9 s
+X-band MoM  peak 0.493 m^2 (-3.07 dBsm) at az 45 | theory 0.3858 m^2 (-4.14 dBsm) | diff +1.1 dB | at az 45: 0.493 m^2 | 5.1 s

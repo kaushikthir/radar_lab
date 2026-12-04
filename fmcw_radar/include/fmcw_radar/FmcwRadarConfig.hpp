@@ -4,303 +4,105 @@
 #include <cstdint>
 #include <map>
 #include <string>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
+/*
+ * The radar settings, as read from configs/radar.json by ConfigLoader.
+ * Defaults equal the MAS10 baseline in that file. configs/README.md
+ * explains every key.
+ */
+
 namespace fmcw_radar {
 
+// Receiver noise: "none" or "thermal" (exponential power per range cell).
 struct NoiseConfig {
-    /*
-     *     "none"     ideal, no noise
-     *     "thermal"  exponential per-bin noise power; parameters:
-     *                  power_w                mean per bin [W]
-     *                  temperature_offset_db  e.g. +-2 for the 4 dB
-     *                                         spread over -20..55 C
-     */
     std::string model{"none"};
-
-    std::uint64_t seed{0};  // fixed seed = repeatable noise
-
-    // Model-specific parameters (e.g. power_w).
-    std::unordered_map<std::string, double> parameters;
+    double meanPowerW{5.2e-19};  // mean noise power per cell [W]
+    std::uint64_t seed{1};       // fixed seed = repeatable noise
 };
 
+// Statistical sea clutter: "none" or "sea_git" (see clutter/SeaClutter.hpp).
 struct ClutterConfig {
-    /*
-     * EXT-CLUTTER (lit review Sec. 5.3.9): statistical sea clutter added
-     * to every range bin after measurement, I <- I + C_sea. No sea
-     * surface is ray traced.
-     *
-     *     "none"     no sea return (V0, spec SCN-5)
-     *     "sea_git"  mean reflectivity from the GIT model, compound-K
-     *                (or Rayleigh) fluctuation; see clutter/SeaClutter.hpp
-     */
     std::string model{"none"};
-
-    // Douglas sea state, 1..6 (GIT model range).
-    double seaState{3.0};
-
-    // "H" or "V". The MAS10 polarisation is not stated in the datasheet.
-    std::string polarisation{"H"};
-
-    // Compass bearing the wind blows FROM [deg]; waves run the other way.
-    double windFromDeg{0.0};
-
-    /*
-     *     "k"         compound K: speckle x gamma-distributed texture
-     *     "rayleigh"  speckle only (exponential power)
-     */
-    std::string distribution{"k"};
-
-    // K shape nu: smaller = spikier; nu -> infinity tends to Rayleigh.
-    double kShape{0.5};
-
-    // Texture correlation length on the sea surface [m].
-    double textureCellM{10.0};
-
-    // Speed the texture drifts downwind [m/s] (wave phase speed).
-    double textureDriftMps{3.0};
-
-    // Calibration offset on the GIT reflectivity [dB].
-    double sigma0OffsetDb{0.0};
-
-    // World z of the mean sea surface [m]; radar height = sensor z - this.
-    double seaSurfaceZM{0.0};
-
+    double seaState{3.0};            // Douglas sea state 1..6
+    std::string polarisation{"H"};   // "H" or "V"
+    double windFromDeg{0.0};         // bearing the wind blows from [deg]
+    std::string distribution{"k"};   // "k" (compound K) or "rayleigh"
+    double kShape{0.5};              // K shape: smaller = spikier
+    double textureCellM{10.0};       // texture correlation length [m]
+    double textureDriftMps{3.0};     // texture drift speed downwind [m/s]
     std::uint64_t seed{2};
 };
 
+// Aspect RCS: one RCS per vessel, from a table sigma(aspect).
 struct AspectRcsConfig {
-    /*
-     * Aspect RCS (lit review Sec. 5.3, eqs. 5.17-5.18; Li et al. 2025):
-     * one RCS per vessel from a table sigma(psi). psi is the horizontal
-     * angle between the vessel's bow and the direction from the vessel
-     * to the radar, 0 (bow-on) .. 180 deg (stern-on), linear
-     * interpolation between table rows, clamped at the ends.
-     */
-    using Table = std::vector<std::pair<double, double>>;  // {deg, m^2}
+    using Table = std::vector<std::pair<double, double>>;  // {aspect deg 0..180, RCS m^2}
 
-    // Used for any model not listed in `models`. PLACEHOLDER, not
-    // calibrated: a flat 100 m^2.
+    // For any vessel not listed in `models`. Placeholder, not calibrated.
     Table defaultTable{{0.0, 100.0}, {180.0, 100.0}};
 
-    // Per model: matched to the Gazebo model (instance) name first, then
-    // to the asset name the adapter reads from the visual mesh path.
+    // By Gazebo model (instance) name first, then asset name.
     std::map<std::string, Table> models;
 };
 
+// Linear FMCW chirp. Only used by the Hann range spread (psf "hann").
 struct WaveformConfig {
-    /*
-     * Linear FMCW waveform and range-processing configuration.
-     */
-    std::string model{"linear_fmcw"};
-
     double bandwidthHz{967072445.1612903};
     double chirpDurationS{1.0e-4};
-
-    std::size_t adcSampleCount{8192};
     std::size_t fftSize{8192};
-
-    std::string window{"hann_periodic"};
-
-    /*
-     * Numerical truncation controls.
-     *
-     * These do not define the PSF shape. The PSF coefficients
-     * are calculated from the Hann-window Fourier response.
-     */
-    double responseFloorDb{-60.0};
-    std::size_t maximumResponseHalfWidthBins{32};
 };
 
+// How echoes become range cells.
 struct MeasurementConfig {
-    /*
-     * How weighted ray returns become range-bin intensities. Each
-     * lit-review extension that acts here has its own switch
-     * (Table 5); invalid combinations are rejected at startup
-     * (see config/ConfigValidation.hpp).
-     *
-     * model
-     *     "direct"              b = floor(R / dR) cell formation (V0).
-     *     "fmcw_hann_coherent"  shorthand for phase = true,
-     *                           accumulation = "coherent", psf = "hann".
-     */
-    std::string model{"direct"};
-
-    /*
-     * EXT-PHASE: each return carries the round-trip carrier phase,
-     * z = sqrt(P) exp(j phi), phi = -4 pi R / lambda. On its own it
-     * does not change the output; it is needed by "coherent".
-     */
-    bool phase{false};
-
-    /*
-     * Accumulation of the returns in one cell:
-     *
-     *     "sum"       I = sum of weighted powers (V0, noncoherent)
-     *     "max"       I = largest weighted power (RadaRays-style;
-     *                 direct cells only, no PSF)
-     *     "coherent"  I = |sum z|^2 (EXT-COHERENT, requires phase)
-     */
-    std::string accumulation{"sum"};
-
-    /*
-     * EXT-PSF, applied in range only while beam sampling is on
-     * (lit review Sec. 5.3.8):
-     *
-     *     "none"  each return lands in one bin (V0)
-     *     "hann"  analytic Hann-window FFT response (uses WaveformConfig);
-     *             noncoherent I = x * X with x = |H|^2, or coherent
-     *             I = |h * Z|^2 when accumulation = "coherent"
-     *     "mas10_measured"  range response measured from MAS10 recordings
-     *             (signal/MeasuredRangePsf.hpp); a power response, so
-     *             noncoherent only
-     */
-    std::string psf{"none"};
+    std::string psf{"mas10_measured"};  // "mas10_measured", "hann" or "none"
+    std::string accumulation{"sum"};    // "sum", "max" or "coherent"
+    bool phase{false};                  // set by the loader: true for "coherent"
 };
 
-/*
- * Linear power -> dB -> 8-bit counts, as the MAS10 reports intensity
- * (spec OUT-3). count = round((10 log10(P [W]) - db_offset) / db_per_count),
- * clamped to [0, 255], i.e. -200 to -72.5 dBW by default. The floor
- * keeps single-ray returns from small targets near 1 km (about
- * -192 dBW) and sits 17 dB below the calibrated noise floor
- * (5.2e-19 W = -182.8 dBW, count ~34).
- */
+// Power to 8-bit counts: count = (10 log10 P - dbOffset) / dbPerCount, clamped 0..255.
 struct IntensityMappingConfig {
-    double dbPerCount{0.5};
-    double dbOffset{-200.0};
+    double dbPerCount{0.5};   // unconfirmed
+    double dbOffset{-192.0};  // placeholder until calibrated
 };
 
 struct FmcwRadarConfig {
     std::string name;
 
-    // ========================================================
-    // SENSOR
-    // ========================================================
-
-    double carrierFrequencyHz{77e9};
-
+    // sensor
+    double carrierFrequencyHz{76.5e9};
     double maxRangeM{1000.0};
-
     double rangeBinSizeM{0.155};
-
-    std::size_t azimuthCount{400};
-
+    std::size_t azimuthCount{400};       // spokes per rotation
     double rotationRateHz{2.0};
+    double transmitPowerW{3.8e-4};       // EIRP / gain
+    double boresightGainLinear{1047.0};  // 30.2 dBi
 
-    // ========================================================
-    // FMCW WAVEFORM AND RANGE PROCESSING
-    // ========================================================
-
-    WaveformConfig waveform;
-
-    // ========================================================
-    // MEASUREMENT FORMATION
-    // ========================================================
-
-    MeasurementConfig measurement;
-
-    // ========================================================
-    // ANTENNA
-    // ========================================================
-
-    /*
-     * "constant"         constant gain G inside the sampled beam (spec V0)
-     * "mas10_estimated"  tabulated MAS10 pattern from CST cuts (EXT-ANT)
-     */
-    std::string antennaModel{"constant"};
-
-    // MAS10 datasheet: 1.8 deg horizontal, +-8 deg (16 deg) vertical.
+    // antenna: "mas10_measured" or "flat"
+    std::string antennaModel{"mas10_measured"};
     double horizontalBeamwidthDeg{1.8};
-
     double verticalBeamwidthDeg{16.0};
 
-    // 30.2 dBi (MAS10 far-field data).
-    double boresightGainLinear{1047.0};
+    // rays: "targeted" or "grid"
+    std::string samplingMode{"targeted"};
+    double horizontalSampleSpanDeg{2.7};  // window half-spans
+    double verticalSampleSpanDeg{8.0};
+    double targetRaySpacingM{0.1};
+    std::size_t maxTargetedRaysPerAzimuth{10000};
+    std::size_t horizontalSamples{55};    // grid ray count
+    std::size_t verticalSamples{81};
 
-    // ========================================================
-    // TRANSMITTER
-    // ========================================================
-
-    // EIRP 26 dBm = 0.398 W  ->  Pt = EIRP / G = 3.8e-4 W.
-    double transmitPowerW{3.8e-4};
-
-    // ========================================================
-    // TARGET SCATTERING
-    // ========================================================
-
-    /*
-     * "surf"           EXT-SURF (lit review Sec. 5.3.1, eq. 47-48):
-     *                  sigma_i = R_eff [A + D cos^n(alpha)] R^2 dOmega_i,
-     *                  i.e. reflectivity per unit area, strongest where
-     *                  the surface faces the radar
-     * "constant_rcs"   every ray carries w_i * constant_rcs_m2 (spec V0)
-     * "aspect_rcs"     aspect RCS: one sigma(psi) per vessel (aspectRcs),
-     *                  shared over the vessel's rays; an alternative to
-     *                  "surf", never combined with it
-     */
-    std::string scatteringModel{"constant_rcs"};
-
+    // scattering: "aspect_rcs" or "constant_rcs"
+    std::string scatteringModel{"aspect_rcs"};
+    AspectRcsConfig aspectRcs;
     double constantRcsM2{10.0};
 
-    AspectRcsConfig aspectRcs;
-
-    // EXT-SURF parameters: diffuse A, specular D, exponent n, R_eff.
-    double surfDiffuse{0.05};
-    double surfSpecular{1.0};
-    double surfExponent{32.0};
-    double surfReflectance{1.0};
-
-    // ========================================================
-    // NUMERICAL ANTENNA SAMPLING
-    // ========================================================
-
-    std::size_t horizontalSamples{61};
-
-    std::size_t verticalSamples{9};
-
-    /*
-     * Half-spans of the ray grid. V0 samples the full beam only:
-     * +-0.9 deg (1.8 deg) x +-8 deg. A wider window is only meaningful
-     * with a beam-shaping antenna model (e.g. +-6 deg for mas10_estimated).
-     */
-    double horizontalSampleSpanDeg{0.9};
-
-    double verticalSampleSpanDeg{8.0};
-
-    /*
-     * "grid"      the fixed ray grid above, the same for every azimuth
-     * "targeted"  rays only over each target's angular extent (from the
-     *             scene's bounding spheres) inside the same window, at
-     *             target_ray_spacing_m on the target, so near and far
-     *             targets are sampled equally well. Falls back to the
-     *             grid when the scene gives no bounds.
-     */
-    std::string samplingMode{"grid"};
-
-    double targetRaySpacingM{0.1};
-
-    // Targeted rays per azimuth at most; above it the spacing widens.
-    std::size_t maxTargetedRaysPerAzimuth{10000};
-
-    // ========================================================
-    // NOISE
-    // ========================================================
+    // range
+    MeasurementConfig measurement;
+    WaveformConfig waveform;
 
     NoiseConfig noise;
-
-    // ========================================================
-    // SEA CLUTTER
-    // ========================================================
-
     ClutterConfig clutter;
-
-    // ========================================================
-    // OUTPUT INTENSITY MAPPING
-    // ========================================================
-
     IntensityMappingConfig intensityMapping;
 };
 
