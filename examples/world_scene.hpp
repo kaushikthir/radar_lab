@@ -3,9 +3,10 @@
 /*
  * The plug between the radar and a 3D engine (here the stand-in World).
  *
- * The radar asks a scene two questions (IFmcwRadarScene):
+ * The radar asks a scene three questions (IFmcwRadarScene):
  *   targetBounds()  where are the targets?        -> each ship's bounding sphere
  *   traceNearest()  what does this ray hit first? -> the engine's raycast
+ *   seaLevelM()     where is the water?           -> y of the sea (sea clutter)
  * For your own engine, this is the file you rewrite.
  *
  * It keeps a reference, so the world must outlive it.
@@ -32,6 +33,12 @@ public:
             spheres.push_back({ship.centre, ship.radiusM});
         }
         return spheres;
+    }
+
+    // Where is the water? This world's sea is y = 0.
+    std::optional<double> seaLevelM() const override
+    {
+        return 0.0;
     }
 
     // What does this ray hit first? Ask the engine, then copy its answer into the radar's SurfaceHit.

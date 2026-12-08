@@ -297,22 +297,23 @@ double SeaClutter::textureFromGaussian(double gaussian) const
            fraction * (textureQuantile_[lower + 1] - textureQuantile_[lower]);
 }
 
-void SeaClutter::apply(AzimuthProfile& profile, const SeaGeometry& sea) const
+void SeaClutter::apply(AzimuthProfile& profile, const RadarPose& pose, double seaLevelM) const
 {
-
-    if (!(sea.radarHeightM > 0.0)) {
+    const double radarHeightM = pose.position.y - seaLevelM;
+    if (!(radarHeightM > 0.0)) {
         return;
     }
 
-    prepareForHeight(sea.radarHeightM, profile.bins.size());
+    prepareForHeight(radarHeightM, profile.bins.size());
 
     const ClutterConfig& clutter = config_.clutter;
 
-    /*
-     * Beam direction in the world: azimuth is clockwise from the bow,
-     * world angles are counter-clockwise from east.
-     */
-    const double worldAngle = sea.worldYawRad - profile.azimuthRad;
+    // Sea-surface coordinates: x east, y north (world -z).
+    const double worldXM = pose.position.x;
+    const double worldYM = -pose.position.z;
+
+    // Beam bearing (clockwise from north) as an angle counter-clockwise from east.
+    const double worldAngle = 0.5 * math::PI - profile.azimuthRad;
     const double directionX = std::cos(worldAngle);
     const double directionY = std::sin(worldAngle);
 
@@ -361,8 +362,8 @@ void SeaClutter::apply(AzimuthProfile& profile, const SeaGeometry& sea) const
         if (textured) {
             const double rangeM =
                 (static_cast<double>(bin) + 0.5) * config_.rangeBinSizeM;
-            const double gridX = (sea.worldXM + rangeM * directionX - driftX) / cellM;
-            const double gridY = (sea.worldYM + rangeM * directionY - driftY) / cellM;
+            const double gridX = (worldXM + rangeM * directionX - driftX) / cellM;
+            const double gridY = (worldYM + rangeM * directionY - driftY) / cellM;
 
             const auto ix = static_cast<std::int64_t>(std::floor(gridX));
             const auto iy = static_cast<std::int64_t>(std::floor(gridY));

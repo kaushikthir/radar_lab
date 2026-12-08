@@ -53,7 +53,7 @@ class SeaClutter final : public IClutterModel {
 public:
     SeaClutter(const FmcwRadarConfig& config, const IAntennaPattern& antenna);
 
-    void apply(AzimuthProfile& profile, const SeaGeometry& sea)
+    void apply(AzimuthProfile& profile, const RadarPose& pose, double seaLevelM)
         const override;
 
     /*

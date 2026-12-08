@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <vector>
 #include <string>
 
@@ -39,43 +40,22 @@ struct Ray {
     double maxRangeM{0.0};
 };
 
+// What one ray hit. Everything the radar reads; world frame.
 struct SurfaceHit {
     double distanceM{0.0};
 
-    Vec3 position;
-    Vec3 normal;
-
+    // One id per vessel; required with aspect RCS (scan throws if < 0).
     std::int64_t objectId{-1};
-    std::string objectName;
 
-    std::int64_t modelId{-1};
+    // RCS table lookup: instance name first, then asset name.
+    std::string objectName;
     std::string modelName;
 
-    std::int64_t collisionId{-1};
-    std::string collisionName;
+    // Vessel bow (unit); unset = table mean RCS.
+    std::optional<Vec3> modelForward;
 
-    std::int32_t materialId{-1};
-    std::string materialName;
-
-    /*
-     * Velocity of the hit point relative to the radar, in the radar
-     * frame [m/s]. Not used by the radar (Doppler removed); kept so
-     * existing scene adapters still compile.
-     */
-    Vec3 velocity;
-
-    /*
-     * Unit bow direction of the hit model, in the pose's frame
-     * (aspect RCS). 0 when the scene does not know it.
-     */
-    Vec3 modelForward;
-
-    /*
-     * Position of the hit model's origin, in the pose's frame [m]
-     * (aspect RCS: the aspect is taken from here to the radar, the same
-     * for every ray on the vessel). 0 when the scene does not know it.
-     */
-    Vec3 modelPosition;
+    // Vessel origin [m]: one aspect per vessel; unset = aspect along the ray.
+    std::optional<Vec3> modelPosition;
 };
 /*
  * Result for one ray in a batched scene query.
@@ -85,28 +65,15 @@ struct RayTraceResult {
     SurfaceHit surfaceHit;
 };
 
+/*
+ * The radar's placement in the world frame, the scene's frame:
+ * +x east, +y up, -z north [m]. The only place the radar's position is given.
+ */
 struct RadarPose {
     Vec3 position;
 
-    double yawRad{0.0};
-    double pitchRad{0.0};
-    double rollRad{0.0};
-};
-
-/*
- * Where the radar sits relative to the sea, for sea clutter.
- * The world frame is x east, y north; yaw is the world direction of
- * the platform bow (azimuth 0), counter-clockwise from +x.
- */
-struct SeaGeometry {
-    // Radar phase centre above the mean sea surface [m]; 0 = no clutter.
-    double radarHeightM{0.0};
-
-    // Radar position on the sea surface; keeps the clutter pattern
-    // fixed to the sea while the platform moves.
-    double worldXM{0.0};
-    double worldYM{0.0};
-    double worldYawRad{0.0};
+    double yawRad{0.0};    // bow bearing, clockwise from north (-z)
+    double pitchRad{0.0};  // beam tilt, + up
 };
 
 // One ray's angle off the beam centre, plus what the radar equation needs.

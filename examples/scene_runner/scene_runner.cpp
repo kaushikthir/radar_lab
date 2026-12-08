@@ -246,13 +246,6 @@ public:
         const Triangle& tri = triangles_[bestTriangle];
         hit = {};
         hit.distanceM = best;
-        hit.position = ray.origin + ray.direction * best;
-        Vec3 normal = normalised(cross(tri.b - tri.a, tri.c - tri.a));
-        if (dot(normal, ray.direction) > 0.0) {
-            normal = -normal;
-        }
-        hit.normal = normal;
-        hit.modelId = tri.target;
         hit.objectId = tri.target;
         if (static_cast<std::size_t>(tri.target) < targets_.size()) {
             const TargetInfo& info = targets_[tri.target];
@@ -260,7 +253,6 @@ public:
             hit.modelName = info.name;
             hit.modelForward = info.forward;
             hit.modelPosition = info.origin;
-            hit.velocity = info.velocity;
         }
         return true;
     }
@@ -268,6 +260,17 @@ public:
     std::vector<fmcw_radar::TargetBound> targetBounds() const override
     {
         return bounds_;
+    }
+
+    // World = radar at the origin, bow north; the sea is h below it.
+    std::optional<double> seaLevelM() const override
+    {
+        return seaLevelM_;
+    }
+
+    void setSeaLevel(double seaLevelM)
+    {
+        seaLevelM_ = seaLevelM;
     }
 
     std::vector<fmcw_radar::RayTraceResult> traceNearestBatch(
@@ -308,6 +311,7 @@ public:
 
 private:
     std::vector<TargetInfo> targets_;
+    double seaLevelM_{0.0};
 
     struct Node {
         Vec3 lo;
@@ -581,10 +585,8 @@ int main(int argc, char** argv)
         // ray hit?" and it answers from the triangles built above.
         BenchScene benchScene(std::move(triangles));
         benchScene.setTargets(std::move(targetInfo));
+        benchScene.setSeaLevel(-height);
         const fmcw_radar::IntensityMapping mapping(loaded.intensityMapping);
-
-        fmcw_radar::SeaGeometry sea;
-        sea.radarHeightM = height;
 
         nlohmann::json timing = nlohmann::json::array();
         std::size_t bins = 0;
@@ -597,7 +599,7 @@ int main(int argc, char** argv)
             const double start = k / loaded.rotationRateHz;
             const auto t0 = std::chrono::steady_clock::now();
             const fmcw_radar::RadarFrame frame =
-                radar.scan(benchScene, fmcw_radar::RadarPose{}, start, sea);
+                radar.scan(benchScene, fmcw_radar::RadarPose{}, start);
             const double ms = std::chrono::duration<double, std::milli>(
                                   std::chrono::steady_clock::now() - t0).count();
 

@@ -34,7 +34,7 @@ struct SamplingWindow {
  * in (a 100 m ship at 200 m) would otherwise need tens of thousands.
  * Above the cap every box's spacing is widened by the same factor.
  *
- * bounds and radarPosition are in the same frame (the pose's).
+ * bounds and radarPosition are in the world frame.
  */
 std::vector<RayDirection> targetedDirections(
     const std::vector<TargetBound>& bounds,

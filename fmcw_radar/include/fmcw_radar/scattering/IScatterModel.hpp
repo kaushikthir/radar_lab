@@ -20,7 +20,7 @@ struct ScatterQuery {
     // Solid angle the ray's beam sample represents [sr].
     double sampleSolidAngleSr{0.0};
 
-    // Radar position, in the same frame as the hit (the pose's).
+    // Radar position, world frame (as the hit).
     Vec3 radarPosition;
 };
 

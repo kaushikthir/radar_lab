@@ -30,11 +30,11 @@ public:
     FmcwRadar(const FmcwRadar&) = delete;
     FmcwRadar& operator=(const FmcwRadar&) = delete;
 
-    // One full rotation. sea: radar height above the sea (0 = no sea clutter).
+    // One full rotation. Scene and pose in the world frame; sea clutter needs
+    // scene.seaLevelM() and the radar above it (throws otherwise).
     RadarFrame scan(const IFmcwRadarScene& scene,
                     const RadarPose& pose,
-                    double timestampSeconds,
-                    const SeaGeometry& sea = SeaGeometry{}) const;
+                    double timestampSeconds) const;
 
     // Spokes [firstAzimuth, firstAzimuth + count) of the rotation starting at
     // rotationStartSeconds. scan() calls this for all spokes.
@@ -42,8 +42,7 @@ public:
                             const RadarPose& pose,
                             double rotationStartSeconds,
                             std::size_t firstAzimuth,
-                            std::size_t count,
-                            const SeaGeometry& sea = SeaGeometry{}) const;
+                            std::size_t count) const;
 
     const FmcwRadarConfig& config() const;
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <vector>
 
 #include "fmcw_radar/FmcwRadarPrimitives.hpp"
@@ -7,7 +8,7 @@
 namespace fmcw_radar {
 
 /*
- * Bounding sphere of one target in the radar frame, for targeted
+ * Bounding sphere of one target in the world frame, for targeted
  * sampling (see FmcwRadarConfig::samplingMode).
  */
 struct TargetBound {
@@ -15,9 +16,16 @@ struct TargetBound {
     double radiusM{0.0};
 };
 
+// The world, in the world frame (see RadarPose): rays, hits and bounds.
 class IFmcwRadarScene {
 public:
     virtual ~IFmcwRadarScene() = default;
+
+    // Height (y) of the mean sea surface [m]; empty = no sea. Sea clutter needs it.
+    virtual std::optional<double> seaLevelM() const
+    {
+        return std::nullopt;
+    }
 
     /*
      * Bounding spheres of everything that can return. Empty (the

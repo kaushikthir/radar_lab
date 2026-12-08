@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -28,7 +29,7 @@
  *   5. bins    echoes added into the spoke's range bins
  * Then clutter and noise on every spoke.
  *
- * Frame: +X right, +Y up, -Z forward. Azimuth clockwise from forward.
+ * World frame (scene and pose): +X east, +Y up, -Z north. Azimuth clockwise from north.
  *
  * Types:
  *   RayDirection    one ray's angle off the beam centre (+ weight, solid angle)
@@ -128,11 +129,10 @@ FmcwRadar& FmcwRadar::operator=(FmcwRadar&&) noexcept = default;
 
 RadarFrame FmcwRadar::scan(
     const IFmcwRadarScene& scene, //the 3D world  ------->  questionable DESIGN, EXPECTS EXTERNAL PROGRAMME TO EXTEND THIS TO ACCOMODATE SCENE GEOMETRY
-    const RadarPose& pose, // the xyz and pitch and roll
-    double timestampSeconds, //time when rotation starts, each spoke gets its own timestamp.
-    const SeaGeometry& sea) const // used by clutter generator? same info as radarpose  <--- BAD DESIGN, QUIET INCONSISTENCY
+    const RadarPose& pose,  // world position, yaw, pitch
+    double timestampSeconds) const //time when rotation starts, each spoke gets its own timestamp.
 {
-    return scanAzimuths(scene, pose, timestampSeconds, 0, config_.azimuthCount, sea);
+    return scanAzimuths(scene, pose, timestampSeconds, 0, config_.azimuthCount);
 }
 
 // Spokes [firstAzimuth, firstAzimuth + count): the 5 steps at the top of this file.
@@ -141,11 +141,21 @@ RadarFrame FmcwRadar::scanAzimuths(
     const RadarPose& pose,
     double rotationStartSeconds,
     std::size_t firstAzimuth,
-    std::size_t count,
-    const SeaGeometry& sea) const
+    std::size_t count) const
 {
     if (firstAzimuth > config_.azimuthCount || count > config_.azimuthCount - firstAzimuth) {
         throw std::out_of_range("Azimuth range exceeds azimuth_count");
+    }
+
+    // Sea clutter: height = pose y - sea level. Fail loudly rather than add none.
+    const std::optional<double> seaLevel = scene.seaLevelM();
+    if (config_.clutter.model != "none") {
+        if (!seaLevel) {
+            throw std::invalid_argument("Sea clutter is on but the scene gives no sea level (seaLevelM)");
+        }
+        if (!(pose.position.y > *seaLevel)) {
+            throw std::invalid_argument("Sea clutter is on but the radar is not above the sea");
+        }
     }
 
     const Clock::time_point scanStart = Clock::now();  // wall clock, timing only
@@ -237,6 +247,9 @@ RadarFrame FmcwRadar::scanAzimuths(
 
             echoes.push_back(echo);
             if (aspectRcs) {
+                if (hit.objectId < 0) {
+                    throw std::runtime_error("Aspect RCS needs SurfaceHit::objectId (one per vessel) from the scene");
+                }
                 objects.push_back(hit.objectId);
             }
         }
@@ -256,7 +269,7 @@ RadarFrame FmcwRadar::scanAzimuths(
     // After all spokes: add sea clutter, then noise, to every row's bins.
     Stopwatch watch;
     for (AzimuthProfile& profile : frame.profiles) {
-        clutter_->apply(profile, sea);
+        clutter_->apply(profile, pose, seaLevel.value_or(0.0));
     }
     watch.lap(frame.timing.clutterMs);
     for (AzimuthProfile& profile : frame.profiles) {
