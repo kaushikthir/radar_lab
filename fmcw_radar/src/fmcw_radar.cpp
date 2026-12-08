@@ -194,7 +194,7 @@ RadarFrame FmcwRadar::scanAzimuths(
         //    2a. angles off the centre: aimed at ships (targeted) or the fixed 55x81 grid
         std::vector<RayDirection> targeted;  // this spoke's aimed angles (targeted mode only)
         if (!targets.empty()) {
-            targeted = targetedDirections(targets, spoke.azimuthRad, pose.pitchRad, window,
+            targeted = targetedDirections(targets, pose.position, spoke.azimuthRad, pose.pitchRad, window,
                                        config_.targetRaySpacingM, config_.maxTargetedRaysPerAzimuth);
         }
         const std::vector<RayDirection>& directions = targets.empty() ? sampler_->directions() : targeted;

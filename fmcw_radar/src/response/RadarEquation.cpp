@@ -31,7 +31,7 @@ double RadarEquation::receivedPower(const Ray& ray, const SurfaceHit& hit, const
     const double g = antennaGain(direction);
     const double L = propagation_.oneWayFactor(R, f);
     const double sigma = scattering_.radarCrossSectionM2(
-        {hit, ray.direction, -ray.direction, f, R, direction.solidAngleSr});
+        {hit, ray.direction, -ray.direction, f, R, direction.solidAngleSr, ray.origin});
 
     const double atTarget = Pt * G * g * L;        // power density at the hit [W/m^2]
     const double backAtRadar = atTarget * sigma * L;  // power density back at the radar [W/m^2]

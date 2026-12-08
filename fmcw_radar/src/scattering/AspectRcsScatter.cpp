@@ -134,7 +134,7 @@ double AspectRcsScatter::radarCrossSectionM2(const ScatterQuery& query) const
      */
     const Vec3& p = query.hit.modelPosition;
     const bool knownPosition = p.x != 0.0 || p.y != 0.0 || p.z != 0.0;
-    const Vec3 towardsRadar = knownPosition ? -p : query.returnDirection;
+    const Vec3 towardsRadar = knownPosition ? query.radarPosition - p : query.returnDirection;
 
     const double psi = aspectDeg(query.hit.modelForward, towardsRadar);
 

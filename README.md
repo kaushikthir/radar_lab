@@ -134,8 +134,8 @@ Changing `"none"` to `"thermal"` turns receiver noise on.
 | `antenna` | beam gain g by direction | `mas10_measured`, `flat` | 8.5 |
 | `rays` | where rays go inside the beam, and how many | `targeted`, `grid` | 8.2 |
 | `scattering` | reflectivity σ of each hit | `aspect_rcs`, `constant_rcs` | 8.6 |
-| `range` → `psf` | how one echo spreads over nearby bins | `mas10_measured`, `hann`, `none` | 8.9 |
-| `range` → `combine` | how echoes in one bin add up | `sum`, `max`, `coherent` | 8.8 |
+| `range.psf` | how one echo spreads over nearby bins | `mas10_measured`, `hann`, `none` | 8.9 |
+| `range.combine` | how echoes in one bin add up | `sum`, `max`, `coherent` | 8.8 |
 | `noise` | receiver noise | `none`, `thermal` | 8.12 |
 | `clutter` | sea clutter | `none`, `sea_git` | 8.13 |
 | `output` | power to counts: dB per count, offset | no switch, two numbers | 8.14 |
@@ -304,9 +304,9 @@ cmake --build build -j
 ./build/minimal_example
 ```
 
-The minimal example scans three ship meshes (commando, pha, fremm), prints where each one shows up and how bright it is, and saves `ppi.png`: the radar picture, radar at the centre, ahead is up.
+The minimal example scans three ship meshes (commando, pha, fremm) and prints where each one shows up and how bright it is.
 
-Needs: CMake 3.16+, a C++17 compiler, nlohmann_json.
+Needs: CMake 3.16+, a C++17 compiler, nlohmann_json. The example also needs Embree 4 (`sudo apt install libembree-dev`); the library doesn't.
 
 To use the radar in your own code:
 1. Implement `IFmcwRadarScene`: answer "what does this ray hit?" (`traceNearest`), and optionally where the targets are (`targetBounds`). This is IF2.
@@ -327,8 +327,8 @@ To use the radar in your own code:
 | `fmcw_radar/configs/radar.json` | the settings. Edit, save, restart, no rebuild. Every key is explained in `fmcw_radar/configs/README.md` |
 | `fmcw_radar/data/rcs_tables.json` | ship RCS tables, with their sources |
 | `examples/minimal_example.cpp` | start here: three ship meshes, one rotation, no Gazebo |
-| `examples/mesh_scene.hpp` | loads STL ships and answers the radar's ray queries |
-| `examples/ppi_image.hpp` | draws a rotation as a PPI and saves it as a PNG |
+| `examples/world.hpp` | stand-in 3D engine (Embree): STL ships on a flat sea, plus a raycast |
+| `examples/world_scene.hpp` | the plug: answers the radar's ray queries (`IFmcwRadarScene`) with the engine's raycast. Rewrite this for your own engine |
 | `tools/` | analysis scripts (Python) |
 | `results/` | experiment outputs (text and tables only, images are regenerated) |
 | `assets/ships/` | ship meshes used by the example (STL, waterline at z = 0) |

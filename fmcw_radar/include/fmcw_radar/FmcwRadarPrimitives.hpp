@@ -65,15 +65,15 @@ struct SurfaceHit {
     Vec3 velocity;
 
     /*
-     * Unit bow direction of the hit model in the radar frame
+     * Unit bow direction of the hit model, in the pose's frame
      * (aspect RCS). 0 when the scene does not know it.
      */
     Vec3 modelForward;
 
     /*
-     * Position of the hit model's origin in the radar frame [m]
-     * (aspect RCS: the aspect is taken from here, the same for every
-     * ray on the vessel). 0 when the scene does not know it.
+     * Position of the hit model's origin, in the pose's frame [m]
+     * (aspect RCS: the aspect is taken from here to the radar, the same
+     * for every ray on the vessel). 0 when the scene does not know it.
      */
     Vec3 modelPosition;
 };

@@ -24,6 +24,7 @@ double wrapAngle(double angle)
 
 std::vector<RayDirection> targetedDirections(
     const std::vector<TargetBound>& bounds,
+    const Vec3& radarPosition,
     double beamAzimuthRad,
     double pitchRad,
     const SamplingWindow& window,
@@ -34,7 +35,7 @@ std::vector<RayDirection> targetedDirections(
     boxes.reserve(bounds.size());
 
     for (const TargetBound& bound : bounds) {
-        const Vec3& c = bound.centre;
+        const Vec3 c = bound.centre - radarPosition;  // target centre as seen from the radar
         const double horizontal = std::hypot(c.x, c.z);
         const double distance = std::hypot(horizontal, c.y);
 

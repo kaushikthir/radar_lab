@@ -3,12 +3,15 @@
  *
  *     minimal_example [path/to/radar.json]
  *
- * What it shows:
- *   1. a scene is anything that answers "what does this ray hit?"
- *      (IFmcwRadarScene). MeshScene (mesh_scene.hpp) does it for STL ships.
- *   2. FmcwRadar reads radar.json and scans one full rotation.
- *   3. the frame is 400 spokes x 6,452 range cells of power [W];
- *      IntensityMapping turns power into the MAS10's 8-bit counts.
+ * What it shows, i.e. how to wire the radar to a 3D engine:
+ *   1. the engine: World (world.hpp), a stand-in built on Embree, holds the
+ *      ships and can raycast. Yours would be Gazebo, Unity, ...
+ *   2. the plug: WorldScene (world_scene.hpp) answers the radar's ray
+ *      questions (IFmcwRadarScene) with the engine's raycast.
+ *   3. the radar: FmcwRadar reads radar.json and scans one rotation through
+ *      the plug, from its pose (10 m above the sea).
+ *   The frame is 400 spokes x 6,452 range cells of power [W];
+ *   IntensityMapping turns power into the MAS10's 8-bit counts.
  *
  * Each ship's name picks its RCS table in fmcw_radar/data/rcs_tables.json.
  */
@@ -20,7 +23,8 @@
 #include <fmcw_radar/fmcw_radar.hpp>
 #include <fmcw_radar/output/IntensityMapping.hpp>
 
-#include "mesh_scene.hpp"
+#include "world.hpp"
+#include "world_scene.hpp"
 
 using namespace fmcw_radar;
 
@@ -29,19 +33,32 @@ int main(int argc, char** argv)
     const char* configPath = argc > 1 ? argv[1] : FMCW_RADAR_DEFAULT_CONFIG;
     const std::string ships_dir = FMCW_RADAR_SHIPS_DIR;
 
-    //   name        mesh                              range   bearing  heading
-    const std::vector<example::Ship> ships = {
-        {"commando", ships_dir + "/commando.stl", 150.0, 0.0, 90.0},   // small boat ahead
-        {"pha", ships_dir + "/pha.stl", 350.0, 300.0, 0.0},            // to the left
-        {"fremm", ships_dir + "/fremm.stl", 600.0, 60.0, 135.0},       // frigate to the right
+    struct Placement {
+        const char* name;
+        double xM, yM;      // on the sea: right of and ahead of the radar
+        double headingDeg;  // model +x axis, clockwise from ahead
     };
-    const double radarHeightM = 10.0;  // above the sea
+    //  name         x [m]    y [m]   heading
+    const std::vector<Placement> ships = {
+        {"commando",    0.0,   150.0,  90.0},   // small boat ahead
+        {"pha",      -303.11,  175.0,   0.0},   // to the left
+        {"fremm",     519.62,  300.0, 135.0},   // frigate to the right
+    };
 
     try {
-        const FmcwRadar radar(configPath);
-        const example::MeshScene scene(ships, radarHeightM);
-        const RadarPose pose;  // at the origin, facing ahead (-Z)
+        // 1. The engine: ships on the sea.
+        example::World world;
+        for (const Placement& ship : ships) {
+            world.addShip(ship.name, ships_dir + "/" + ship.name + ".stl", ship.xM, ship.yM, ship.headingDeg);
+        }
 
+        // 2. The plug: lets the radar ask the world what its rays hit.
+        const example::WorldScene scene(world);
+
+        // 3. The radar, 10 m above the sea, facing ahead: scan one rotation.
+        const FmcwRadar radar(configPath);
+        RadarPose pose;
+        pose.position = {0.0, 10.0, 0.0};
         const RadarFrame frame = radar.scan(scene, pose, /*timestampSeconds=*/0.0);
 
         const FmcwRadarConfig& config = radar.config();
@@ -56,11 +73,14 @@ int main(int argc, char** argv)
         // Strongest cell near each ship: within 5 spokes, and within its size in range.
         const std::vector<TargetBound> bounds = scene.targetBounds();
         for (std::size_t s = 0; s < ships.size(); ++s) {
-            const example::Ship& ship = ships[s];
+            const Placement& ship = ships[s];
+            const double rangeM = std::hypot(ship.xM, ship.yM);  // where the radar should see it
+            const double bearingDeg = std::fmod(std::atan2(ship.xM, ship.yM) * 180.0 / M_PI + 360.0, 360.0);
+
             const double reach = bounds[s].radiusM;
-            const auto first = static_cast<std::size_t>(std::max(0.0, ship.rangeM - reach) / config.rangeBinSizeM);
-            const auto last = static_cast<std::size_t>((ship.rangeM + reach) / config.rangeBinSizeM);
-            const long centreSpoke = std::lround(ship.bearingDeg / degPerSpoke);
+            const auto first = static_cast<std::size_t>(std::max(0.0, rangeM - reach) / config.rangeBinSizeM);
+            const auto last = static_cast<std::size_t>((rangeM + reach) / config.rangeBinSizeM);
+            const long centreSpoke = std::lround(bearingDeg / degPerSpoke);
 
             double peakW = 0.0;
             std::size_t peakSpoke = 0, peakCell = 0;
@@ -74,8 +94,8 @@ int main(int argc, char** argv)
                     }
                 }
             }
-            std::printf("%-9s %5.0f m %4.0f deg %5.0f m %5.1f deg %6.1f dBW %4u/255\n", ship.name.c_str(),
-                        ship.rangeM, ship.bearingDeg, (peakCell + 0.5) * config.rangeBinSizeM,
+            std::printf("%-9s %5.0f m %4.0f deg %5.0f m %5.1f deg %6.1f dBW %4u/255\n", ship.name,
+                        rangeM, bearingDeg, (peakCell + 0.5) * config.rangeBinSizeM,
                         peakSpoke * degPerSpoke, 10.0 * std::log10(peakW),
                         static_cast<unsigned>(counts.toCount(peakW)));
         }
